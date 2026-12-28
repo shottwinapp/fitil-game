@@ -182,7 +182,7 @@ function songTale(root, marks) { // varış ezgisi, gerilim, rahatlama; marks: f
   return [...n, ...marks];
 }
 Object.assign(STAGE_FILMS, {
-  stage1: { dur: Infinity, song: () => songTale(45, [[3.15, 5200, 1.2, 'breath', .5], [4.6, 4200, .5, 'breath', .3], [7.5, 0, .6, 'drum', .9], [7.5, 700, .7, 'breath', .5]]), draw: cineSnakes, at: [0, 2.6, 6.2] },
-  stage3: { dur: Infinity, song: () => songTale(43, [[1, 1300, .4, 'breath', .2], [3.3, 260, .9, 'roar', .35], [4.6, 1500, .6, 'breath', .4], [5.72, 1200, .8, 'breath', .45]]), draw: cineFish, at: [0, 2.6, 6.1] },
-  stage4: { dur: Infinity, song: () => songTale(47, [[3, 66, .16, 'pluck', .2], [3.2, 71, .3, 'pluck', .2], [5.5, 0, .5, 'drum', .9], [5.5, 700, .6, 'breath', .45], [5.8, 360, 1.1, 'roar', .5], [7.1, 620, .9, 'roar', .35]]), draw: cineBears, at: [0, 2.6, 7] },
+  stage1: { dur: Infinity, end: 9, song: () => songTale(45, [[3.15, 5200, 1.2, 'breath', .5], [4.6, 4200, .5, 'breath', .3], [7.5, 0, .6, 'drum', .9], [7.5, 700, .7, 'breath', .5]]), draw: cineSnakes, at: [0, 2.6, 6.2] },
+  stage3: { dur: Infinity, end: 9, song: () => songTale(43, [[1, 1300, .4, 'breath', .2], [3.3, 260, .9, 'roar', .35], [4.6, 1500, .6, 'breath', .4], [5.72, 1200, .8, 'breath', .45]]), draw: cineFish, at: [0, 2.6, 6.1] },
+  stage4: { dur: Infinity, end: 9.6, song: () => songTale(47, [[3, 66, .16, 'pluck', .2], [3.2, 71, .3, 'pluck', .2], [5.5, 0, .5, 'drum', .9], [5.5, 700, .6, 'breath', .45], [5.8, 360, 1.1, 'roar', .5], [7.1, 620, .9, 'roar', .35]]), draw: cineBears, at: [0, 2.6, 7] },
 });

@@ -135,9 +135,9 @@ function heart(g, x, y, s, color) {
   g.fillStyle = color; g.fill();
 }
 
-const SCENES = {
+const SCENES = { // end: bölüm filminin bittiği, başlama tuşunun çıktığı an
   ...STAGE_FILMS,
-  stage2: { dur: Infinity, song: songPeaks, draw: cinePeaks, at: [0, 2.6] },
+  stage2: { dur: Infinity, end: 7, song: songPeaks, draw: cinePeaks, at: [0, 2.6] },
   map: { dur: Infinity, song: songMap, draw: cineMap, line: mapLine },
   intro: {
     dur: 14, song: songKidnap, draw: cineKidnap,

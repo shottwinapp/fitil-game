@@ -94,11 +94,65 @@ const LEVELS = [
       '###############',
     ],
   },
-  {
-    time: 240, crystals: 28,
-    foes: ['drake', 'lion', 'lion', 'whelp'],
-    items: ['orb', 'range', 'shield', 'life'],
-    vents: [[5, 3], [9, 3], [3, 5], [11, 5], [5, 7], [9, 7], [7, 9]],
+  { // Kurtlar sofrası. meat: kovalayan kurtları oyalayan et tabakları
+    time: 240, crystals: 34, land: 'yard', meat: ['7,3', '3,5', '11,5', '7,7', '10,1', '4,9'],
+    foes: ['alpha', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#.##.#.#.#.##.#',
+      '#.............#',
+      '#.#.##...##.#.#',
+      '#.#....#....#.#',
+      '#.#.##...##.#.#',
+      '#.............#',
+      '#.##.#.#.#.##.#',
+      '#.............#',
+      '###############',
+    ],
+  },
+  { // Muhafız alayı
+    time: 250, crystals: 32, land: 'guards',
+    foes: ['captain', 'guard', 'guard', 'guard', 'guard', 'guard', 'guard'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#..#.##.##.#..#',
+      '#.............#',
+      '#.#.#.#.#.#.#.#',
+      '#......#......#',
+      '#.#.#.#.#.#.#.#',
+      '#.............#',
+      '#..#.##.##.#..#',
+      '#.............#',
+      '###############',
+    ],
+  },
+  { // Rodos şövalyeleri
+    time: 260, crystals: 30, land: 'knights',
+    foes: ['master', 'knight', 'knight', 'knight', 'knight'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#.###.#.#.###.#',
+      '#.............#',
+      '#.#.#.###.#.#.#',
+      '#.#.........#.#',
+      '#.#.#.###.#.#.#',
+      '#.............#',
+      '#.###.#.#.###.#',
+      '#.............#',
+      '###############',
+    ],
+  },
+  { // Ateş bacayı sardı
+    time: 260, crystals: 28, land: 'forge',
+    foes: ['mother', 'whelp', 'whelp', 'whelp', 'whelp'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    vents: [[5, 3], [9, 3], [3, 5], [11, 5], [5, 7], [9, 7], [7, 9], [7, 1]],
     map: [
       '###############',
       '#.............#',
@@ -112,8 +166,24 @@ const LEVELS = [
       '#.............#',
       '###############',
     ],
-    look: { floor: ['#33202e', '#3a2534'], dot: '#50303f', rim: ['#1d1219', '#38222c', '#d9632a'], pillar: ['#160d13', '#6b4a50', '#563a42'], rune: '#ff8a3c',
-      crystal: ['#b9a2c9', '#7d6690', '#54416a', '#efe2f7'] },
+  },
+  { // Son nefes
+    time: 300, crystals: 24, land: 'roof',
+    foes: ['father', 'whelp', 'whelp', 'whelp', 'whelp'],
+    items: ['orb', 'range', 'speed', 'shield', 'life', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#..#...#...#..#',
+      '#.............#',
+      '#.#..#...#..#.#',
+      '#......#......#',
+      '#.#..#...#..#.#',
+      '#.............#',
+      '#..#...#...#..#',
+      '#.............#',
+      '###############',
+    ],
   },
 ];
 const FOES = {
@@ -128,14 +198,22 @@ const FOES = {
   // king: kükreyince (hiss) sürü Emrah'ın son görüldüğü yere koşar (hunt hızı); calm: iki kükreme arası. lioness: siner, atlar
   king: { speed: 1.15, hunt: 1.7, hiss: 1.2, calm: 11, sees: 8, hp: 3, score: 900, reach: .66, pride: true, king: true, draw: drawKing },
   lioness: { speed: 1.6, lunge: 4.3, hunt: 2.3, hiss: .75, leap: 5, rest: 2.4, sees: 5, calm: 0, hp: 1, score: 300, reach: .56, pride: true, draw: drawLioness },
-  wolf: { speed: 1.55, hp: 1, score: 100, reach: .62, draw: (g, b) => wolf(g, { t: clock, dx: b.dx, dy: b.dy }) },
+  // alpha uluyunca (howl) sürü durur, sonra chase saniye kovalar; meal: et yediği süre
+  alpha: { speed: 1.2, hunt: 2.2, chase: 5, meal: 3.2, calm: 11, sees: 9, hp: 2, score: 700, reach: .62, alpha: true, step: stepWolf, draw: drawWolf },
+  wolf: { speed: 1.6, hunt: 2.6, chase: 5, meal: 3.6, hiss: .5, hp: 1, score: 300, reach: .56, step: stepWolf, draw: drawWolf },
   // warn: çığlıktan dalışa kadar süre, down: yerde kaldığı süre, calm: iki dalış arası
   eagle: { speed: 1.5, warn: 1.15, down: 4.6, calm: 4, sees: 6, hp: 1, score: 150, reach: .58, high: true, draw: eagleUnder, over: eagleOver },
   gold: { speed: 2.1, warn: .85, down: 3.8, calm: 3, sees: 7, hp: 1, score: 300, reach: .58, high: true, draw: eagleUnder, over: eagleOver },
-  lion: { speed: 1.4, rush: 2.3, hp: 1, score: 200, reach: .62, draw: (g, b) => lion(g, { t: clock, dx: b.dx, angry: b.angry }) },
-  whelp: { speed: 1.7, hp: 1, score: 250, reach: .6, flies: true, draw: (g, b) => drakeSprite(g, { t: clock, dx: b.dx, tone: 'ember', size: 1.05 }) },
-  drake: { speed: 1.25, hp: 4, score: 1000, reach: .8, flies: true, boss: true, draw: (g, b) =>
-    drakeSprite(g, { t: clock, dx: b.dx, size: 2, open: b.cast < .8 || b.cast > 4.6 ? 1 : .15, hurt: b.safe > 0 && Math.floor(clock * 12) % 2 }) },
+  // hiss: düdükten koşmaya kadar süre, sees: fener ışığının uzunluğu; captain yakınındakileri de çağırır
+  captain: { speed: 1.7, hunt: 3.4, hiss: .55, sees: 6, hp: 2, score: 800, reach: .6, captain: true, step: stepGuard, draw: drawGuard },
+  guard: { speed: 1.9, hunt: 3.5, hiss: .55, sees: 5, hp: 1, score: 350, reach: .56, step: stepGuard, draw: drawGuard },
+  // hiss: mızrağını indirdiği süre, lunge: hücum hızı, stun: çarpınca sersemlediği süre; armor: kalkan önden gelen ateşi keser
+  master: { seek: .5, speed: 1.55, lunge: 5.6, hiss: .7, stun: 2, rest: 1.4, sees: 9, hp: 3, score: 1000, reach: .62, hits: knightHits, armor: shielded, fall: knightFall, step: stepKnight, draw: drawKnight },
+  knight: { seek: .45, speed: 1.6, lunge: 4.9, hiss: .8, stun: 2.3, rest: 1.8, sees: 8, hp: 1, score: 400, reach: .56, hits: knightHits, armor: shielded, fall: knightFall, step: stepKnight, draw: drawKnight },
+  // hiss: nefes aldığı süre, reachFire: ateşinin uzunluğu, calm: annenin iki kükremesi arası
+  mother: { seek: .3, speed: 1.05, hiss: 1.05, rest: 3, sees: 8, reachFire: 5, calm: 11, hp: 3, score: 1200, reach: .62, flies: true, tone: 'rose', size: 1.9, fall: calmFire, step: stepMother, draw: drawDrake },
+  whelp: { seek: .1, speed: 1.5, hiss: .85, rest: 2.4, sees: 6, reachFire: 3, hp: 1, score: 450, reach: .54, tone: 'ember', size: 1.05, fall: calmFire, step: stepWhelp, draw: drawDrake },
+  father: { seek: .8, speed: 1.8, hiss: .9, rest: .8, tired: 2.3, hp: 6, score: 5000, reach: .8, flies: true, boss: true, tone: 'jade', size: 2.7, hits: fatherHits, armor: b => b.up > 0, fall: calmFire, step: stepFather, draw: drawDrake },
 };
 const VENT_CYCLE = 5, VENT_WARN = 1.1, VENT_FIRE = .8; // baca: uyarı, sonra alev
 const SPORE_WARN = 1.3, SPORE_LIVE = .6;             // ejderhanın ateş yağmuru
@@ -196,7 +274,7 @@ function startFloor(n) {
   const vents = (level.vents || []).map(v => key(...v)), open = [];
   for (let y = 1; y < ROWS - 1; y++)
     for (let x = 1; x < COLS - 1; x++)
-      if (!isWall(x, y) && !START_FREE.includes(key(x, y)) && !level.grass?.includes(key(x, y)) && !vents.includes(key(x, y))) open.push([x, y]);
+      if (!isWall(x, y) && !START_FREE.includes(key(x, y)) && !level.grass?.includes(key(x, y)) && !level.meat?.includes(key(x, y)) && !vents.includes(key(x, y))) open.push([x, y]);
   shuffle(open);
 
   // Düşmanlar başlangıçtan uzakta doğar
@@ -217,6 +295,7 @@ function startFloor(n) {
   level.items.forEach((it, i) => hidden.set(spots[i], it));
 
   player = { x: 1, y: 1, dx: 0, dy: 1, moving: false, slide: 0, safe: 2, ...kit };
+  LANDS[level.land].reset?.();
   if (view.t) bakeArt();
 }
 
@@ -294,7 +373,7 @@ function explode(orb) {
       for (let i = 1; i <= player.range; i++) {
         const x = o.x + dx * i, y = o.y + dy * i, k = key(x, y);
         if (isWall(x, y)) break;
-        flames.set(k, { x, y, t: FLAME });
+        flames.set(k, { x, y, t: FLAME, dx, dy });
         const other = orbAt(x, y);
         if (other) { orbs = orbs.filter(q => q !== other); queue.push(other); break; }
         if (crystals.delete(k)) {
@@ -373,7 +452,7 @@ function castSpores() {
   const px = Math.round(player.x), py = Math.round(player.y), near = [];
   for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++)
     if ((x !== px || y !== py) && !isWall(x, y) && !crystals.has(key(x, y))) near.push([x, y]);
-  for (const [x, y] of [[px, py], ...shuffle(near).slice(0, 3)]) spores.push({ x, y, t: SPORE_WARN + SPORE_LIVE });
+  for (const [x, y] of [[px, py], ...shuffle(near).slice(0, 6)]) spores.push({ x, y, t: SPORE_WARN + SPORE_LIVE });
 }
 
 const ventTime = ([x, y]) => (clock + (x * 7 + y * 3) % VENT_CYCLE) % VENT_CYCLE;
@@ -390,24 +469,23 @@ function stepFoe(b, dt) {
     b.dx = -b.dx; b.dy = -b.dy;
   }
   b.safe = Math.max(0, b.safe - dt);
-  if (kind.boss && (b.cast -= dt) <= 0) { b.cast = 3.6 + b.hp * .6; castSpores(); }
   b.rest = Math.max(0, (b.rest || 0) - dt);
-  const d = (b.hunt ? kind.hunt : b.angry ? kind.rush || kind.lunge : kind.speed + (kind.hp - b.hp) * .2) * dt;
+  const d = (b.hunt ? kind.hunt : b.angry ? kind.lunge : kind.speed + (kind.hp - b.hp) * .2) * dt;
   b.x = toward(b.x, b.tx, d); b.y = toward(b.y, b.ty, d);
   if (b.x !== b.tx || b.y !== b.ty) return;
   b.fx = b.tx; b.fy = b.ty;
   if (kind.dash && stepSnake(b, kind, dt, free)) return;
   if (kind.bear && stepBear(b, kind, dt, free)) return;
   if (kind.fish && stepFish(b, kind, dt, free)) return;
+  if (kind.step && kind.step(b, kind, dt, free)) return;
   if (kind.pride && stepPride(b, kind, dt, free)) return;
   const ways = DIRS.filter(([dx, dy]) => free(b.fx + dx, b.fy + dy));
   b.angry = false;
   if (!ways.length) return;
-  // Kartal ve aslan gördüğü an atılır, ejderhalar ara sıra oyuncuya yönelir
+  // Balık avına, şövalye ve ejderhalar ara sıra (seek) oyuncuya yönelir
   let aim = null;
-  if (kind.rush) { aim = sight(b); b.angry = !!aim; }
-  else if (kind.fish) aim = preyWay(b, kind, ways);
-  else if (kind.flies && Math.random() < .5) {
+  if (kind.fish) aim = preyWay(b, kind, ways);
+  else if (Math.random() < (kind.seek || 0)) {
     aim = [...ways].sort((p, q) => Math.hypot(player.x - b.fx - p[0], player.y - b.fy - p[1]) - Math.hypot(player.x - b.fx - q[0], player.y - b.fy - q[1]))[0];
   }
   const onward = ways.filter(([dx, dy]) => !(dx === -b.dx && dy === -b.dy));
@@ -460,17 +538,20 @@ function update(dt) {
     stepFoe(b, dt);
     if (FOES[b.type].dash) crawl(b);
     const mid = FOES[b.type].dash && midBody(b);
-    if (b.safe > 0 || FOES[b.type].high && !eagleLow(b) || !flames.has(key(Math.round(b.x), Math.round(b.y))) && !(mid && flames.has(key(Math.round(mid[0]), Math.round(mid[1]))))) return true;
+    const kind = FOES[b.type], hot = flames.get(key(Math.round(b.x), Math.round(b.y))) || mid && flames.get(key(Math.round(mid[0]), Math.round(mid[1])));
+    if (!hot || b.safe > 0 || kind.high && !eagleLow(b) || kind.armor?.(b, hot)) return true;
     b.safe = 1.6;
     burst(b.x, b.y, FOES[b.type].boss ? '#7fe6b4' : '#ffd9a0', 12);
     if (--b.hp > 0) { sfx.sting(); return true; }
-    score += FOES[b.type].score;
+    score += kind.score;
+    kind.fall?.(b);
     return false;
   });
   if (before && !foes.length) { spores = []; sfx.door(); }
   if (level.sand) lakeStep(dt);
   if (level.land === 'bridge') bearStep(dt);
   if (level.grass) prideStep(dt);
+  LANDS[level.land].step?.(dt);
   if (!demo) { hissNear(dt); cryFar(dt); }
 
   const pk = key(Math.round(player.x), Math.round(player.y));
@@ -616,17 +697,19 @@ function showMap(from, to = from === 2 ? FORK : from === 3 ? 5 : from + 1) { // 
 const stageFilm = n => playScene('stage' + n, null, n);
 // Harita, varılan yerin filmi varsa ona geçer; seçimde ve filmi olmayan bölümde oyuncuyu bekler
 const sceneEnd = () => scene.name !== 'map' ? SCENES[scene.name].dur : SCENES['stage' + trip.to] ? mapReadyAt() + 1 : Infinity;
-function skipText() { // filmlerde geç yok, tek tuş o bölümü başlatır; nehir kıyısında seçim tuşları çıkar
+const filmOver = () => scene.t >= SCENES[scene.name].end; // haritada ve düşüşte end yok: tuş hep filmin sonunu bekler
+function skipText() { // bölüm filmlerinde geç yok, film bitince o bölümü başlatan tek tuş çıkar; nehir kıyısında seçim tuşları
   const shore = mode === 'scene' && scene?.name === 'map' && trip.to === FORK, fork = shore && scene.t >= mapReadyAt(), goal = mode === 'scene' && scene?.goal;
   const text = (goal ? TXT.fight[goal - 1] : scene?.name === 'intro' ? TXT.setOff : TXT.skip) + ' ›';
   if ($('skip').textContent !== text) $('skip').textContent = text;
   $('skip').className = goal ? 'set' : '';
-  $('skip').hidden = shore || mode !== 'scene' && mode !== 'demo';
+  $('skip').hidden = shore || mode !== 'scene' && mode !== 'demo' || goal && !filmOver();
   if ($('choose').hidden === fork) { $('choose').hidden = $('cross').hidden = !fork; $('by-bridge').textContent = TXT.fight[3]; $('by-swim').textContent = TXT.fight[2]; }
 }
 function skip() {
   if (demo) return endDemo();
   const { name, goal } = scene;
+  if (goal && !filmOver()) return;
   if (goal) { leaveScene(); startFloor(goal - 1); return setMode('play'); }
   if (name !== 'map') endScene(); // kıyıda seçim tuşlarından biri beklenir
 }
@@ -710,42 +793,7 @@ function bakeArt() {
   if (land) {
     ground = sheet(t * COLS, t * ROWS, g => { g.scale(t, t); land.ground(g); });
     crystalArt = [0, 1, 2].map(s => sheet(t, t, g => { g.scale(t, t); land.bush(g, s); }));
-    return;
   }
-  const L = level.look, [hi, midC, lowC, shine] = L.crystal;
-  ground = sheet(t * COLS, t * ROWS, g => {
-    g.scale(t, t);
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      g.save(); g.translate(x, y);
-      if (!isWall(x, y)) {
-        g.fillStyle = L.floor[(x + y) % 2]; g.fillRect(0, 0, 1.02, 1.02);
-        poly(g, [[.5, .4], [.6, .5], [.5, .6], [.4, .5]], L.dot);
-      } else if (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1) {
-        g.fillStyle = L.rim[0]; g.fillRect(0, 0, 1.02, 1.02);
-        box(g, .06, .06, .88, .88, .2, L.rim[1]);
-        disc(g, .5, .5, .09, .09, L.rim[2]);
-      } else {
-        // Altıgen bazalt sütun, üstünde parlayan rün
-        g.fillStyle = L.floor[0]; g.fillRect(0, 0, 1.02, 1.02);
-        poly(g, [[.25, .1], [.75, .1], [.98, .45], [.98, .62], [.75, .97], [.25, .97], [.02, .62], [.02, .45]], L.pillar[0]);
-        poly(g, [[.25, .04], [.75, .04], [.98, .4], [.75, .76], [.25, .76], [.02, .4]], L.pillar[1]);
-        poly(g, [[.31, .13], [.69, .13], [.87, .4], [.69, .67], [.31, .67], [.13, .4]], L.pillar[2]);
-        poly(g, [[.5, .22], [.6, .4], [.5, .58], [.4, .4]], L.rune);
-      }
-      g.restore();
-    }
-  });
-  crystalArt = [sheet(t, t, g => {
-    g.scale(t, t);
-    disc(g, .5, .86, .42, .1, 'rgba(10,6,28,.5)');
-    poly(g, [[.06, .84], [.1, .46], [.24, .3], [.38, .5], [.4, .88]], midC);
-    poly(g, [[.24, .3], [.38, .5], [.4, .88], [.24, .86]], lowC);
-    poly(g, [[.6, .88], [.62, .44], [.78, .24], [.94, .48], [.92, .84]], midC);
-    poly(g, [[.78, .24], [.94, .48], [.92, .84], [.77, .86]], lowC);
-    poly(g, [[.28, .92], [.3, .3], [.5, .06], [.7, .32], [.7, .92]], hi);
-    poly(g, [[.5, .06], [.7, .32], [.7, .92], [.5, .92]], midC);
-    poly(g, [[.36, .36], [.46, .22], [.44, .6], [.36, .7]], shine);
-  })];
 }
 
 // Çizim fonksiyonlarında (0,0) karenin sol üstü, 1 birim bir kare
@@ -829,6 +877,7 @@ function drawVent(g, v) {
 }
 
 function drawSpore(g, q) {
+  if (q.dir) return drawHeat(g, q);
   if (q.t > SPORE_LIVE) {
     const p = 1 - (q.t - SPORE_LIVE) / SPORE_WARN;
     g.globalAlpha = .5; disc(g, .5, .5, .44 * p, .44 * p, '#ff7a3c'); g.globalAlpha = 1;
@@ -866,7 +915,7 @@ function drawHud() {
     label(name, cx, cy + size * .35, size, '#ffd98a', 'center', w);
   }
   const boss = foes.find(b => FOES[b.type].boss);
-  if (boss) for (let i = 0; i < FOES.drake.hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
+  if (boss) for (let i = 0; i < FOES[boss.type].hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
   if (banner > 0 && mode === 'play') {
     const mid = view.ox + view.t * COLS / 2, cy = view.oy + view.t * 5.5;
     ctx.globalAlpha = Math.min(1, banner * 1.5);

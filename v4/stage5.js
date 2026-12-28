@@ -208,4 +208,4 @@ const PRIDE_SHOTS = [
   },
 ];
 const cinePride = film('orman', 12, [2.6, 5, 8.5], [.2, .14, .18], PRIDE_SHOTS, [...SKY, 'woodFar', 'woodLand']);
-STAGE_FILMS.stage5 = { dur: Infinity, draw: cinePride, at: [0, 2.6, 5, 8.5], song: () => songTale(41, [[3.2, 330, 1.7, 'roar', .6], [3.2, 0, .6, 'drum', .8], [5.1, 1100, .5, 'breath', .25], ...Array.from({ length: 8 }, (_, i) => [6.05 + i * .17, 0, .1, 'drum', .35]), [9.1, 560, .6, 'roar', .3], [10, 1000, .8, 'breath', .5]]) };
+STAGE_FILMS.stage5 = { dur: Infinity, end: 12, draw: cinePride, at: [0, 2.6, 5, 8.5], song: () => songTale(41, [[3.2, 330, 1.7, 'roar', .6], [3.2, 0, .6, 'drum', .8], [5.1, 1100, .5, 'breath', .25], ...Array.from({ length: 8 }, (_, i) => [6.05 + i * .17, 0, .1, 'drum', .35]), [9.1, 560, .6, 'roar', .3], [10, 1000, .8, 'breath', .5]]) };

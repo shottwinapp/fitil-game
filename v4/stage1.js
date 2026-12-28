@@ -10,17 +10,17 @@ function treeTop(g, x, y, r, s, dark) { // yukarıdan bakılan ağaç
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + s * 2; disc(g, x + Math.cos(a) * r * .38 - r * .08, y + Math.sin(a) * r * .38 - r * .1, r * .42, r * .4, c[1]); }
   for (let i = 0; i < 5; i++) { const a = i * 1.3 + s * 3; disc(g, x + Math.cos(a) * r * .24 - r * .2, y + Math.sin(a) * r * .24 - r * .24, r * .22, r * .2, c[2]); }
 }
-function rockAt(g, x, y, s) { // kırılmayan kaya
+function rockAt(g, x, y, s, [edge, mid, hi, low, moss] = ['#4b4463', '#8e86a0', '#c9c0cf', '#6d6584', '#6f9a4c']) { // kırılmayan kaya
   const j = k => (rnd(s * 9 + k) - .5) * .1;
   disc(g, x + .54, y + .8, .47, .17, 'rgba(38,58,44,.4)');
   const P = [[.05 + j(1), .62], [.12 + j(2), .3 + j(3)], [.36 + j(4), .08], [.66 + j(5), .07 + j(6) * .5], [.9 + j(7), .32], [.95, .64], [.78, .9], [.22, .91]].map(([a, b]) => [x + a, y + b]);
-  poly(g, P, '#4b4463');
+  poly(g, P, edge);
   const inner = P.map(([a, b]) => [x + .5 + (a - x - .5) * .9, y + .48 + (b - y - .5) * .88]);
-  poly(g, inner, '#8e86a0');
-  poly(g, [inner[1], inner[2], inner[3], [x + .58, y + .4], [x + .28, y + .46]], '#c9c0cf');
-  poly(g, [inner[4], inner[5], inner[6], [x + .6, y + .62], [x + .58, y + .4]], '#6d6584');
+  poly(g, inner, mid);
+  poly(g, [inner[1], inner[2], inner[3], [x + .58, y + .4], [x + .28, y + .46]], hi);
+  poly(g, [inner[4], inner[5], inner[6], [x + .6, y + .62], [x + .58, y + .4]], low);
   line(g, [[x + .3, y + .5], [x + .42, y + .62], [x + .38, y + .76]], 'rgba(60,50,82,.55)', .025);
-  for (let i = 0; i < 5; i++) disc(g, x + .16 + i * .1, y + .86 - rnd(s + i) * .06, .08, .05, i % 2 ? '#6f9a4c' : '#5b8545'); // dibinde yosun
+  for (let i = 0; i < 5; i++) disc(g, x + .16 + i * .1, y + .86 - rnd(s + i) * .06, .08, .05, moss); // dibinde yosun
 }
 function meadowGround(g) {
   g.fillStyle = GRASS[0]; g.fillRect(0, 0, COLS, ROWS);
@@ -47,16 +47,18 @@ function meadowBack(g, w, h, t) { // tahtanın dışı: koyu orman, yazılar üs
   for (let y = 0; y < h / t + 1; y++) for (let x = 0; x < w / t + 1; x++) treeTop(g, x + (y % 2) * .5, y * .9, .6, x * 2.1 + y * 1.3, true);
   g.fillStyle = 'rgba(12,24,34,.5)'; g.fillRect(0, 0, w / t + 1, h / t + 1);
 }
-function bushArt(g, s) { // kırılabilen çalı
+function bushArt(g, s, [edge, low, mid, leaf, tip] = ['#1d3f36', '#2f6b48', '#458a52', '#5fa35a', '#8cc26a'], berries = ['#f27a9a', '#ffd45e', '#e8554e']) { // kırılabilen çalı
   disc(g, .52, .86, .44, .12, 'rgba(38,58,44,.45)');
   const ball = (x, y, r, c) => disc(g, x, y, r, r * .95, c), P = [[.26, .62, .25], [.74, .62, .25], [.5, .66, .28], [.34, .38, .25], [.66, .37, .25], [.5, .28, .22]];
-  for (const [x, y, r] of P) ball(x, y, r + .045, '#1d3f36');
-  for (const [x, y, r] of P) ball(x, y, r, '#2f6b48');
-  for (const [x, y, r] of P) ball(x - .04, y - .05, r * .66, '#458a52');
-  for (let i = 0; i < 16; i++) { const x = .16 + rnd(s + i) * .64, y = .16 + rnd(s + i + 40) * .56; g.beginPath(); g.ellipse(x, y, .055, .028, rnd(i + s) * 3, 0, 6.29); g.fillStyle = i % 2 ? '#8cc26a' : '#5fa35a'; g.fill(); }
-  const c = ['#f27a9a', '#ffd45e', '#e8554e'][s % 3];
-  for (let i = 0; i < 6; i++) { const x = .2 + rnd(s + i * 3 + 7) * .58, y = .18 + rnd(s + i * 5 + 2) * .54; disc(g, x, y, .052, .05, '#1d3f36'); disc(g, x, y, .042, .04, c); disc(g, x - .012, y - .014, .014, .013, '#fff6e2'); }
+  for (const [x, y, r] of P) ball(x, y, r + .045, edge);
+  for (const [x, y, r] of P) ball(x, y, r, low);
+  for (const [x, y, r] of P) ball(x - .04, y - .05, r * .66, mid);
+  for (let i = 0; i < 16; i++) { const x = .16 + rnd(s + i) * .64, y = .16 + rnd(s + i + 40) * .56; g.beginPath(); g.ellipse(x, y, .055, .028, rnd(i + s) * 3, 0, 6.29); g.fillStyle = i % 2 ? tip : leaf; g.fill(); }
+  const c = berries[s % 3];
+  for (let i = 0; i < 6; i++) { const x = .2 + rnd(s + i * 3 + 7) * .58, y = .18 + rnd(s + i * 5 + 2) * .54; disc(g, x, y, .052, .05, edge); disc(g, x, y, .042, .04, c); disc(g, x - .012, y - .014, .014, .013, '#fff6e2'); }
 }
+// Bölümlerin arazileri: zemin, tahtanın dışı, kırılabilenler, Emrah'ın ışığı, kırılınca saçılan renk
+const LANDS = { meadow: { ground: meadowGround, back: meadowBack, bush: bushArt, glow: '255,244,190,.3', dust: '#4f9a4e' } };
 
 /* ---------- Yılanlar ---------- */
 const SKINS = [['#e8862e', '#8c3f1c', '#ffd08a'], ['#d8475a', '#7a1f3c', '#ffc0b0'], ['#7a5ad0', '#3c2a80', '#d9c8ff']], COBRA = ['#39304f', '#17122a', '#f6c84c'];

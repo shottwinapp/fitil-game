@@ -5,7 +5,7 @@ const COLS = 15, ROWS = 11, STEP = 1 / 120;
 const FUSE = 2.2, FLAME = 0.45;
 const LEVELS = [
   { // Yılanlarla dans
-    time: 200, crystals: 32, meadow: true,
+    time: 200, crystals: 32, land: 'meadow',
     foes: ['snake', 'snake', 'snake', 'cobra'],
     items: ['orb', 'range', 'speed', 'shield', 'orb', 'range', 'life'],
     map: [
@@ -22,25 +22,23 @@ const LEVELS = [
       '###############',
     ],
   },
-  {
-    time: 200, crystals: 34, ice: true,
-    foes: ['wolf', 'wolf', 'eagle', 'eagle', 'eagle'],
+  { // Kartallar yüksekten uçar
+    time: 220, crystals: 32, land: 'crag',
+    foes: ['eagle', 'eagle', 'eagle', 'eagle', 'gold'],
     items: ['orb', 'range', 'speed', 'shield', 'life'],
     map: [
       '###############',
       '#.............#',
-      '#.##.#.#.#.##.#',
+      '#.##.#...#.##.#',
       '#......#......#',
-      '#.#.##...##.#.#',
-      '#.............#',
-      '#.#.##...##.#.#',
+      '#.#.#.....#.#.#',
+      '#...#.#.#.#...#',
+      '#.#.#.....#.#.#',
       '#......#......#',
-      '#.##.#.#.#.##.#',
+      '#.##.#...#.##.#',
       '#.............#',
       '###############',
     ],
-    look: { floor: ['#16375a', '#1a3f66'], dot: '#2c5d88', rim: ['#0f2238', '#1c3c5c', '#7fc4e8'], pillar: ['#0c1f36', '#5a86a8', '#456f92'], rune: '#e6fbff',
-      crystal: ['#c4f1ff', '#7cc3e6', '#4a8fbd', '#ffffff'] },
   },
   {
     time: 240, crystals: 28,
@@ -66,10 +64,12 @@ const LEVELS = [
 ];
 const FOES = {
   // hiss: atılmadan önceki uyarı süresi, dash: en çok kaç kare atılır, rest: sonra ne kadar sakin gezer, sees: görüş uzaklığı
-  snake: { speed: 1.05, lunge: 3.9, hiss: .95, dash: 4, rest: 2.6, sees: 6, hp: 1, score: 100, draw: (g, b) => drawSnake(g, b) },
-  cobra: { speed: 1.6, lunge: 4.8, hiss: .75, dash: 6, rest: 2, sees: 8, hp: 1, score: 200, draw: (g, b) => drawSnake(g, b, true) },
+  snake: { speed: 1.05, lunge: 3.9, hiss: .95, dash: 4, rest: 2.6, sees: 6, hp: 1, score: 100, hits: snakeHits, draw: (g, b) => drawSnake(g, b) },
+  cobra: { speed: 1.6, lunge: 4.8, hiss: .75, dash: 6, rest: 2, sees: 8, hp: 1, score: 200, hits: snakeHits, draw: (g, b) => drawSnake(g, b, true) },
   wolf: { speed: 1.55, hp: 1, score: 100, reach: .62, draw: (g, b) => wolf(g, { t: clock, dx: b.dx, dy: b.dy }) },
-  eagle: { speed: 1.5, rush: 2.9, hp: 1, score: 150, reach: .6, draw: (g, b) => eagle(g, { t: clock, angry: b.angry }) },
+  // warn: çığlıktan dalışa kadar süre, down: yerde kaldığı süre, calm: iki dalış arası
+  eagle: { speed: 1.5, warn: 1.15, down: 4.6, calm: 4, sees: 6, hp: 1, score: 150, reach: .58, high: true, draw: eagleUnder, over: eagleOver },
+  gold: { speed: 2.1, warn: .85, down: 3.8, calm: 3, sees: 7, hp: 1, score: 300, reach: .58, high: true, draw: eagleUnder, over: eagleOver },
   lion: { speed: 1.4, rush: 2.3, hp: 1, score: 200, reach: .62, draw: (g, b) => lion(g, { t: clock, dx: b.dx, angry: b.angry }) },
   whelp: { speed: 1.7, hp: 1, score: 250, reach: .6, flies: true, draw: (g, b) => drakeSprite(g, { t: clock, dx: b.dx, tone: 'ember', size: 1.05 }) },
   drake: { speed: 1.25, hp: 4, score: 1000, reach: .8, flies: true, boss: true, draw: (g, b) =>
@@ -104,7 +104,7 @@ function loadGame() {
   const { run } = saved;
   begin(saved.floor, { ...saved.kit }, saved.score);
   // Bölüm o günden beri değiştiyse yarım kalan oyun değil, bölümün başı açılır
-  if (run?.lives > 0 && run.player && (run.map ? run.map === level.map.join('') : !level.meadow)) {
+  if (run?.lives > 0 && run.player && (run.map ? run.map === level.map.join('') : !level.land)) {
     const v = structuredClone(run);
     ({ orbs, foes, exit, player, lives, score, timeLeft } = v);
     crystals = new Set(v.crystals); hidden = new Map(v.hidden); items = new Map(v.items);
@@ -139,7 +139,7 @@ function startFloor(n) {
     const spot = open.find(([x, y]) => x + y > 9 && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 3));
     if (!spot) continue;
     const [x, y] = spot;
-    foes.push({ type, x, y, fx: x, fy: y, tx: x, ty: y, dx: 0, dy: 0, hp: FOES[type].hp, safe: 0, cast: 5, skin: foes.length });
+    foes.push({ type, x, y, fx: x, fy: y, tx: x, ty: y, dx: 0, dy: 0, hp: FOES[type].hp, safe: 0, cast: 5, skin: foes.length, hue: foes.length * 1.7 });
   }
   const free = open.filter(([x, y]) => foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 1));
   for (const [x, y] of free.slice(0, level.crystals)) crystals.add(key(x, y));
@@ -233,7 +233,7 @@ function explode(orb) {
         if (other) { orbs = orbs.filter(q => q !== other); queue.push(other); break; }
         if (crystals.delete(k)) {
           score += 10;
-          burst(x, y, level.meadow ? '#4f9a4e' : '#ff8fcf', 6);
+          burst(x, y, LANDS[level.land]?.dust || '#ff8fcf', 6);
           const h = hidden.get(k);
           hidden.delete(k);
           if (h === 'exit') exit = { x, y };
@@ -282,8 +282,8 @@ function finish(result) {
       kit = { maxOrbs, range, speed, shield };
       const next = floor + 1;
       save({ floor: next, kit, score });
-      const walk = () => showMap(next, () => { startFloor(next); setMode('play'); });
-      return level.meadow ? walk() : playScene('climb' + next, walk); // tırmanma filmi yalnız kulede
+      const play = () => { startFloor(next); setMode('play'); };
+      return showMap(next, () => SCENES['stage' + (next + 1)] ? playScene('stage' + (next + 1), play) : play());
     }
     save(null);
   }
@@ -316,6 +316,7 @@ const ventHot = v => ventTime(v) > VENT_CYCLE - VENT_FIRE;
 function stepFoe(b, dt) {
   if (demo) return; // anlatımda kurdu senaryo yürütür
   const kind = FOES[b.type];
+  if (kind.high) { b.safe = Math.max(0, b.safe - dt); return stepEagle(b, kind, dt); }
   const free = (x, y) => !isWall(x, y) && (kind.flies || !crystals.has(key(x, y))) && !orbAt(x, y);
   // Yoluna top konduysa geldiği kareye döner
   if ((b.tx !== b.fx || b.ty !== b.fy) && orbAt(b.tx, b.ty) && !orbAt(b.fx, b.fy)) {
@@ -389,7 +390,7 @@ function update(dt) {
     stepFoe(b, dt);
     if (FOES[b.type].dash) crawl(b);
     const mid = FOES[b.type].dash && midBody(b);
-    if (b.safe > 0 || !flames.has(key(Math.round(b.x), Math.round(b.y))) && !(mid && flames.has(key(Math.round(mid[0]), Math.round(mid[1]))))) return true;
+    if (b.safe > 0 || FOES[b.type].high && !eagleLow(b) || !flames.has(key(Math.round(b.x), Math.round(b.y))) && !(mid && flames.has(key(Math.round(mid[0]), Math.round(mid[1]))))) return true;
     b.safe = 1.6;
     burst(b.x, b.y, FOES[b.type].boss ? '#7fe6b4' : '#ffd9a0', 12);
     if (--b.hp > 0) { sfx.sting(); return true; }
@@ -397,13 +398,13 @@ function update(dt) {
     return false;
   });
   if (before && !foes.length) { spores = []; sfx.door(); }
-  if (level.meadow && !demo) hissNear(dt);
+  if (!demo) { hissNear(dt); cryFar(dt); }
 
   const pk = key(Math.round(player.x), Math.round(player.y));
   const it = items.get(pk);
   if (it) { items.delete(pk); takeItem(it.type); }
   if (exit && !foes.length && Math.hypot(player.x - exit.x, player.y - exit.y) < 0.35) return finish('won');
-  if (flames.has(pk) || foes.some(b => FOES[b.type].dash ? snakeHits(b, player.x, player.y) : Math.hypot(b.x - player.x, b.y - player.y) < FOES[b.type].reach)
+  if (flames.has(pk) || foes.some(b => FOES[b.type].hits ? FOES[b.type].hits(b, player.x, player.y) : (!FOES[b.type].high || eagleHurts(b)) && Math.hypot(b.x - player.x, b.y - player.y) < FOES[b.type].reach)
     || spores.some(q => q.t < SPORE_LIVE && key(q.x, q.y) === pk) || vents.some(v => key(...v) === pk && ventHot(v))) hurt();
 }
 
@@ -464,7 +465,7 @@ for (const t of ['touchstart', 'touchmove']) canvas.addEventListener(t, e => e.p
 for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
 
 const portrait = matchMedia('(orientation: portrait)');
-const autoPause = () => { held.length = 0; stick = null; firePointer = null; if (mode === 'demo') endDemo(); else if (mode === 'play' || mode === 'scene') setMode('pause'); };
+const autoPause = () => { held.length = 0; stick = null; firePointer = null; if (mode === 'demo') endDemo(); if (mode === 'play' || mode === 'scene') setMode('pause'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
 addEventListener('blur', autoPause);
 addEventListener('pagehide', saveRun);
@@ -500,11 +501,12 @@ function setMode(m) {
   if (m === 'pause') { audio?.suspend(); saveRun(); }
   if (m !== 'play') { stick = null; firePointer = null; held.length = 0; }
   $('home').hidden = m !== 'menu';
-  if (m === 'menu') { showPage('menu'); if (from !== 'menu') dropPhoto(); }
+  if (from === 'menu' && m !== 'menu') stopSong();
+  if (m === 'menu') { showPage('menu'); if (from !== 'menu') dropPhoto(); menuMusic(); }
   $('screen').hidden = !['pause', 'won', 'over'].includes(m);
   $('skip').hidden = m !== 'scene' && m !== 'demo';
   skipText();
-  $('pause').hidden = m !== 'play';
+  $('pause').hidden = $('back').hidden = m !== 'play';
   const [title, go] = { pause: [TXT.paused, TXT.resume], won: [TXT.won, TXT.again], over: [TXT.over, TXT.retry] }[m] || [];
   if (!title) return;
   $('title').textContent = title; $('go').textContent = go; $('alt').textContent = TXT.menu;
@@ -523,11 +525,12 @@ function showMap(from, done) { // yol haritası: Emrah bir sonraki bölüme yür
   Object.assign(trip, { from, to: from + 1 });
   playScene('map', done);
 }
-function skipText() { // hikâyede geç, harita durunca yola çık
+function skipText() { // ilk hikâyede yola çık, harita durunca o bölümün düşmanıyla savaş
   const map = scene?.name === 'map', set = map && scene.t >= mapReadyAt();
-  const text = set ? TXT.setOff : scene?.name === 'intro' ? TXT.skipStory : TXT.skip;
+  const text = set ? TXT.fight[trip.to - 1] : scene?.name === 'intro' ? TXT.setOff : TXT.skip;
   if ($('skip').textContent !== text + ' ›') $('skip').textContent = text + ' ›';
   $('skip').className = set ? 'set' : '';
+  $('hint').hidden = !set || mode !== 'scene';
 }
 function skip() {
   if (demo) return endDemo();
@@ -545,12 +548,13 @@ $('go').addEventListener('click', () => {
   if (mode === 'over') { unlockAudio(); startFloor(floor); return setMode('play'); }
   newGame();
 });
-$('alt').addEventListener('click', () => {
-  $('alt').blur();
+function toMenu() { // kaldığı yer kaydedilir, menüden devam edilir
   saveRun();
   if (scene) leaveScene();
   setMode('menu');
-});
+}
+for (const id of ['alt', 'back']) $(id).addEventListener('click', () => { $(id).blur(); toMenu(); });
+$('hint').addEventListener('click', () => { $('hint').blur(); askHint(); });
 $('skip').addEventListener('click', () => { $('skip').blur(); skip(); });
 $('pause').addEventListener('click', () => setMode('pause'));
 
@@ -581,16 +585,16 @@ function layout() {
 }
 
 function bakeArt() {
-  const t = view.t;
+  const t = view.t, land = LANDS[level.land];
   glowArt = sheet(t * 3, t * 3, g => {
     const r = g.createRadialGradient(1.5 * t, 1.5 * t, 0, 1.5 * t, 1.5 * t, 1.5 * t);
-    r.addColorStop(0, `rgba(255,${level.meadow ? '244,190,.3' : '196,96,.42'})`); r.addColorStop(1, 'rgba(255,170,60,0)');
+    r.addColorStop(0, `rgba(${land ? land.glow : '255,196,96,.42'})`); r.addColorStop(1, 'rgba(255,170,60,0)');
     g.fillStyle = r; g.fillRect(0, 0, 3 * t, 3 * t);
   });
-  backArt = level.meadow ? sheet(view.w, view.h, g => meadowBack(g, view.w, view.h, t)) : null;
-  if (level.meadow) {
-    ground = sheet(t * COLS, t * ROWS, g => { g.scale(t, t); meadowGround(g); });
-    crystalArt = [0, 1, 2].map(s => sheet(t, t, g => { g.scale(t, t); bushArt(g, s); }));
+  backArt = land ? sheet(view.w, view.h, g => land.back(g, view.w, view.h, t)) : null;
+  if (land) {
+    ground = sheet(t * COLS, t * ROWS, g => { g.scale(t, t); land.ground(g); });
+    crystalArt = [0, 1, 2].map(s => sheet(t, t, g => { g.scale(t, t); land.bush(g, s); }));
     return;
   }
   const L = level.look, [hi, midC, lowC, shine] = L.crystal;
@@ -730,12 +734,13 @@ function label(text, x, y, size, color, align, max) {
 
 function drawHud() {
   const lx = Math.max(12, view.l + 4), rx = view.w - Math.max(12, view.r), y = Math.max(28, view.oy + 28);
+  const ly = demo ? y : Math.max(y, 82); // geri tuşunun altı
   for (let i = 0; i < lives; i++) {
-    heart(ctx, lx + 8 + i * 20, y - 6, 8, '#ff5f80');
+    heart(ctx, lx + 8 + i * 20, ly - 6, 8, '#ff5f80');
   }
-  label(String(score), lx, y + 32, 20, '#f4ecff', 'left');
+  label(String(score), lx, ly + 32, 20, '#f4ecff', 'left');
   const side = view.ox - Math.max(12, view.l, view.r) - 6; // tahtanın yanında kalan yer
-  label(fill(TXT.stage, floor + 1), lx, y + 47, 12, '#b9a9e0', 'left', side);
+  label(fill(TXT.stage, floor + 1), lx, ly + 47, 12, '#b9a9e0', 'left', side);
   const s = Math.max(0, Math.ceil(timeLeft));
   label(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rx, y + 52, 20, s <= 30 ? '#ff8a7a' : '#f4ecff', 'right');
   label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
@@ -786,6 +791,7 @@ function render() {
   for (const b of foes) at(b.x, b.y, g => FOES[b.type].draw(g, b));
   ctx.drawImage(glowArt, ox + (player.x - 1) * t, oy + (player.y - 1.1) * t, 3 * t, 3 * t);
   at(player.x, player.y, drawPlayer);
+  for (const b of foes) if (FOES[b.type].over) at(b.x, b.y, g => FOES[b.type].over(g, b));
   for (const s of sparks) {
     ctx.globalAlpha = s.t * 2; ctx.fillStyle = s.color;
     ctx.fillRect(ox + (s.x + .46) * t, oy + (s.y + .46) * t, t * .1, t * .1);

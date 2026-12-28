@@ -27,8 +27,10 @@
     position: fixed; visibility: hidden; pointer-events: none;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  #pause {
-    position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  #back { left: max(12px, env(safe-area-inset-left)); } #pause { right: max(12px, env(safe-area-inset-right)); }
+  #back svg { display: block; margin: auto; }
+  #pause, #back {
+    position: fixed; top: max(10px, env(safe-area-inset-top));
     width: 44px; height: 44px; border: 0; border-radius: 12px;
     background: #2c2150; color: #f4ecff; font-size: 17px;
   }
@@ -43,10 +45,11 @@
     min-height: 50px; padding: 0 34px; border: 0; border-radius: 14px;
     background: #ffb84d; color: #2a1605; font: inherit; font-size: 19px; font-weight: 700;
   }
-  #alt, #skip, .install, #copy, #guide-close { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 16px; }
+  #alt, #skip, #hint, .install, #copy, #guide-close { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 16px; }
   #skip { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); background: rgba(20, 12, 40, .75); }
   #skip { box-shadow: inset 0 0 0 2px rgba(255, 184, 77, .75); font-weight: 600; }
   #skip.set { top: auto; bottom: max(3.5vh, env(safe-area-inset-bottom)); min-height: 52px; padding: 0 26px; background: #ffb84d; color: #2a1605; font-size: 19px; font-weight: 700; }
+  #hint { position: fixed; bottom: max(3.5vh, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); min-height: 52px; font-weight: 600; box-shadow: inset 0 0 0 2px rgba(255, 184, 77, .75); }
   .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .row:not(:has(> :not([hidden]))) { display: none; }
   #guide { z-index: 6; background: #120d26; overflow-y: auto; gap: 14px; }
@@ -102,10 +105,12 @@
 <body>
 <canvas id="game"></canvas>
 <div id="safe"></div>
+<button id="back" aria-label="Ana menü" hidden><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 3 11l7 7M4 11h15"/></svg></button>
 <button id="pause" aria-label="Duraklat" hidden>❚❚</button>
+<button id="hint" data-t="hint" hidden></button>
 <button id="skip" hidden></button>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=4" alt="Emrah, Pınar"><figcaption>Emrah &amp; Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=5" alt="Emrah, Pınar"><figcaption>Emrah &amp; Pınar</figcaption></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -132,21 +137,22 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=4"></script>
-<script src="art.js?v=4"></script>
-<script src="beasts.js?v=4"></script>
-<script src="back.js?v=4"></script>
-<script src="paint.js?v=4"></script>
-<script src="cast.js?v=4"></script>
-<script src="intro.js?v=4"></script>
-<script src="climb.js?v=4"></script>
-<script src="finale.js?v=4"></script>
-<script src="map.js?v=4"></script>
-<script src="story.js?v=4"></script>
-<script src="menu.js?v=4"></script>
-<script src="demo.js?v=4"></script>
-<script src="stage1.js?v=4"></script>
-<script src="game.js?v=4"></script>
-<script src="install.js?v=4"></script>
+<script src="lang.js?v=5"></script>
+<script src="art.js?v=5"></script>
+<script src="beasts.js?v=5"></script>
+<script src="back.js?v=5"></script>
+<script src="paint.js?v=5"></script>
+<script src="cast.js?v=5"></script>
+<script src="intro.js?v=5"></script>
+<script src="climb.js?v=5"></script>
+<script src="finale.js?v=5"></script>
+<script src="map.js?v=5"></script>
+<script src="stage1.js?v=5"></script>
+<script src="stage2.js?v=5"></script>
+<script src="story.js?v=5"></script>
+<script src="menu.js?v=5"></script>
+<script src="demo.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="install.js?v=5"></script>
 </body>
 </html>

@@ -24,6 +24,7 @@ function playSong(notes) {
   bus.connect(audio.destination);
   for (const [at, midi, dur, voice, vol] of notes) {
     const t = t0 + at, o = audio.createOscillator(), g = audio.createGain();
+    if (voice === 'cry') { cryAt(bus, t, dur, vol); continue; }
     if (voice === 'breath' || voice === 'roar') { // hışırtıdan soluk ve kükreme
       const n = audio.createBufferSource(), b = n.buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * dur), audio.sampleRate), d = b.getChannelData(0), f = audio.createBiquadFilter();
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -135,6 +136,7 @@ function heart(g, x, y, s, color) {
 }
 
 const SCENES = {
+  stage2: { dur: 7, song: songPeaks, draw: cinePeaks, at: [0, 2.6] },
   map: { dur: Infinity, song: songMap, draw: cineMap, line: mapLine },
   intro: {
     dur: 14, song: songKidnap, draw: cineKidnap,

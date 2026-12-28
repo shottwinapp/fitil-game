@@ -182,4 +182,4 @@ function mapShot(g, W, t) {
 }
 const cineMap = film('harita', 1e9, [], [], [mapShot], ['mapSky', 'mapClouds', 'mapHills', 'mapLand', 'mapKeep']);
 const mapReadyAt = () => trip.from ? STEP_READY : TRIP_READY;
-const mapLine = t => t < mapReadyAt() ? TXT.road : `${fill(TXT.stage, trip.to)}: ${TXT.stages[trip.to - 1]}`;
+const mapLine = t => t < mapReadyAt() ? TXT.road : !demo ? '' : `${fill(TXT.stage, trip.to)}: ${TXT.stages[trip.to - 1]}`;

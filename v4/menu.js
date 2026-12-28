@@ -29,6 +29,33 @@ function scoreTable(mark) {
   return t;
 }
 
+/* ---------- Menü müziği: çok hafif, dönerek çalar. Tarayıcı izin vermezse ilk dokunuşta başlar ---------- */
+const MENU_BAR = 2.4, MENU_CHORDS = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61], [50, 57, 62, 66], [42, 54, 57, 61], [43, 50, 59, 62], [45, 52, 57, 64]];
+function songMenu() {
+  const n = [];
+  MENU_CHORDS.forEach((c, b) => {
+    const t = b * MENU_BAR;
+    c.slice(1).forEach(m => n.push([t, m, MENU_BAR * 1.1, 'pad', .011]));
+    [0, 1, 2, 3, 2, 1].forEach((k, i) => n.push([t + i * .4, c[k] + 12, 1.1, 'pluck', .026]));
+  });
+  [[78, 2], [76, 1], [74, 3], [71, 2], [74, 1], [73, 3], [74, 2], [78, 1], [81, 3], [79, 2], [78, 1], [76, 3]].reduce((t, [m, d]) => { n.push([t, m, d * .8 * 1.2, 'pluck', .034]); return t + d * .8; }, 0);
+  return n;
+}
+let menuTurn = 0;
+function menuMusic() {
+  clearTimeout(menuTurn);
+  if (mode !== 'menu') return;
+  if (!conf.music || document.hidden) return stopSong();
+  unlockAudio().then(() => {
+    clearTimeout(menuTurn);
+    if (mode !== 'menu' || !conf.music || document.hidden || audio?.state !== 'running') return;
+    playSong(songMenu());
+    menuTurn = setTimeout(menuMusic, MENU_CHORDS.length * MENU_BAR * 1000);
+  });
+}
+for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (mode === 'menu' && !songBus) menuMusic(); }, true);
+document.addEventListener('visibilitychange', () => { if (mode !== 'menu') return; if (document.hidden) { menuMusic(); audio?.suspend(); } else menuMusic(); });
+
 /* ---------- Ana menü ---------- */
 const byId = id => document.getElementById(id);
 function add(parent, tag, cls, text, click) {
@@ -70,7 +97,7 @@ function showPage(p) {
     for (const k of ['sound', 'music']) {
       const b = line(TXT[k], 'input');
       b.type = 'checkbox'; b.setAttribute('role', 'switch'); b.checked = conf[k];
-      b.addEventListener('change', () => { conf[k] = b.checked; store.set('conf', conf); });
+      b.addEventListener('change', () => { conf[k] = b.checked; store.set('conf', conf); if (k === 'music') menuMusic(); });
     }
     if (window.filmTest) nav(TXT.film, filmTest);
   }
@@ -79,6 +106,7 @@ function showPage(p) {
 function applyText() { // sayfadaki sabit yazılar
   byId('skip').textContent = TXT.skip + ' ›';
   byId('pause').setAttribute('aria-label', TXT.paused);
+  byId('back').setAttribute('aria-label', TXT.menu);
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = TXT[e.dataset.t]; });
   window.installText?.();
 }

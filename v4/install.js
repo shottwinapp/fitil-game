@@ -25,14 +25,14 @@
 
   window.installReady = () => can;
   window.installNow = async () => {
-    if (!prompt) { $('guide').hidden = false; $('guide-close').focus(); return; }
+    if (!prompt) { $('guide').hidden = false; showBack(); $('guide-close').focus(); return; }
     const p = prompt;
     prompt = null; // tarayıcı aynı pencereyi ikinci kez açtırmaz
     await p.prompt();
     if ((await p.userChoice).outcome === 'accepted') show(false);
   };
   buttons.forEach(b => b.addEventListener('click', installNow));
-  $('guide-close').addEventListener('click', () => { $('guide').hidden = true; });
+  $('guide-close').addEventListener('click', () => { $('guide').hidden = true; showBack(); });
   $('copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(location.href.split(/[?#]/)[0]); $('copy').textContent = TXT.copied; }
     catch { $('copy').textContent = TXT.noCopy; }
@@ -40,6 +40,6 @@
   });
 
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (!installed) show(true); });
-  addEventListener('appinstalled', () => { show(false); $('guide').hidden = true; });
+  addEventListener('appinstalled', () => { show(false); $('guide').hidden = true; showBack(); });
   show(!installed && (ios || android));
 })();

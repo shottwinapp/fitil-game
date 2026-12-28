@@ -115,7 +115,8 @@ const isWall = (x, y) => level.map[y]?.[x] !== '.';
 /* ---------- Kayıt: {floor, kit, score} kat başı; run varsa oyunun tam kaldığı an ---------- */
 let saved = store.get('save');
 if (!(saved && LEVELS[saved.floor] && saved.kit?.maxOrbs)) saved = null;
-function save(v) { saved = v; store.set('save', v); }
+let testing = false; // GEÇİCİ: bölüm seç (test) ile oynanırken kayıt ve rekorlar değişmez
+function save(v) { saved = v; if (!testing) store.set('save', v); }
 function saveRun() {
   if (mode !== 'play' && mode !== 'pause' || scene || lives < 1) return;
   save({ floor, kit, score: floorScore, run: { map: level.map.join(''), crystals: [...crystals], hidden: [...hidden], items: [...items], orbs, foes, exit, player, lives, score, timeLeft } });
@@ -525,12 +526,15 @@ function setMode(m) {
   if (m === 'pause') { audio?.suspend(); saveRun(); }
   if (m !== 'play') { stick = null; firePointer = null; held.length = 0; }
   $('home').hidden = m !== 'menu';
-  if (from === 'menu' && m !== 'menu') stopSong();
+  if (TUNES[from] && from !== m) stopSong();
+  if (m === 'menu' && testing) { testing = false; saved = store.get('save'); top5 = store.get('top') || []; }
   if (m === 'menu') { showPage('menu'); if (from !== 'menu') dropPhoto(); menuMusic(); }
   $('screen').hidden = !['pause', 'won', 'over'].includes(m);
   $('skip').hidden = m !== 'scene' && m !== 'demo';
   skipText();
-  $('pause').hidden = $('back').hidden = m !== 'play';
+  $('pause').hidden = m !== 'play'; $('voice').hidden = m !== 'demo';
+  if (m === 'demo') { voiceText(); menuMusic(); }
+  showBack();
   const [title, go] = { pause: [TXT.paused, TXT.resume], won: [TXT.won, TXT.again], over: [TXT.over, TXT.retry] }[m] || [];
   if (!title) return;
   $('title').textContent = title; $('go').textContent = go; $('alt').textContent = TXT.menu;
@@ -566,6 +570,13 @@ function newGame() {
   save({ floor: 0, kit, score: 0 });
   playScene('intro', () => showMap(0, () => setMode('play')));
 }
+function testStage(n) { // GEÇİCİ: bölümün başındaki filme, filmi yoksa haritadaki yürüyüşe atlar
+  testing = true;
+  if (!n) return newGame();
+  begin(n, { maxOrbs: Math.min(3, 1 + n), range: Math.min(5, 2 + n), speed: 4.1, shield: false }, 0);
+  const play = () => { startFloor(n); setMode('play'); }, film = 'stage' + (n + 1);
+  if (SCENES[film]) playScene(film, play); else showMap(n, play);
+}
 $('go').addEventListener('click', () => {
   $('go').blur();
   if (mode === 'pause') return resume();
@@ -577,13 +588,27 @@ function toMenu() { // kaldığı yer kaydedilir, menüden devam edilir
   if (scene) leaveScene();
   setMode('menu');
 }
-for (const id of ['alt', 'back']) $(id).addEventListener('click', () => { $(id).blur(); toMenu(); });
+$('alt').addEventListener('click', () => { $('alt').blur(); toMenu(); });
+function showBack() { // geri tuşu ana menü dışında her sayfada
+  const guide = !$('guide').hidden;
+  $('back').hidden = mode === 'menu' && page === 'menu' && !guide;
+  $('back').classList.toggle('guide', guide);
+}
+$('back').addEventListener('click', () => {
+  $('back').blur();
+  if (!$('guide').hidden) { $('guide').hidden = true; showBack(); }
+  else if (mode === 'menu') showPage('menu');
+  else if (mode === 'demo') endDemo(); // nereden açıldıysa oraya
+  else if (mode === 'pause') resume();
+  else toMenu();
+});
+$('voice').addEventListener('click', () => { $('voice').blur(); toggleVoice(); });
 $('hint').addEventListener('click', () => { $('hint').blur(); askHint(); });
 $('skip').addEventListener('click', () => { $('skip').blur(); skip(); });
 $('pause').addEventListener('click', () => setMode('pause'));
 
 /* ---------- Çizim ---------- */
-const view = { w: 0, h: 0, t: 0, ox: 0, oy: 0, l: 0, r: 0, dpr: 1 };
+const view = { w: 0, h: 0, t: 0, ox: 0, oy: 0, l: 0, r: 0, b: 0, dpr: 1 };
 let ground, crystalArt, glowArt, backArt = null; // crystalArt: kırılabilenlerin çeşitleri
 
 function sheet(w, h, draw) {
@@ -596,9 +621,9 @@ function sheet(w, h, draw) {
 }
 function layout() {
   const s = getComputedStyle($('safe'));
-  const l = parseFloat(s.paddingLeft) || 0, r = parseFloat(s.paddingRight) || 0, top = parseFloat(s.paddingTop) || 0;
+  const l = parseFloat(s.paddingLeft) || 0, r = parseFloat(s.paddingRight) || 0, top = parseFloat(s.paddingTop) || 0, b = parseFloat(s.paddingBottom) || 0;
   const w = innerWidth, h = innerHeight;
-  Object.assign(view, { w, h, l, r, dpr: Math.min(devicePixelRatio || 1, 2) });
+  Object.assign(view, { w, h, l, r, b, dpr: Math.min(devicePixelRatio || 1, 2) });
   // Yanlarda HUD ve parmaklar için yer kalır
   view.t = Math.max(12, Math.floor(Math.min((h - top) / ROWS, (w - 2 * Math.max(l, r) - 176) / COLS)));
   view.ox = Math.round((w - view.t * COLS) / 2);
@@ -758,16 +783,22 @@ function label(text, x, y, size, color, align, max) {
 
 function drawHud() {
   const lx = Math.max(12, view.l + 4), rx = view.w - Math.max(12, view.r), y = Math.max(28, view.oy + 28);
-  const ly = demo ? y : Math.max(y, 82); // geri tuşunun altı
+  const ly = Math.max(y, 82); // geri tuşunun altı
   for (let i = 0; i < lives; i++) {
     heart(ctx, lx + 8 + i * 20, ly - 6, 8, '#ff5f80');
   }
   label(String(score), lx, ly + 32, 20, '#f4ecff', 'left');
   const side = view.ox - Math.max(12, view.l, view.r) - 6; // tahtanın yanında kalan yer
-  label(fill(TXT.stage, floor + 1), lx, ly + 47, 12, '#b9a9e0', 'left', side);
   const s = Math.max(0, Math.ceil(timeLeft));
   label(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rx, y + 52, 20, s <= 30 ? '#ff8a7a' : '#f4ecff', 'right');
   label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
+  if (!demo) { // en altta, kenar sırasının üstünde bölümün numarası ve adı
+    const t = view.t, size = Math.min(15, t * .42), cx = view.ox + t * COLS / 2, cy = Math.min(view.oy + t * (ROWS - .5), view.h - view.b - size * .8), name = `${fill(TXT.stage, floor + 1)}: ${TXT.levels[floor][0]}`;
+    ctx.font = `700 ${size}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    const w = Math.min(ctx.measureText(name).width, t * (COLS - 3));
+    box(ctx, cx - w / 2 - 12, cy - size * .8, w + 24, size * 1.6, size * .8, 'rgba(18,13,38,.85)');
+    label(name, cx, cy + size * .35, size, '#ffd98a', 'center', w);
+  }
   const boss = foes.find(b => FOES[b.type].boss);
   if (boss) for (let i = 0; i < FOES.drake.hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
   if (banner > 0 && mode === 'play') {

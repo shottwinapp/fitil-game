@@ -24,7 +24,7 @@ let utter = null; // Chrome konuşma bitmeden nesneyi silmesin diye tutulur
 talk?.getVoices(); // sesler arka planda yüklenir
 function speak(text) { // true: konuşma başladı
   utter = null;
-  if (!talk || !conf.sound) return false;
+  if (!talk || !demo?.voice) return false;
   talk.cancel();
   const voices = talk.getVoices(), mine = voices.filter(v => v.lang.toLowerCase().startsWith(tongue));
   if (voices.length && !mine.length) return false; // o dilde ses yoksa yalnızca yazı
@@ -46,7 +46,7 @@ function startDemo(back) { // back: anlatım bitince dönülecek yer, yoksa ana 
   foes = [{ type: 'snake', skin: 1, x: 12, y: 3, fx: 12, fy: 3, tx: 12, ty: 3, dx: -1, dy: 0, hp: 1, safe: 0, cast: 5 }];
   Object.assign(player, { safe: 0 });
   banner = 0;
-  demo = { part: -1, ops: [], tap: 0, foe: [12, 3], dir: null, back: typeof back === 'function' ? back : null };
+  demo = { part: -1, ops: [], tap: 0, foe: [12, 3], dir: null, voice: false, back: typeof back === 'function' ? back : null };
   setMode('demo');
   nextPart();
 }
@@ -56,9 +56,25 @@ function nextPart() {
   demo.t = 0;
   if (demo.part === DEMO.length - 1) Object.assign(trip, { from: 1, to: 2 });
   const line = demoLine();
-  demo.said = speak(line);
   demo.least = 1.4 + line.length * .055; // yazıyı okumaya yeten süre
+  say(line);
+}
+function say(line) {
+  demo.said = speak(line);
   demo.most = demo.said ? 5 + line.length * .16 : demo.least;
+}
+function voiceText(none) { // sesli anlatım tuşu: açık mı kapalı mı
+  const on = !!demo?.voice;
+  $('voice').querySelector('span').textContent = none ? TXT.noVoice : `${TXT.voice}: ${on ? TXT.on : TXT.off}`;
+  $('voice').setAttribute('aria-pressed', on); $('voice').classList.toggle('on', on);
+}
+function toggleVoice() {
+  demo.voice = !demo.voice;
+  talk?.cancel(); utter = null; demo.t = 0;
+  say(demoLine());
+  const none = demo.voice && !demo.said;
+  if (none) demo.voice = false;
+  voiceText(none);
 }
 function endDemo() {
   if (!demo) return;

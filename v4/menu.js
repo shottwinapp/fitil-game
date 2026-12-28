@@ -12,7 +12,7 @@ function enterScore(f, s) {
   const mine = { f, s, d: Date.now() };
   top5 = [...top5, mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
   myRank = top5.indexOf(mine) + 1;
-  store.set('top', top5);
+  if (!testing) store.set('top', top5);
 }
 function scoreTable(mark) {
   const t = document.createElement('table'), row = (cells, tag) => {
@@ -29,7 +29,7 @@ function scoreTable(mark) {
   return t;
 }
 
-/* ---------- Menü müziği: çok hafif, dönerek çalar. Tarayıcı izin vermezse ilk dokunuşta başlar ---------- */
+/* ---------- Menü ve anlatım müziği: çok hafif, dönerek çalar. Tarayıcı izin vermezse ilk dokunuşta başlar ---------- */
 const MENU_BAR = 2.4, MENU_CHORDS = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61], [50, 57, 62, 66], [42, 54, 57, 61], [43, 50, 59, 62], [45, 52, 57, 64]];
 function songMenu() {
   const n = [];
@@ -41,19 +41,30 @@ function songMenu() {
   [[78, 2], [76, 1], [74, 3], [71, 2], [74, 1], [73, 3], [74, 2], [78, 1], [81, 3], [79, 2], [78, 1], [76, 3]].reduce((t, [m, d]) => { n.push([t, m, d * .8 * 1.2, 'pluck', .034]); return t + d * .8; }, 0);
   return n;
 }
+function songGuide() { // anlatımın hafif, yürüyen bölüm müziği
+  const n = [];
+  MENU_CHORDS.forEach((c, b) => {
+    const t = b * MENU_BAR;
+    for (let i = 0; i < 8; i++) n.push([t + i * .3, c[[1, 2, 3, 2, 1, 3, 2, 3][i]] + 12, .5, 'pluck', i % 4 ? .02 : .03]);
+    n.push([t, c[0], 1.1, 'bass', .035], [t + 1.2, c[0] + 7, 1, 'bass', .028]);
+  });
+  [[74, 1], [78, 1], [81, 2], [79, 1], [78, 1], [74, 2], [71, 1], [74, 1], [79, 2], [78, 1], [76, 1], [73, 2]].reduce((t, [m, d]) => { n.push([t, m, d * 1.1, 'pluck', .036]); return t + d * 1.2; }, 0);
+  return n;
+}
+const TUNES = { menu: songMenu, demo: songGuide }; // hangi ekranda hangi müzik döner
 let menuTurn = 0;
 function menuMusic() {
   clearTimeout(menuTurn);
-  if (mode !== 'menu') return;
+  if (!TUNES[mode]) return;
   if (!conf.music || document.hidden) return stopSong();
   unlockAudio().then(() => {
     clearTimeout(menuTurn);
-    if (mode !== 'menu' || !conf.music || document.hidden || audio?.state !== 'running') return;
-    playSong(songMenu());
+    if (!TUNES[mode] || !conf.music || document.hidden || audio?.state !== 'running') return;
+    playSong(TUNES[mode]());
     menuTurn = setTimeout(menuMusic, MENU_CHORDS.length * MENU_BAR * 1000);
   });
 }
-for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (mode === 'menu' && !songBus) menuMusic(); }, true);
+for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (TUNES[mode] && !songBus) menuMusic(); }, true);
 document.addEventListener('visibilitychange', () => { if (mode !== 'menu') return; if (document.hidden) { menuMusic(); audio?.suspend(); } else menuMusic(); });
 
 /* ---------- Ana menü ---------- */
@@ -69,10 +80,11 @@ function add(parent, tag, cls, text, click) {
 let page = 'menu', ready = true; // ready: v5'te modeller inene kadar false
 function showPage(p) {
   page = p;
+  showBack();
   const box = byId('page'), nav = (text, click, cls = '') => add(box, 'button', cls, text, click);
   box.textContent = ''; box.dataset.page = p; box.scrollTop = 0;
   const head = add(box, 'div', 'head');
-  add(head, 'h1', '', { menu: GAME.name, best: TXT.best, settings: TXT.settings, fresh: TXT.start }[p]);
+  add(head, 'h1', '', { menu: GAME.name, best: TXT.best, settings: TXT.settings, fresh: TXT.start, test: 'Bölüm seç (test)' }[p]);
   if (p === 'menu') {
     if (canInstall()) add(head, 'button', 'small', TXT.install, askInstall);
     const start = nav(ready ? TXT.start : TXT.loading, () => (saved ? showPage('fresh') : newGame()), saved ? '' : 'main');
@@ -82,10 +94,12 @@ function showPage(p) {
     const how = nav(TXT.howTo, startDemo);
     nav(TXT.best, () => showPage('best'));
     nav(TXT.settings, () => showPage('settings'));
+    nav('Bölüm seç (test)', () => showPage('test'), 'small'); // GEÇİCİ: yayın bitince kaldırılacak
     start.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
     return;
   }
   if (p === 'best') top5.length ? box.appendChild(scoreTable()) : add(box, 'p', '', TXT.none);
+  if (p === 'test') TXT.levels.forEach(([name], i) => nav(`${i + 1}. ${name}`, () => testStage(i))); // GEÇİCİ
   if (p === 'fresh') { add(box, 'p', '', TXT.fresh); nav(TXT.yes, newGame, 'main'); }
   if (p === 'settings') {
     const line = (text, tag) => { const l = add(box, 'label', 'line'); add(l, 'span', '', text); return add(l, tag); };

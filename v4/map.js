@@ -6,7 +6,7 @@ const TRIP_READY = 10.4, STEP_READY = 3.2; // hareketin bittiği an
 const mapX = (W, x) => x * W / 19.5, keepK = W => Math.min(1, W / 19.5);
 const KEEP = [6.7, 7.4]; // şatonun taban ortası
 const inKeep = (W, x, y) => [mapX(W, KEEP[0]) + (x - KEEP[0]) * keepK(W), KEEP[1] + (y - KEEP[1]) * keepK(W)];
-const STOPS = [[-8.9, 7.55], [-6.75, 7.05], [-4.45, 5.75], [-2.05, 6.95], [.45, 5.95], [2.85, 6.95], [5.2, 6.98], [8.1, 5.83], [5.2, 4.68], [6.05, 3.62]];
+const STOPS = [[-8.9, 7.55], [-6.75, 7.05], [-4.45, 5.1], [-2.05, 6.4], [.45, 5.95], [2.85, 6.95], [5.28, 6.8], [8.12, 5.65], [5.28, 4.5], [6.05, 3.62]];
 const stopAt = (W, i) => i < 6 ? [mapX(W, STOPS[i][0]), STOPS[i][1]] : inKeep(W, ...STOPS[i]);
 const roads = new Map();
 function road(W) { // duraklardan geçen yumuşak yol: her aralıkta 24 nokta
@@ -62,28 +62,13 @@ Object.assign(PLATES, {
   }],
   mapKeep: [W => [mapX(W, KEEP[0]) - 3.6, .4, 7.2, 8], 1.5, (q, w, W) => {
     q.translate(mapX(W, KEEP[0]), KEEP[1]); q.scale(keepK(W), keepK(W)); q.translate(-KEEP[0], -KEEP[1]);
-    fp(q, 'M3.5,8.2 C3.8,7.5 4.3,7.3 5,7.3 L8.6,7.3 C9.4,7.3 9.9,7.6 10.1,8.2Z', lg(q, 4, 7, 9, 8, '#a08a8c', '#5e4a70', '#33264e'));
-    const wall = (x0, y0, x1, y1) => { fp(q, `M${x0},${y1} L${x0 + .06},${y0} L${x1 - .06},${y0} L${x1},${y1}Z`, lg(q, x0, 0, x1, 0, '#c398a6', '#80608c', '#46335f'), INK, .06); for (let i = 0; i < (y1 - y0) * (x1 - x0) * 5; i++) box(q, mix(x0 + .1, x1 - .3, rnd(i + x0)), mix(y0 + .05, y1 - .15, rnd(i + 30 + y0)), .24, .1, .02, i % 2 ? 'rgba(255,220,210,.13)' : 'rgba(40,20,60,.2)'); };
-    const teeth = (x0, x1, y) => { for (let x = x0; x < x1 - .1; x += .32) box(q, x, y - .17, .19, .2, .02, lg(q, x0, 0, x1, 0, '#d6abb2', '#6f5280')); box(q, x0 - .06, y, x1 - x0 + .12, .11, .02, lg(q, x0, 0, x1, 0, '#e6bfbe', '#7d5f90')); };
-    // Yan kuleler, gövde, tepedeki esir kulesi
-    spire(q, 4.5, 7.4, .42, 3.7, 2.1); spire(q, 8.95, 7.4, .42, 3.7, 2.1);
-    wall(6.35, 2.35, 7.75, 4); teeth(6.3, 7.8, 2.33);
-    wall(4.75, 3.95, 8.65, 7.45); teeth(4.7, 8.7, 3.93);
-    for (let f = 0; f < 3; f++) { // üç katın içi görünür
-      const y = 7.22 - f * 1.15;
-      box(q, 4.92, y - .84, 3.56, .84, .1, INK); box(q, 4.96, y - .8, 3.48, .78, .08, lg(q, 0, y - .8, 0, y, ...[['#5a3a5e', '#a8705e'], ['#3f3a6e', '#8a6a94'], ['#5a2440', '#d0603c']][f]));
-      for (const x of [5.75, 6.7, 7.65]) { fp(q, `M${x - .14},${y - .3} L${x - .14},${y - .55} Q${x},${y - .75} ${x + .14},${y - .55} L${x + .14},${y - .3}Z`, ['#ffd98a', '#a8c8f0', '#ff9a4a'][f]); disc(q, x, y - .5, .5, .4, rg(q, x, y - .5, .5, ['rgba(255,200,110,.35)', 'rgba(150,190,255,.3)', 'rgba(255,120,50,.4)'][f], 'rgba(255,190,90,0)')); }
-      box(q, 4.96, y - .06, 3.48, .06, .01, 'rgba(255,226,190,.4)');
-    }
-    fp(q, 'M6.62,3.86 L6.62,3 Q7.05,2.42 7.48,3 L7.48,3.86Z', '#2a1838', '#F6C667', .06); disc(q, 7.05, 3.4, .5, .5, rg(q, 7.05, 3.4, .5, 'rgba(255,196,120,.5)', 'rgba(255,170,90,0)'));
-    for (const x of [6.36, 7.74]) { line(q, [[x, 2.2], [x, 1.7]], '#4a2f5c', .05); fp(q, `M${x},1.72 q.24,-.06 .4,.06 q-.18,.08 -.4,.16Z`, '#d2505a'); }
-    fp(q, 'M4.35,7.45 L4.35,6.95 L4.72,6.95 L4.72,7.45Z', '#4a2f5c');
+    keep(q);
   }],
 });
 
 /* ---------- Yol üstündekiler ---------- */
-function snake(g, x, y, s, t, c) { // sepetten çıkmış gibi dikilip salınan yılan
-  g.save(); g.translate(x, y); g.scale(s, s);
+function snake(g, x, y, s, t, c) { // dikilip salınan, Emrah'a (sola) bakan yılan
+  g.save(); g.translate(x, y); g.scale(-s, s);
   const P = [], sw = k => Math.sin(t * 3 - k * 3) * .16 * k;
   for (let i = 0; i <= 8; i++) P.push([.5 - i * .075 + Math.sin(i * 1.4) * .03, .02 - Math.abs(Math.sin(i * .9)) * .07]);
   for (let i = 1; i <= 8; i++) P.push([-.1 + sw(i / 8) + Math.sin(i * .7) * .1, -i * .11]);
@@ -113,15 +98,15 @@ function trooper(g, x, y, s, t, knight, flip = 1) { // muhafız: mızrak; şöva
 }
 function dwellers(g, W, t) {
   const X = x => mapX(W, x), k = keepK(W), S = (x, y) => inKeep(W, x, y);
-  snake(g, X(-7.9), 6.75, .75, t, '#7fa84e'); snake(g, X(-5.95), 7.0, .85, t + 1.3, '#c98a3c'); snake(g, X(-7.3), 8.05, .8, t + 2.1, '#5c9a86');
+  snake(g, X(-6.25), 6.5, .7, t, '#7fa84e'); snake(g, X(-5.6), 7.25, .9, t + 1.3, '#c98a3c'); snake(g, X(-5.2), 8.05, .8, t + 2.1, '#5c9a86');
   small(g, X(-4.9) + Math.cos(t * .9) * .8, 4.35 + Math.sin(t * 1.8) * .22, 1.05, eagle, { t }); small(g, X(-3.5) + Math.cos(t * .8 + 2) * .6, 4.9 + Math.sin(t * 1.5 + 1) * .2, .75, eagle, { t: t + 1 });
   // Büyük balık küçük balığın peşinde, sudan sıçrayarak
-  const jump = (q, h, w) => [X(-2.95 + q * 1.7), 7.75 - Math.sin(q * 3.14) * h, Math.cos(q * 3.14) * -w];
-  g.save(); g.beginPath(); g.rect(-W, 0, W * 2, 7.86); g.clip();
-  for (const [off, s, h, c, big] of [[.17, .42, .95, '#f0a050', 0], [0, .95, .85, '#5a7ea8', 1]]) { const q = (t * .42 + off) % 1.35; if (q < 1) { const [x, y, a] = jump(q, h, .8); fish(g, x, y, s, a, c, big); } } g.restore();
+  const jump = (q, h, w) => [X(-2.95 + q * 1.7), 8.2 - Math.sin(q * 3.14) * h, Math.cos(q * 3.14) * -w];
+  g.save(); g.beginPath(); g.rect(-W, 0, W * 2, 8.2); g.clip();
+  for (const [off, s, h, c, big] of [[.17, .42, .75, '#f0a050', 0], [0, .95, .55, '#5a7ea8', 1]]) { const q = (t * .42 + off) % 1.35; if (q < 1) { const [x, y, a] = jump(q, h, .8); fish(g, x, y, s, a, c, big); } } g.restore();
   for (let i = 0; i < 7; i++) { const p = (t * .25 + rnd(i)) % 1, x = X(-3 + rnd(i + 3) * 1.8); g.globalAlpha = Math.sin(p * 3.14) * .7; line(g, [[x, 6.75 + i * .2], [x + .35, 6.75 + i * .2]], '#f2fbf6', .035); } g.globalAlpha = 1;
   small(g, X(-.25), 6.95, .95, lion, { t }); small(g, X(1.25), 6.85, .8, lion, { t: t + 1.4 });
-  small(g, X(2.15), 7.35, .85, wolf, { t }); small(g, X(3.6), 7.3, .95, wolf, { t: t + .8, angry: true }); small(g, X(3.95), 7.95, .8, wolf, { t: t + 1.9 });
+  small(g, X(2.15), 7.35, .85, wolf, { t }); small(g, X(3.6), 7.3, .95, wolf, { t: t + .8, angry: true }); small(g, X(4.15), 7.95, .65, wolf, { t: t + 1.9 });
   for (const [x, f] of [[6.1, 0], [6.9, 0], [7.7, 0], [5.4, 1], [6.2, 1], [7, 1]]) { const [a, b] = S(x, 7.18 - f * 1.15); trooper(g, a, b, .56 * k, t + x, f, f ? 1 : -1); }
   for (const x of [6.2, 7.1, 7.95]) { const [a, b] = S(x, 4.92 - Math.abs(Math.sin(t * 2 + x)) * .08); small(g, a, b, .72 * k, drakeSprite, { t: t + x, dx: -1, tone: 'ember', size: 1 }); }
 }
@@ -132,11 +117,12 @@ function stopMark(g, x, y, n, a, state, t) { // state: 0 ileride, 1 sıradaki, 2
   g.save(); g.translate(x, y); g.scale(s, s); disc(g, 0, .05, .31, .29, 'rgba(30,16,46,.45)'); disc(g, 0, 0, .3, .3, LINE); disc(g, 0, 0, .265, .265, ['#8a7aa8', '#F6C667', '#4fa88a'][state]); disc(g, 0, 0, .2, .2, state === 1 ? '#fff1d6' : 'rgba(255,250,240,.88)');
   g.scale(.01, .01); g.font = '800 30px ui-rounded, system-ui, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#3b2450'; g.fillText(state === 2 ? '✓' : n, 0, 10.5); g.restore();
 }
-function stopName(g, x, y, text, wide, a, hot, k = 1) {
+function stopName(g, x, y, text, wide, a, hot, k = 1, side = 0) { // side: -1 sol kenarı, 1 sağ kenarı x'te durur
   if (a <= 0) return;
   g.save(); g.globalAlpha = Math.min(1, a); g.translate(x, y); g.scale(.01 * k, .01 * k); g.font = '700 26px ui-rounded, system-ui, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center';
   const rows = ['']; for (const word of text.split(' ')) { const last = rows[rows.length - 1], more = last ? last + ' ' + word : word; if (last && g.measureText(more).width > wide * 100) rows.push(word); else rows[rows.length - 1] = more; }
   const w = Math.max(...rows.map(r => g.measureText(r).width)) + 22, h = rows.length * 29 + 9;
+  g.translate(-side * w / 2, 0);
   box(g, -w / 2, 0, w, h, 12, hot ? '#F6C667' : 'rgba(43,28,66,.84)'); g.fillStyle = hot ? '#3b2450' : '#fff4dc'; rows.forEach((r, i) => g.fillText(r, 0, 27 + i * 29)); g.restore();
 }
 
@@ -185,9 +171,11 @@ function mapShot(g, W, t) {
     }
     for (let i = 1; i < 10; i++) {
       const [x, y] = stopAt(W, i), a = (seen - i) * 3, hot = on === i;
-      if (i < 6) stopName(g, x, y + .36 * kz, names[i - 1], 2.2, a, hot, kz);
-      else if (i < 9) { const [a1, b1] = inKeep(W, 6.7, STOPS[i][1] + .2); stopName(g, a1, b1 - .02, names[i - 1], 9, a, hot, kz); }
-      else { const [a1, b1] = inKeep(W, 5.45, 2.36); stopName(g, a1, b1, names[8], 9, a, hot, kz); }
+      const name = (sx, sy, wide, side) => stopName(g, sx, sy, names[i - 1], wide, a, hot, kz, side);
+      if (i < 6) name(x, y + [0, .36, .36, .36, 1.09, .5][i] * (i === 4 ? 1 : kz), 2.2, 0); // 4: aslanların altında
+      else if (i < 9) name(...inKeep(W, i === 7 ? 8.5 : 4.9, STOPS[i][1] + .36), 9, i === 7 ? 1 : -1); // duvara dayalı
+      else if (trip.to === 9) name(...inKeep(W, 5.45, 2.36), 9, 0); // Emrah 9'a gelince ona yer açılır
+      else name(x - .36 * kz, y - .19 * kz, 9, 1);
     }
     motes(g, W, t, 18, '255,236,180', 1.4);
   });

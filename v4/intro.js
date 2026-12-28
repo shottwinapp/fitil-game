@@ -104,7 +104,7 @@ const KIDNAP = [
     motes(g, W, t, 26, '255,160,90', -5);
     deep(g, cam, 1.7, () => plate(g, W, 'pillars'));
   },
-  // Sisli vadi, harabe ve bekçileri
+  // Sisli vadi, ejderhanın şatosu ve bekçileri
   (g, W, t) => {
     const p = ease(t, 6.7, 9), land = t > 8.9, cam = { z: 1.02 + ease(t, 7, 9.9) * .12, fx: 3, fy: 4.8, x: -1 + ease(t, 6.7, 9.6) };
     const cx = 3, cy = 4.13, k = 1 - p * .5, x = mix(-10, cx + .1, p), y = mix(5, 2.9, p) - Math.sin(p * 3.14) * .2;
@@ -120,12 +120,12 @@ const KIDNAP = [
       } else fly('drake', cx + .12, cy - 1.32, 2.4, -1, 0, { speed: 3, open: .5 + Math.sin(t * 3) * .4 });
       const lamp = ease(t, 8.75, 9.2);
       if (lamp) {
-        g.save(); g.globalAlpha = lamp; g.beginPath(); g.moveTo(cx - .2, cy + .1); g.lineTo(cx - .2, cy - .42); g.quadraticCurveTo(cx, cy - .72, cx + .2, cy - .42); g.lineTo(cx + .2, cy + .1); g.clip(); g.fillStyle = lg(g, 0, cy - .7, 0, cy, '#ffe2a0', '#e8894a'); g.fillRect(cx - 1, cy - 1, 2, 2);
-        g.translate(cx, cy + .22); g.scale(.0042, .0042); pinarCel(g, { t, pose: PI.brace, face: { ...CALM, worry: 1, smile: -.7, lid: 1.2 } }); g.restore();
-        for (let i = -1; i <= 1; i++) line(g, [[cx + i * .1, cy - .62], [cx + i * .1, cy + .1]], '#2B2145', .028);
+        g.save(); g.globalAlpha = lamp; g.beginPath(); g.moveTo(cx - .4, cy + .22); g.lineTo(cx - .4, cy - .56); g.quadraticCurveTo(cx, cy - 1.1, cx + .4, cy - .56); g.lineTo(cx + .4, cy + .22); g.clip(); g.fillStyle = lg(g, 0, cy - .85, 0, cy + .2, '#ffe2a0', '#e8894a'); g.fillRect(cx - 1, cy - 1, 2, 2);
+        g.translate(cx, cy + .22); g.scale(.0044, .0044); pinarCel(g, { t, pose: PI.brace, face: { ...CALM, worry: 1, smile: -.7, lid: 1.2 } }); g.restore();
+        for (let i = -2; i <= 2; i++) line(g, [[cx + i * .15, cy - .84 + Math.abs(i) * .09], [cx + i * .15, cy + .22]], '#2B2145', .03);
         halo(g, cx, cy - .4, 1.7, '255,205,120', lamp * (.55 + Math.sin(t * 7) * .06));
       }
-      for (let i = 0; i < 3; i++) halo(g, cx, 7.4 - i * 1.136, 1.2, ['255,120,170', '130,190,235', '255,150,70'][i], .16 + Math.sin(t * 2.4 + i * 2) * .06);
+      for (let i = 0; i < 3; i++) halo(g, cx - .35, 7.2 - i * 1.104, 1.5, ['255,205,120', '150,195,255', '255,130,60'][i], .16 + Math.sin(t * 2.4 + i * 2) * .06);
       cel(g, 'eagles', [-6, 1, 15, 4.6], q => { small(q, -3.6 + Math.cos(t) * .7, 2.7 + Math.sin(t * 1.6) * .4, 1.15, eagle, { t, angry: true }); small(q, 7 + Math.sin(t) * .7, 4.8, .95, eagle, { t: t + 1 }); }, DUSK, undefined, 0, 12);
     });
     g.save(); g.translate((t - 8) * .7, 6.5); g.globalAlpha = .22; plate(g, W, 'mist'); g.restore();
@@ -144,7 +144,7 @@ const KIDNAP = [
     deep(g, cam, .3, () => plate(g, W, 'cragsFar'));
     const bx = 5.3, by = 4.35;
     deep(g, cam, .42, () => {
-      g.save(); g.translate(bx, 2.12); g.scale(.6, .6); plate(g, W, 'tower'); g.restore();
+      g.save(); g.translate(bx, 2.53); g.scale(.5, .5); plate(g, W, 'tower'); g.restore();
       halo(g, bx, by - .15, 1, '255,212,130', .75 + Math.sin(t * 6) * .12 + on * .15);
       const a = t * .8; drakeCel(g, 'drake', bx + Math.cos(a) * 1.9, 3 + Math.sin(t * 1.6) * .25, 1.7, { t, speed: 7 }, DUSK, Math.sin(a) > 0 ? 1 : -1);
     });

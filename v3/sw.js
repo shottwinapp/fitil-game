@@ -1,6 +1,6 @@
 // Önce ağ, olmazsa önbellek: güncellemeler hemen gelir, oyun internetsiz de açılır.
-const CACHE = 'ejder-2';
-const FILES = ['./', 'index.html', 'art.js?v=2', 'people.js?v=2', 'beasts.js?v=2', 'back.js?v=2', 'scenes.js?v=2', 'story.js?v=2', 'game.js?v=2', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'ejder-3';
+const FILES = ['./', 'index.html', 'art.js?v=2', 'people.js?v=2', 'beasts.js?v=2', 'back.js?v=2', 'scenes.js?v=2', 'story.js?v=2', 'game.js?v=3', 'install.js?v=3', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

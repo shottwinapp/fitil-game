@@ -482,6 +482,7 @@ function resume() {
 
 function setMode(m, record) {
   mode = m;
+  document.body.dataset.mode = m;
   if (m === 'pause') audio?.suspend();
   if (m !== 'play') { stick = null; firePointer = null; held.length = 0; }
   $('screen').hidden = m === 'play' || m === 'scene';

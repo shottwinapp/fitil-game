@@ -1,0 +1,140 @@
+'use strict';
+/* ---------- Ses ve müzik: dosya yok, hepsi burada bestelenip üretilir ---------- */
+let audio, songBus = null;
+function unlockAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return Promise.resolve();
+  audio ||= new AC();
+  return audio.state === 'running' ? Promise.resolve() : audio.resume().catch(() => {});
+}
+
+const VOICES = {
+  pluck: { type: 'triangle', attack: .005, hold: 0, cut: 5000 },
+  lead: { type: 'square', attack: .015, hold: .6, cut: 2200 },
+  pad: { type: 'sawtooth', attack: .12, hold: .8, cut: 900 },
+  bass: { type: 'sawtooth', attack: .008, hold: .4, cut: 420 },
+};
+
+// Nota: [saniye, midi, süre, ses, şiddet]; ses 'drum' ise davul
+function playSong(notes) {
+  stopSong();
+  if (!audio || audio.state !== 'running') return;
+  const bus = songBus = audio.createGain(), t0 = audio.currentTime + .05;
+  bus.gain.value = .8;
+  bus.connect(audio.destination);
+  for (const [at, midi, dur, voice, vol] of notes) {
+    const t = t0 + at, o = audio.createOscillator(), g = audio.createGain();
+    if (voice === 'drum') {
+      o.type = 'sine';
+      o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(38, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g).connect(bus);
+    } else {
+      const v = VOICES[voice], lp = audio.createBiquadFilter();
+      o.type = v.type; o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+      lp.type = 'lowpass'; lp.frequency.value = v.cut;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + v.attack);
+      if (v.hold) g.gain.setValueAtTime(vol, t + Math.max(v.attack, dur * v.hold));
+      g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(lp).connect(g).connect(bus);
+    }
+    o.start(t); o.stop(t + dur + .02);
+  }
+}
+function stopSong() {
+  if (!songBus) return;
+  const bus = songBus; songBus = null;
+  bus.gain.setTargetAtTime(0, audio.currentTime, .06);
+  setTimeout(() => bus.disconnect(), 400);
+}
+
+function songKidnap() {
+  const n = [];
+  // Sakin gece: hafif ninni
+  [62, 66, 69, 74, 73, 69, 66, 69, 67, 71, 74, 78, 76, 74, 71, 69].forEach((m, i) => n.push([i * .25, m, .7, 'pluck', .16]));
+  // Kaçırılma: hızlanan bas, yükselen gergin akorlar
+  const run = [38, 38, 45, 38, 44, 38, 43, 42];
+  for (let i = 0; i < 28; i++) {
+    n.push([4 + i * .2, run[i % 8], .22, 'bass', .3]);
+    if (i % 2 === 0) n.push([4 + i * .2, 0, .16, 'drum', .5]);
+  }
+  [[62, 65, 68], [63, 66, 69], [65, 68, 71], [66, 69, 72]].forEach((c, i) => c.forEach(m => n.push([4 + i * 1.4, m, 1.35, 'pad', .1])));
+  [80, 79, 77, 74, 81, 80, 77, 75].forEach((m, i) => n.push([4.1 + i * .7, m, .34, 'lead', .06]));
+  // Yemin: kararlı, yükselen ezgi
+  [[62, .3], [62, .15], [65, .45], [69, .6], [67, .3], [65, .3], [64, .3], [67, .6], [69, 1.4]]
+    .reduce((t, [m, d]) => { n.push([t, m, d * 1.05, 'lead', .09], [t, m - 12, d, 'pluck', .16]); return t + d; }, 9.6);
+  [[38, 57, 62, 65], [34, 58, 62, 65], [36, 55, 60, 64], [38, 57, 62, 66]].forEach((c, i) =>
+    c.forEach((m, j) => n.push([9.6 + i * 1.05, m, i === 3 ? 1.5 : 1.05, j ? 'pad' : 'bass', j ? .07 : .25])));
+  for (let i = 0; i < 14; i++) n.push([9.6 + i * .3, 0, .18, 'drum', i % 2 ? .25 : .5]);
+  return n;
+}
+
+function songClimb(up) {
+  const n = [];
+  [[52, 59, 64, 67], [48, 55, 60, 64], [50, 57, 62, 66], [55, 62, 67, 71]].forEach((c, b) => {
+    for (let i = 0; i < 6; i++) n.push([b * 1.2 + i * .2, c[[0, 1, 2, 3, 2, 1][i]] + up, .3, 'pluck', .16]);
+    n.push([b * 1.2, c[0] - 12 + up, 1.1, 'bass', .24]);
+    for (let i = 0; i < (up ? 6 : 3); i++) n.push([b * 1.2 + i * (up ? .2 : .4), 0, .14, 'drum', .38]);
+  });
+  [[64, .4], [67, .2], [71, .6], [72, .4], [71, .2], [67, .6], [69, .4], [74, .2], [78, .6], [79, 1.3]]
+    .reduce((t, [m, d]) => { n.push([t, m + up, d, 'lead', .08]); return t + d; }, 0);
+  return n;
+}
+
+function songReunion() {
+  const n = [], beat = .3;
+  const chords = [[43, 59, 62], [48, 60, 64], [43, 59, 62], [50, 57, 66], [40, 59, 64], [48, 60, 64], [50, 57, 66], [43, 59, 62],
+    [48, 60, 64], [43, 59, 62], [50, 57, 66], [40, 59, 64], [48, 60, 64], [50, 57, 66], [43, 59, 62]];
+  const tune = [[71, 1], [74, 1], [79, 1], [76, 2], [72, 1], [74, 1], [71, 1], [67, 1], [69, 3], [71, 1], [76, 1], [79, 1], [84, 2], [79, 1],
+    [78, 1], [76, 1], [74, 1], [79, 3], [76, 1], [79, 1], [84, 1], [83, 2], [79, 1], [81, 1], [78, 1], [74, 1], [76, 3],
+    [84, 1], [83, 1], [81, 1], [78, 1], [81, 1], [86, 1], [91, 5]];
+  chords.forEach(([b, x, y], i) => {
+    const t = i * beat * 3;
+    n.push([t, b, .8, 'bass', .22], [t, 0, .15, 'drum', .3]);
+    for (const k of [1, 2]) n.push([t + k * beat, x, .25, 'pluck', .11], [t + k * beat, y, .25, 'pluck', .11]);
+  });
+  tune.reduce((t, [m, d]) => { n.push([t, m, d * beat * 1.1, 'pluck', .24], [t, m - 12, d * beat, 'lead', .04]); return t + d * beat; }, 0);
+  return n;
+}
+
+/* ---------- Sahneler: oyun içinde canlı çizilir. Dünya 9 birim yüksek, x=0 ortada ---------- */
+const mix = (a, b, p) => a + (b - a) * p;
+const ease = (t, from, to) => { const p = Math.max(0, Math.min(1, (t - from) / (to - from))); return p * p * (3 - 2 * p); };
+const rnd = i => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); };
+
+function heart(g, x, y, s, color) {
+  g.beginPath(); g.moveTo(x, y + s);
+  g.bezierCurveTo(x - s * 1.6, y - s * .1, x - s * .7, y - s * 1.1, x, y - s * .3);
+  g.bezierCurveTo(x + s * .7, y - s * 1.1, x + s * 1.6, y - s * .1, x, y + s);
+  g.fillStyle = color; g.fill();
+}
+
+const SCENES = {
+  intro: {
+    dur: 14, song: songKidnap, draw: cineIntro,
+    text: [[0, 'Işık Ülkesi: Doktor Prenses Pınar ve mühendis Emrah…'], [4, 'Ejderha, Pınar’ı kaçırdı!'], [7, 'Onu üç katlı harabenin tepesine hapsetti.'], [9.6, 'Emrah sinyali buldu: “Dayan Pınar, geliyorum!”']],
+  },
+  climb1: { dur: 5, song: () => songClimb(0), draw: cineClimb(1), text: [[0, '1. kat geçildi! Pınar’a 2 kat kaldı.']] },
+  climb2: { dur: 5, song: () => songClimb(3), draw: cineClimb(2), text: [[0, '2. kat geçildi! Pınar hemen yukarıda.']] },
+  finale: {
+    dur: 14, song: songReunion, draw: cineReunion,
+    text: [[0, 'Ejderha yenildi, geriye son kilit kaldı.'], [2.6, 'Emrah kilidi çözdü!'], [5, 'Pınar: “Kalbin çok hızlı atıyor, Emrah.”'], [9, 'Ve Işık Ülkesi’ne yeniden sabah oldu. SON']],
+  },
+};
+
+function drawScene(g, w, h, name, t) {
+  const s = SCENES[name], u = h / 9;
+  g.save();
+  g.beginPath(); g.rect(0, 0, w, h); g.clip();
+  g.translate(w / 2, -h * .045); g.scale(u, u); // alt bant ayakları kesmesin
+  s.draw(g, w / u, t);
+  g.restore();
+  // Sinema bantları, yazı, açılış ve kapanış kararması
+  g.fillStyle = '#07040f'; g.fillRect(0, 0, w, h * .07); g.fillRect(0, h * .86, w, h * .14 + 1);
+  const line = s.text.filter(([at]) => at <= t).pop()[1];
+  g.font = `600 ${Math.round(Math.min(h * .058, w * .036))}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  g.textAlign = 'center'; g.fillStyle = '#fff4dc'; g.fillText(line, w / 2, h * .94);
+  const fade = Math.max(1 - t / .4, (t - s.dur + .5) / .5, 0);
+  if (fade) { g.globalAlpha = Math.min(1, fade); g.fillStyle = '#07040f'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+}

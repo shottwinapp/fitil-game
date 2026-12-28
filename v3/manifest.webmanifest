@@ -1,0 +1,19 @@
+{
+  "id": "/fitil-game/v3/",
+  "name": "Ejder Kulesi",
+  "short_name": "Ejder Kulesi",
+  "description": "Mühendis Emrah, Doktor Prenses Pınar’ı ejderhanın kulesinden kurtarıyor.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#120d26",
+  "theme_color": "#120d26",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

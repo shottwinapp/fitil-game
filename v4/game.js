@@ -76,6 +76,24 @@ const LEVELS = [
       '###############',
     ],
   },
+  { // Ormanın kralı. grass: Emrah'ı aslanlardan saklayan yüksek otlar
+    time: 240, crystals: 34, land: 'forest', grass: ['3,3', '7,3', '11,3', '1,5', '5,5', '9,5', '13,5', '3,7', '7,7', '11,7', '7,9', '13,9'],
+    foes: ['king', 'lioness', 'lioness', 'lioness', 'lioness'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#.#.##.#.##.#.#',
+      '#.............#',
+      '#.#.#.....#.#.#',
+      '#...#.#.#.#...#',
+      '#.#.#.....#.#.#',
+      '#.............#',
+      '#.#.##.#.##.#.#',
+      '#.............#',
+      '###############',
+    ],
+  },
   {
     time: 240, crystals: 28,
     foes: ['drake', 'lion', 'lion', 'whelp'],
@@ -107,6 +125,9 @@ const FOES = {
   big: { speed: 1.4, lunge: 4.2, hiss: .9, leap: 8, rest: 2, sees: 9, smell: .35, hp: 2, score: 600, fish: true, hits: fishHits, draw: drawBig },
   bear: { speed: 1.1, lunge: 2.5, hiss: 1, hp: 3, score: 800, bear: true, hits: bearHits, draw: drawBear }, // yanında top patlayınca kızar, kovalar
   cub: { speed: 1.6, lunge: 4.2, hiss: .65, leap: 6, rest: 1.8, sees: 7, hp: 1, score: 250, bear: true, hits: cubHits, draw: drawCub },
+  // king: kükreyince (hiss) sürü Emrah'ın son görüldüğü yere koşar (hunt hızı); calm: iki kükreme arası. lioness: siner, atlar
+  king: { speed: 1.15, hunt: 1.7, hiss: 1.2, calm: 11, sees: 8, hp: 3, score: 900, reach: .66, pride: true, king: true, draw: drawKing },
+  lioness: { speed: 1.6, lunge: 4.3, hunt: 2.3, hiss: .75, leap: 5, rest: 2.4, sees: 5, calm: 0, hp: 1, score: 300, reach: .56, pride: true, draw: drawLioness },
   wolf: { speed: 1.55, hp: 1, score: 100, reach: .62, draw: (g, b) => wolf(g, { t: clock, dx: b.dx, dy: b.dy }) },
   // warn: çığlıktan dalışa kadar süre, down: yerde kaldığı süre, calm: iki dalış arası
   eagle: { speed: 1.5, warn: 1.15, down: 4.6, calm: 4, sees: 6, hp: 1, score: 150, reach: .58, high: true, draw: eagleUnder, over: eagleOver },
@@ -175,7 +196,7 @@ function startFloor(n) {
   const vents = (level.vents || []).map(v => key(...v)), open = [];
   for (let y = 1; y < ROWS - 1; y++)
     for (let x = 1; x < COLS - 1; x++)
-      if (!isWall(x, y) && !START_FREE.includes(key(x, y)) && !vents.includes(key(x, y))) open.push([x, y]);
+      if (!isWall(x, y) && !START_FREE.includes(key(x, y)) && !level.grass?.includes(key(x, y)) && !vents.includes(key(x, y))) open.push([x, y]);
   shuffle(open);
 
   // Düşmanlar başlangıçtan uzakta doğar
@@ -371,13 +392,14 @@ function stepFoe(b, dt) {
   b.safe = Math.max(0, b.safe - dt);
   if (kind.boss && (b.cast -= dt) <= 0) { b.cast = 3.6 + b.hp * .6; castSpores(); }
   b.rest = Math.max(0, (b.rest || 0) - dt);
-  const d = (b.angry ? kind.rush || kind.lunge : kind.speed + (kind.hp - b.hp) * .2) * dt;
+  const d = (b.hunt ? kind.hunt : b.angry ? kind.rush || kind.lunge : kind.speed + (kind.hp - b.hp) * .2) * dt;
   b.x = toward(b.x, b.tx, d); b.y = toward(b.y, b.ty, d);
   if (b.x !== b.tx || b.y !== b.ty) return;
   b.fx = b.tx; b.fy = b.ty;
   if (kind.dash && stepSnake(b, kind, dt, free)) return;
   if (kind.bear && stepBear(b, kind, dt, free)) return;
   if (kind.fish && stepFish(b, kind, dt, free)) return;
+  if (kind.pride && stepPride(b, kind, dt, free)) return;
   const ways = DIRS.filter(([dx, dy]) => free(b.fx + dx, b.fy + dy));
   b.angry = false;
   if (!ways.length) return;
@@ -448,6 +470,7 @@ function update(dt) {
   if (before && !foes.length) { spores = []; sfx.door(); }
   if (level.sand) lakeStep(dt);
   if (level.land === 'bridge') bearStep(dt);
+  if (level.grass) prideStep(dt);
   if (!demo) { hissNear(dt); cryFar(dt); }
 
   const pk = key(Math.round(player.x), Math.round(player.y));
@@ -892,6 +915,7 @@ function render() {
   at(player.x, player.y, drawPlayer);
   if (level.land === 'bridge') at(player.x, player.y, sayDayi);
   for (const b of foes) if (FOES[b.type].over) at(b.x, b.y, g => FOES[b.type].over(g, b));
+  if (LANDS[level.land]?.over) { ctx.save(); ctx.translate(ox, oy); ctx.scale(t, t); LANDS[level.land].over(ctx); ctx.restore(); }
   for (const s of sparks) {
     ctx.globalAlpha = s.t * 2; ctx.fillStyle = s.color;
     ctx.fillRect(ox + (s.x + .46) * t, oy + (s.y + .46) * t, t * .1, t * .1);

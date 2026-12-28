@@ -207,7 +207,7 @@ function emrahCel(g, { t = 0, pose = EM.stand, face = CALM, flow = 0, head = 0, 
     if (prop === 'laptop') { meterLeads(g, [-27, -66], [-40, -64], 2.2, t, 10); meterBody(g, -27, -80, t, .72); } // kemerinde asılı
     if (!prop) { meterLeads(g, [mx - 2, my + 18], [px + Math.cos(aim) * 9, py + Math.sin(aim) * 9], aim, t, 22); }
     if (prop === 'tek') meterLeads(g, [mx - 2, my + 18], [mx - 21, my - 12], -1.85, t, 24);
-    if (!prop || prop === 'tek') { meterBody(g, mx - 3, my + 2, t); for (let i = 0; i < 3; i++) shape(g, `M${mx + 6},${my - 5 + i * 5} q7,-1 7,2.4 q-1,3 -8,2Z`, SKIN[1], .8); }
+    if (!prop || prop === 'tek') { meterBody(g, mx - 3, my + 2, t); for (let i = 0; i < 4; i++) shape(g, `M${mx - 18.6},${my - 4.6 + i * 5} q-1.6,2.6 .6,4.6 l7,.2 q3.4,-.6 3.2,-2.6 q-.4,-2.2 -3.4,-2.2Z`, SKIN[i % 2], .8); shape(g, `M${mx + 13},${my + 10} C${mx + 16},${my + 3} ${mx + 13},${my - 5} ${mx + 9},${my - 7} C${mx + 5},${my - 7} ${mx + 5.4},${my - 3} ${mx + 7},${my} L${mx + 8},${my + 8}Z`, SKIN[0], .8); } // dört parmak solda, başparmak sağda
     hand(1, P.rh, P.rb); if (prop === 'scan') meter(g, P.rh[0] + 7, P.rh[1] - 9, t);
   });
 }

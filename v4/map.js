@@ -8,9 +8,17 @@ const mapX = (W, x) => x * W / 19.5, keepK = W => Math.min(1, W / 19.5);
 const KEEP = [6.7, 7.4]; // şatonun taban ortası
 const inKeep = (W, x, y) => [mapX(W, KEEP[0]) + (x - KEEP[0]) * keepK(W), KEEP[1] + (y - KEEP[1]) * keepK(W)];
 const BANK = [-4.72, 7.5];
-const STOPS = [[-9.2, 7.55], [-7.4, 7.05], [-5.1, 5.1], [-2.95, 7], [-2.05, 6.12], [.45, 5.95], [2.95, 6.95], [5.28, 6.8], [8.12, 5.65], [5.28, 4.5], [6.05, 3.62]];
+const STOPS = [[-9.2, 7.55], [-7.4, 7.05], [-5.1, 5.1], [-2.85, 7.05], [-2, 6.4], [.45, 5.95], [2.95, 6.95], [5.28, 6.8], [8.12, 5.65], [5.28, 4.5], [6.05, 3.62]];
 const stopAt = (W, i) => i < 7 ? [mapX(W, STOPS[i][0]), STOPS[i][1]] : inKeep(W, ...STOPS[i]);
 const spot = i => i === FORK ? 3 : i === 3 ? 4 : i; // bölümün yol üstündeki sırası: 0, 1, 2, kıyı, 3 ya da 4, 5...
+// Nehirde ayrılan iki yol: 3 suyun içinden, 4 köprünün üstünden; karşı kıyıda birleşir
+const SPLIT = { 3: [[BANK, [-4.15, 7.2], STOPS[3]], [STOPS[3], [-1.7, 7.12], [-.98, 6.98], [-.72, 6.45], STOPS[5]]], 4: [[BANK, [-4.72, 7], [-4.3, 6.6], [-3.4, 6.44], STOPS[4]], [STOPS[4], [-1.2, 6.58], [-.72, 6.4], STOPS[5]]] };
+function curve(P, n) { // noktalardan geçen eğri, eşit aralıklı n nokta
+  const Q = [], L = [0];
+  for (let i = 0; i < P.length - 1; i++) for (let k = 0; k <= 16; k++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)], t = k / 16; Q.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3))); }
+  for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+  return Array.from({ length: n }, (_, k) => { const s = k / n * L[L.length - 1]; let i = 1; while (L[i] < s) i++; const p = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); return [mix(Q[i - 1][0], Q[i][0], p), mix(Q[i - 1][1], Q[i][1], p)]; });
+}
 const roads = new Map();
 function road(W, via = trip.via) { // duraklardan geçen yumuşak yol: her aralıkta 24 nokta
   const id = W + ':' + via;
@@ -20,6 +28,7 @@ function road(W, via = trip.via) { // duraklardan geçen yumuşak yol: her aral�
       const a = S[Math.max(0, i - 1)], b = S[i], c = S[i + 1], d = S[Math.min(10, i + 2)], t = k / 24, f = j => i > 6 ? mix(b[j], c[j], t) : .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3);
       P.push([f(0), f(1)]);
     }
+    SPLIT[via].forEach((way, k) => P.splice(72 + k * 24, 24, ...curve(way.map(([x, y]) => [mapX(W, x), y]), 24)));
     if (roads.size > 3) roads.clear();
     roads.set(id, [...P, S[10]]);
   }
@@ -158,7 +167,7 @@ function mapShot(g, W, t) {
     { const [a, b] = inKeep(W, 6.64, 3.86); for (let i = 0; i < 5; i++) line(g, [[a + i * .205 * kz, b], [a + i * .205 * kz, b - (i % 4 ? .92 : .7) * kz]], 'rgba(52,34,74,.85)', .03); }
     dwellers(g, W, t);
     // Kesik çizgili yol; geçilen kısmı altın rengi
-    const dashes = (R, from, to, gold) => { for (let i = from; i < to; i += 6) { if (i / 24 > seen) break; const a = R[i], b = R[i + 3]; line(g, [a, b], 'rgba(43,28,66,.7)', .15); line(g, [a, b], i / 24 < gold ? '#F6C667' : '#fff4dc', .085); } };
+    const dashes = (R, from, to, gold) => { for (let i = from; i < to; i += 6) { if (i / 24 > seen) break; const a = R[i], b = R[i + 3]; line(g, [a, b], 'rgba(43,28,66,.7)', .15); line(g, [a, b], i / 24 < gold ? '#F6C667' : R === swim && i >= 72 && i < 108 ? '#a8f0ff' : '#fff4dc', .085); } }, swim = road(W, 3); // yüzülen yol su mavisi
     dashes(road(W, 7 - trip.via), 72, 120, 0); // nehrin seçilmeyen yolu
     dashes(road(W), 0, 240, at);
     small(g, X(-3), 6.5, .95, bearArt, { t, step: Math.sin(t * 3), dayi: true });

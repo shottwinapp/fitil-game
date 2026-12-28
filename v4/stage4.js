@@ -62,8 +62,8 @@ function provoke(x, y) { // yanında top patlayan dayı kızar
     b.mad = BEAR_MAD;
   }
 }
-function wayTo(b, free) { // Emrah'a giden en kısa yolun ilk adımı
-  const px = Math.round(player.x), py = Math.round(player.y), from = new Map([[key(px, py), null]]), q = [[px, py]];
+function wayTo(b, free, px = Math.round(player.x), py = Math.round(player.y)) { // Emrah'a (ya da px,py'ye) giden en kısa yolun ilk adımı
+  const from = new Map([[key(px, py), null]]), q = [[px, py]];
   while (q.length) {
     const [x, y] = q.shift();
     for (const [dx, dy] of DIRS) {

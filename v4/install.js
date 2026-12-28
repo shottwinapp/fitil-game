@@ -6,8 +6,8 @@
   const android = /Android/.test(ua);
   const installed = ['standalone', 'fullscreen'].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
   const buttons = document.querySelectorAll('.install');
-  let prompt = null;
-  const show = on => buttons.forEach(b => { b.hidden = !on; });
+  let prompt = null, can = false;
+  const show = on => { can = on; buttons.forEach(b => { b.hidden = !on; }); if (mode === 'menu' && page === 'menu') showPage('menu'); };
 
   const svg = body => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   const ICON = {
@@ -16,30 +16,27 @@
     dots: svg('<circle cx="24" cy="11" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="24" cy="37" r="2"/>'),
     app: '<img src="icons/icon-180.png" alt="">',
   };
-  const STEPS = ios ? [
-    ['share', 'Safari’de <b>Paylaş</b> düğmesine bas. Görmüyorsan önce <b>•••</b> menüsünü aç.'],
-    ['add', 'Listeyi kaydır, <b>Ana Ekrana Ekle</b>’yi seç ve <b>Ekle</b>’ye bas.'],
-    ['app', 'Ana ekrandaki <b>Ejder Kulesi 4</b> ikonunu aç, telefonu yan çevir.'],
-  ] : [
-    ['dots', 'Tarayıcının <b>menüsünü</b> aç. Chrome’da sağ üstteki üç noktadır.'],
-    ['add', '<b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b>’yi seç.'],
-    ['app', 'Ana ekrandaki <b>Ejder Kulesi 4</b> ikonunu aç, telefonu yan çevir.'],
-  ];
-  $('steps').innerHTML = STEPS.map(([icon, text]) => `<li>${ICON[icon]}<span>${text}</span></li>`).join('');
-  $('guide-note').textContent = `Bu adımlar görünmüyorsa linki kopyalayıp ${ios ? 'Safari' : 'Chrome'}’da aç.`;
+  window.installText = () => {
+    const lines = [...TXT[ios ? 'ios' : 'android'], fill(TXT.open, GAME.name)], icons = [ios ? 'share' : 'dots', 'add', 'app'];
+    $('steps').innerHTML = lines.map((text, i) => `<li>${ICON[icons[i]]}<span>${text}</span></li>`).join('');
+    $('guide-note').textContent = fill(TXT.note, ios ? 'Safari' : 'Chrome');
+  };
+  installText();
 
-  buttons.forEach(b => b.addEventListener('click', async () => {
+  window.installReady = () => can;
+  window.installNow = async () => {
     if (!prompt) { $('guide').hidden = false; $('guide-close').focus(); return; }
     const p = prompt;
     prompt = null; // tarayıcı aynı pencereyi ikinci kez açtırmaz
     await p.prompt();
     if ((await p.userChoice).outcome === 'accepted') show(false);
-  }));
+  };
+  buttons.forEach(b => b.addEventListener('click', installNow));
   $('guide-close').addEventListener('click', () => { $('guide').hidden = true; });
   $('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(location.href.split(/[?#]/)[0]); $('copy').textContent = 'Kopyalandı'; }
-    catch { $('copy').textContent = 'Kopyalanamadı'; }
-    setTimeout(() => { $('copy').textContent = 'Linki kopyala'; }, 2000);
+    try { await navigator.clipboard.writeText(location.href.split(/[?#]/)[0]); $('copy').textContent = TXT.copied; }
+    catch { $('copy').textContent = TXT.noCopy; }
+    setTimeout(() => { $('copy').textContent = TXT.copy; }, 2000);
   });
 
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (!installed) show(true); });

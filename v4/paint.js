@@ -58,7 +58,7 @@ function canvasFor(key, w, h) {
 }
 const SUN = { warm: '255,190,104', a: .3, cool: '52,30,92', c: .46, rim: '#ffe2a6', r: .9 };
 const DUSK = { warm: '255,140,84', a: .26, cool: '34,22,70', c: .58, rim: '#ffb27a', r: .8 };
-const stage = { shot: 0, t: 0, q: 1, last: 0, slow: 0 }; // o an çizilen plan, sahne zamanı ve çizim kalitesi
+const stage = { shot: 0, baked: 0, t: 0, q: 1, last: 0, slow: 0 }; // o an çizilen plan, sahne zamanı ve çizim kalitesi
 // box: karakterin dünyadaki kutusu. Işık hep soldan gelir; ground verilirse gölge sağ öne düşer.
 // Karakter saniyede en çok fps kez yeniden boyanır; konumu ve kamera her karede akar.
 function cel(g, name, [x, y, w, h], draw, L, ground, dark = .55, fps = 24) {
@@ -192,7 +192,7 @@ const glide = (t, v) => ((t * v + 20) % 40) - 20;
 // Cihaz yetişemiyorsa çizim çözünürlüğü kademeli düşer
 function pace(t) {
   const now = performance.now(), dt = now - stage.last;
-  if (t > .3 && t > stage.t && t - stage.t < .6 && dt < 1500) stage.slow = stage.slow * .8 + Math.min(dt, 300) * .2;
+  if (t > .3 && t > stage.t && t - stage.t < .6 && dt < 1500 && now - stage.baked > 1500) stage.slow = stage.slow * .8 + Math.min(dt, 100) * .2; // ilk hazırlık ve tek takılma kaliteyi düşürmez
   if (stage.slow > 40 && stage.q > .5) { stage.q = stage.q > .8 ? .7 : .5; stage.slow = 0; }
   stage.last = now; stage.t = t;
 }
@@ -201,7 +201,7 @@ const film = (name, dur, cuts, soft, shots, plates) => (g, W, t) => {
   PEN = { ink: LINE, w: .46 };
   try {
     const id = name + W.toFixed(1);
-    if (bakedFor !== id) { strike(); bakedFor = id; g.save(); g.globalAlpha = 0; for (const n of [...plates, 'paper']) plate(g, W, n); g.restore(); }
+    if (bakedFor !== id) { strike(); bakedFor = id; stage.baked = performance.now(); stage.q = 1; stage.slow = 0; g.save(); g.globalAlpha = 0; for (const n of [...plates, 'paper']) plate(g, W, n); g.restore(); }
     pace(t);
     let i = 0; while (i < cuts.length && t >= cuts[i] + soft[i]) i++;
     if (stage.act !== i) { stage.act = i; stage.pair = -1; for (const k of [...cels.keys()]) if (/^\d/.test(k) && +k[0] !== i) cels.delete(k); }

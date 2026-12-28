@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-key="ejder4" data-name="Ejder Kulesi 4">
 <head>
 <meta charset="utf-8">
 <title>Ejder Kulesi 4: Sahneler</title>
@@ -16,19 +16,22 @@
 <canvas id="c"></canvas>
 <nav>
   <button data-s="intro">1. Kaçırılma</button>
+  <button data-s="map">Yol haritası</button>
   <button data-s="climb1">2. Birinci geçiş</button>
   <button data-s="climb2">3. İkinci geçiş</button>
   <button data-s="finale">4. Kavuşma</button>
 </nav>
-<script src="art.js?v=1"></script>
-<script src="beasts.js?v=1"></script>
-<script src="back.js?v=1"></script>
-<script src="paint.js?v=1"></script>
-<script src="cast.js?v=1"></script>
-<script src="intro.js?v=1"></script>
-<script src="climb.js?v=1"></script>
-<script src="finale.js?v=1"></script>
-<script src="story.js?v=1"></script>
+<script src="lang.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="beasts.js?v=2"></script>
+<script src="back.js?v=2"></script>
+<script src="paint.js?v=2"></script>
+<script src="cast.js?v=2"></script>
+<script src="intro.js?v=2"></script>
+<script src="climb.js?v=2"></script>
+<script src="finale.js?v=2"></script>
+<script src="map.js?v=2"></script>
+<script src="story.js?v=2"></script>
 <script>
   const c = document.getElementById('c'), g = c.getContext('2d');
   let name = 'intro', start = 0, playing = false, still = 2;

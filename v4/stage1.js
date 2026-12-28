@@ -134,7 +134,9 @@ function drawSnake(g, b, cobra) { // (0,0) karenin sol üstü
   disc(g, .06, 0, .23, .19, dark); disc(g, .06, 0, .195, .155, c); disc(g, .12, 0, .1, .07, light);
   for (const k of [-1, 1]) { disc(g, .1, k * .1, .062, .058, warn || b.angry ? '#ffe04a' : '#fffbe8'); disc(g, .125, k * .1, .02, .045, '#150f1e'); }
   g.restore();
-  if (warn) { // sesi kapalı oynayan da uyarıyı görsün
-    const y = -.22 + Math.sin(clock * 18) * .04; disc(g, .5, y, .2, .2, '#3b1026'); disc(g, .5, y, .165, .165, '#ff4d5e'); box(g, .47, y - .11, .06, .13, .02, '#fff'); disc(g, .5, y + .08, .034, .034, '#fff');
-  }
+  if (warn) warnMark(g);
+}
+
+function warnMark(g) { // sesi kapalı oynayan da uyarıyı görsün
+  const y = -.22 + Math.sin(clock * 18) * .04; disc(g, .5, y, .2, .2, '#3b1026'); disc(g, .5, y, .165, .165, '#ff4d5e'); box(g, .47, y - .11, .06, .13, .02, '#fff'); disc(g, .5, y + .08, .034, .034, '#fff');
 }

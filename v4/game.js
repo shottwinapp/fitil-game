@@ -40,6 +40,24 @@ const LEVELS = [
       '###############',
     ],
   },
+  { // Büyük balık küçük balığı yutar. sand: balıkların çıkamadığı kumlar
+    time: 240, crystals: 30, land: 'lake', sand: ['1,1', '2,1', '1,2', '1,3', '7,6', '13,1', '12,9', '13,9', '1,9'],
+    foes: ['big', 'piranha', 'piranha', 'piranha', 'piranha', 'piranha'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#.#..#.#.#..#.#',
+      '#......#......#',
+      '#.##.......##.#',
+      '#....#.#.#....#',
+      '#.#.........#.#',
+      '#...#..#..#...#',
+      '#.#...#.#...#.#',
+      '#.............#',
+      '###############',
+    ],
+  },
   {
     time: 240, crystals: 28,
     foes: ['drake', 'lion', 'lion', 'whelp'],
@@ -66,6 +84,9 @@ const FOES = {
   // hiss: atılmadan önceki uyarı süresi, dash: en çok kaç kare atılır, rest: sonra ne kadar sakin gezer, sees: görüş uzaklığı
   snake: { speed: 1.05, lunge: 3.9, hiss: .95, dash: 4, rest: 2.6, sees: 6, hp: 1, score: 100, hits: snakeHits, draw: (g, b) => drawSnake(g, b) },
   cobra: { speed: 1.6, lunge: 4.8, hiss: .75, dash: 6, rest: 2, sees: 8, hp: 1, score: 200, hits: snakeHits, draw: (g, b) => drawSnake(g, b, true) },
+  // hiss: ağzını açtığı uyarı süresi, leap: en çok kaç kare atılır, smell: yüzen Emrah'a yönelme olasılığı
+  piranha: { speed: 1.8, lunge: 4.6, hiss: .65, leap: 6, rest: 1.6, sees: 7, smell: .35, hp: 1, score: 200, fish: true, hits: fishHits, draw: drawPiranha },
+  big: { speed: 1.4, lunge: 4.2, hiss: .9, leap: 8, rest: 2, sees: 9, smell: .35, hp: 2, score: 600, fish: true, hits: fishHits, draw: drawBig },
   wolf: { speed: 1.55, hp: 1, score: 100, reach: .62, draw: (g, b) => wolf(g, { t: clock, dx: b.dx, dy: b.dy }) },
   // warn: çığlıktan dalışa kadar süre, down: yerde kaldığı süre, calm: iki dalış arası
   eagle: { speed: 1.5, warn: 1.15, down: 4.6, calm: 4, sees: 6, hp: 1, score: 150, reach: .58, high: true, draw: eagleUnder, over: eagleOver },
@@ -136,7 +157,7 @@ function startFloor(n) {
 
   // Düşmanlar başlangıçtan uzakta doğar
   for (const type of level.foes) {
-    const spot = open.find(([x, y]) => x + y > 9 && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 3));
+    const spot = open.find(([x, y]) => x + y > 9 && !isSand(x, y) && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 3));
     if (!spot) continue;
     const [x, y] = spot;
     foes.push({ type, x, y, fx: x, fy: y, tx: x, ty: y, dx: 0, dy: 0, hp: FOES[type].hp, safe: 0, cast: 5, skin: foes.length, hue: foes.length * 1.7 });
@@ -317,7 +338,7 @@ function stepFoe(b, dt) {
   if (demo) return; // anlatımda kurdu senaryo yürütür
   const kind = FOES[b.type];
   if (kind.high) { b.safe = Math.max(0, b.safe - dt); return stepEagle(b, kind, dt); }
-  const free = (x, y) => !isWall(x, y) && (kind.flies || !crystals.has(key(x, y))) && !orbAt(x, y);
+  const free = (x, y) => !isWall(x, y) && (kind.flies || !crystals.has(key(x, y))) && !orbAt(x, y) && !(kind.fish && isSand(x, y));
   // Yoluna top konduysa geldiği kareye döner
   if ((b.tx !== b.fx || b.ty !== b.fy) && orbAt(b.tx, b.ty) && !orbAt(b.fx, b.fy)) {
     [b.tx, b.fx] = [b.fx, b.tx]; [b.ty, b.fy] = [b.fy, b.ty];
@@ -331,12 +352,14 @@ function stepFoe(b, dt) {
   if (b.x !== b.tx || b.y !== b.ty) return;
   b.fx = b.tx; b.fy = b.ty;
   if (kind.dash && stepSnake(b, kind, dt, free)) return;
+  if (kind.fish && stepFish(b, kind, dt, free)) return;
   const ways = DIRS.filter(([dx, dy]) => free(b.fx + dx, b.fy + dy));
   b.angry = false;
   if (!ways.length) return;
   // Kartal ve aslan gördüğü an atılır, ejderhalar ara sıra oyuncuya yönelir
   let aim = null;
   if (kind.rush) { aim = sight(b); b.angry = !!aim; }
+  else if (kind.fish) aim = preyWay(b, kind, ways);
   else if (kind.flies && Math.random() < .5) {
     aim = [...ways].sort((p, q) => Math.hypot(player.x - b.fx - p[0], player.y - b.fy - p[1]) - Math.hypot(player.x - b.fx - q[0], player.y - b.fy - q[1]))[0];
   }
@@ -364,7 +387,7 @@ function update(dt) {
   player.moving = !!(dx || dy);
   if (player.moving) {
     player.dx = dx; player.dy = dy;
-    movePlayer(dx, dy, player.speed * dt);
+    movePlayer(dx, dy, player.speed * (swims() ? .9 : 1) * dt); // yüzerken biraz yavaş
     player.slide = level.ice ? 1 : 0;
   } else if (player.slide > 0) {
     // Buzda durunca aynı yönde yavaşlayarak kayar
@@ -398,6 +421,7 @@ function update(dt) {
     return false;
   });
   if (before && !foes.length) { spores = []; sfx.door(); }
+  if (level.sand) lakeStep(dt);
   if (!demo) { hissNear(dt); cryFar(dt); }
 
   const pk = key(Math.round(player.x), Math.round(player.y));
@@ -694,8 +718,8 @@ function drawFlame(g, f) {
 function drawPlayer(g) {
   const p = player;
   if (p.safe > 0 && Math.floor(clock * 10) % 2) g.globalAlpha = .4;
-  disc(g, .5, .92, .28, .06, 'rgba(10,6,28,.5)');
-  hero(g, { dx: p.dx, dy: p.dy, step: p.moving ? Math.sin(clock * 16) : 0, t: clock });
+  if (swims()) drawSwimmer(g);
+  else { disc(g, .5, .92, .28, .06, 'rgba(10,6,28,.5)'); hero(g, { dx: p.dx, dy: p.dy, step: p.moving ? Math.sin(clock * 16) : 0, t: clock }); }
   if (p.shield) {
     g.strokeStyle = '#9db0ff'; g.lineWidth = .05;
     g.beginPath(); g.arc(.5, .45, .58, 0, 6.2832); g.stroke();
@@ -778,6 +802,7 @@ function render() {
   if (scene) return drawScene(ctx, view.w, view.h, scene.name, scene.t);
   if (backArt) ctx.drawImage(backArt, 0, 0, view.w, view.h);
   ctx.drawImage(ground, ox, oy, t * COLS, t * ROWS);
+  if (LANDS[level.land]?.live) { ctx.save(); ctx.translate(ox, oy); ctx.scale(t, t); LANDS[level.land].live(ctx); ctx.restore(); }
   for (const v of level.vents || []) at(v[0], v[1], g => drawVent(g, v));
   if (exit) at(exit.x, exit.y, drawExit);
   for (const i of items.values()) at(i.x, i.y, g => drawItem(g, i.type));

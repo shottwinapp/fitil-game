@@ -40,7 +40,7 @@ function beamOf(b, reach) { // fenerin aydınlattığı kareler
 }
 const canSpot = b => player.safe <= 0 && beamOf(b, FOES[b.type].sees).some(([x, y]) => x === Math.round(player.x) && y === Math.round(player.y));
 function whistle(vol) { for (const d of [0, .16]) { tone(1900, 2300, .13, 'square', vol, d); tone(2300, 1900, .1, 'square', vol * .6, d + .06); } }
-const trail = () => conf.hard ? 3.2 : 2.4; // kaç saniye daha izini sürer
+const trail = () => tough ? 3.2 : 2.4; // kaç saniye daha izini sürer
 let lastShout = -9;
 function shoutHalt(b) { // herkes aynı anda bağırmasın
   if (Math.abs(clock - lastShout) < .8) return;
@@ -71,7 +71,7 @@ function stepGuard(b, kind, dt, free) {
   if (b.lost > 0) { if (Math.floor(b.lost * 2.7) !== Math.floor((b.lost + dt) * 2.7)) [b.dx, b.dy] = [-b.dy, b.dx]; return true; } // çevresine bakınır
   if (b.look > 0) return true;
   if (b.turned) b.turned = false;
-  else if (!free(b.fx + b.dx, b.fy + b.dy) || Math.random() < (conf.hard ? .22 : .14)) { // köşede durup döner; ara sıra (seek) Emrah'ın olduğu yana
+  else if (!free(b.fx + b.dx, b.fy + b.dy) || Math.random() < (tough ? .22 : .14)) { // köşede durup döner; ara sıra (seek) Emrah'ın olduğu yana
     const ways = DIRS.filter(([x, y]) => free(b.fx + x, b.fy + y)), on = ways.filter(([x, y]) => x !== -b.dx || y !== -b.dy), near = ([x, y]) => Math.hypot(player.x - b.fx - x, player.y - b.fy - y), pick = Math.random() < (kind.seek || 0) ? [...on].sort((p, q) => near(p) - near(q))[0] || ways[0] : (on.length ? on : ways)[Math.floor(Math.random() * (on.length || ways.length))];
     if (!pick) return true;
     if (pick[0] !== b.dx || pick[1] !== b.dy) { [b.dx, b.dy] = pick; b.look = .4; b.turned = true; return true; }

@@ -36,6 +36,7 @@ function stepFather(b, kind, dt) {
   if (b.tired > 0) { b.tired -= dt; return true; }
   if (b.roar > 0) { b.roar -= dt; return true; }
   if (blowing(b, dt)) return true;
+  if (b.den && !denWakes(b)) return false;
   if (b.rest > 0 || player.safe > 0) return false;
   const phase = b.hp > 4 ? 0 : b.hp > 2 ? 1 : 2, list = TRICKS[phase], trick = list[(b.turn = (b.turn ?? -1) + 1) % list.length], hiss = kind.hiss - phase * .12;
   if (trick === 'swoop') { b.up = FLY; growl(.26, .8, 1); return true; }

@@ -13,16 +13,32 @@ const VOICES = {
   lead: { type: 'square', attack: .015, hold: .6, cut: 2200 },
   pad: { type: 'sawtooth', attack: .12, hold: .8, cut: 900 },
   bass: { type: 'sawtooth', attack: .008, hold: .4, cut: 420 },
+  flute: { type: 'triangle', attack: .04, hold: .75, cut: 2600 },
+  horn: { type: 'sawtooth', attack: .03, hold: .7, cut: 1300 },
 };
 
 // Nota: [saniye, midi, süre, ses, şiddet]; ses 'drum' ise davul
+function newBus(vol) {
+  const bus = songBus = audio.createGain();
+  bus.gain.value = vol; bus.connect(audio.destination);
+  return bus;
+}
 function playSong(notes) {
   stopSong();
   if (!audio || audio.state !== 'running') return;
-  const bus = songBus = audio.createGain(), t0 = audio.currentTime + .05;
-  bus.gain.value = .8;
-  bus.connect(audio.destination);
+  playNotes(newBus(.8), notes, audio.currentTime + .05);
+}
+let fizz = null; // trampet ve zilin ortak hışırtısı
+function fizzAt(bus, t, dur, vol, freq) {
+  if (!fizz) { fizz = audio.createBuffer(1, 12000, 24000); const d = fizz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const n = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = fizz; f.type = 'highpass'; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  n.connect(f).connect(g).connect(bus); n.start(t, Math.random() * .2); n.stop(t + dur);
+}
+function playNotes(bus, notes, t0) {
   for (const [at, midi, dur, voice, vol] of notes) {
+    if (voice === 'snare' || voice === 'hat') { fizzAt(bus, t0 + at, dur, vol, voice === 'hat' ? 7000 : 1500); continue; }
     const t = t0 + at, o = audio.createOscillator(), g = audio.createGain();
     if (MAKERS[voice]) { voxAt(bus, t, voice, vol); continue; }
     if (voice === 'cry') { cryAt(bus, t, dur, vol); continue; }

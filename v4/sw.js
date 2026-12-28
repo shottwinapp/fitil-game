@@ -1,6 +1,6 @@
 // Önce ağ, olmazsa önbellek: güncellemeler hemen gelir, oyun internetsiz de açılır.
-const CACHE = 'masal4-12';
-const FILES = ['./', 'index.html', 'foto.jpg?v=12', 'lang.js?v=12', 'menu.js?v=12', 'demo.js?v=12', 'art.js?v=12', 'beasts.js?v=12', 'back.js?v=12', 'paint.js?v=12', 'cast.js?v=12', 'intro.js?v=12', 'climb.js?v=12', 'finale.js?v=12', 'map.js?v=12', 'stage1.js?v=12', 'stage2.js?v=12', 'stage3.js?v=12', 'stage4.js?v=12', 'films.js?v=12', 'stage5.js?v=12', 'stage6.js?v=12', 'stage7.js?v=12', 'stage8.js?v=12', 'stage9.js?v=12', 'stage10.js?v=12', 'sounds.js?v=12', 'story.js?v=12', 'game.js?v=12', 'install.js?v=12', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'masal4-13';
+const FILES = ['./', 'index.html', 'foto.jpg?v=13', 'lang.js?v=13', 'menu.js?v=13', 'demo.js?v=13', 'art.js?v=13', 'beasts.js?v=13', 'back.js?v=13', 'paint.js?v=13', 'cast.js?v=13', 'intro.js?v=13', 'climb.js?v=13', 'finale.js?v=13', 'map.js?v=13', 'stage1.js?v=13', 'stage2.js?v=13', 'stage3.js?v=13', 'stage4.js?v=13', 'films.js?v=13', 'stage5.js?v=13', 'stage6.js?v=13', 'stage7.js?v=13', 'stage8.js?v=13', 'stage9.js?v=13', 'stage10.js?v=13', 'sounds.js?v=13', 'story.js?v=13', 'music.js?v=13', 'arena.js?v=13', 'game.js?v=13', 'install.js?v=13', 'oyuncu.js?v=13', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -7,25 +7,34 @@ if (!Array.isArray(top5)) { // eski sürümün tek rekoru listeye taşınır; ka
   const old = Number(store.get('best')) || 0;
   top5 = old ? [{ f: 0, s: old, d: 0 }] : [];
 }
+let topArena = store.get('top1') || []; // tek bölümlük en zor oyunun ilk 5'i
 let myRank = 0; // son oyunun sırası, giremediyse 0
-function enterScore(f, s) {
+function enterScore(f, s, arena) {
   const mine = { f, s, d: Date.now(), hard: !easy };
-  top5 = [...top5, mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
-  myRank = top5.indexOf(mine) + 1;
-  if (!testing) store.set('top', top5);
+  const list = [...(arena ? topArena : top5), mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
+  if (arena) topArena = list; else top5 = list;
+  myRank = list.indexOf(mine) + 1;
+  if (!testing) { store.set(arena ? 'top1' : 'top', list); window.sendScore?.(s, arena, mine); }
 }
-function scoreTable(mark) {
+function scoreTable(mark, arena) {
   const t = document.createElement('table'), row = (cells, tag) => {
     const r = t.insertRow();
     for (const c of cells) r.appendChild(document.createElement(tag)).textContent = c;
     return r;
   };
-  row(['', TXT.level, TXT.diff[1], TXT.score, TXT.date], 'th');
-  top5.forEach((e, i) => {
+  row(['', ...(arena ? [] : [TXT.level, TXT.diff[1]]), TXT.score, TXT.date], 'th');
+  (arena ? topArena : top5).forEach((e, i) => {
     const when = e.d ? new Date(e.d).toLocaleString(tongue, { dateStyle: 'short', timeStyle: 'short' }) : '–';
-    const r = row([i + 1, e.f || '–', e.hard ? TXT.hard : TXT.normal, e.s, when], 'td');
+    const r = row([i + 1, ...(arena ? [] : [e.f || '–', e.hard ? TXT.hard : TXT.normal]), e.s, when], 'td');
     if (i + 1 === mark) r.className = 'mine';
   });
+  return t;
+}
+
+function worldTable(list) {
+  const t = document.createElement('table'), row = (cells, tag) => { const r = t.insertRow(); for (const c of cells) r.appendChild(document.createElement(tag)).textContent = c; };
+  row(['', TXT.world[1], TXT.level, TXT.diff[1], TXT.score, TXT.date], 'th');
+  list.forEach((e, i) => row([i + 1, String(e.n).slice(0, 20), e.f || '–', e.hard ? TXT.hard : TXT.normal, Number(e.s) || 0, e.d ? new Date(e.d).toLocaleDateString(tongue, { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–'], 'td'));
   return t;
 }
 
@@ -91,14 +100,24 @@ function showPage(p) {
     const cont = nav(TXT.cont, loadGame, saved ? 'main' : '');
     if (!saved) add(cont, 'small', '', TXT.contNone);
     else add(cont, 'small', '', `${fill(TXT.stage, saved.floor + 1)} · ${TXT.score} ${saved.run ? saved.run.score : saved.score}`);
-    const how = nav(TXT.howTo, startDemo);
-    nav(TXT.best, () => showPage('best'));
-    nav(TXT.settings, () => showPage('settings'));
+    const hardest = nav(TXT.arena[0], startArena), how = nav(TXT.howTo, startDemo), pair = add(box, 'div', 'pair');
+    add(pair, 'button', '', TXT.best, () => showPage('best'));
+    add(pair, 'button', '', TXT.settings, () => showPage('settings'));
     nav('Bölüm seç (test)', () => showPage('test'), 'small'); // GEÇİCİ: yayın bitince kaldırılacak
-    start.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
+    start.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
     return;
   }
-  if (p === 'best') top5.length ? box.appendChild(scoreTable()) : add(box, 'p', '', TXT.none);
+  if (p === 'best') {
+    const world = add(box, 'div', 'world');
+    window.worldTop?.().then(list => { // internet varsa bütün oyuncuların ilk 3'ü en üste gelir
+      if (!list.length || !world.isConnected) return;
+      add(world, 'h2', '', TXT.world[0]); world.appendChild(worldTable(list));
+      if (top5.length) add(world, 'h2', '', TXT.world[2]);
+    });
+    if (top5.length) box.appendChild(scoreTable());
+    if (topArena.length) { add(box, 'h2', '', TXT.arena[0]); box.appendChild(scoreTable(0, true)); }
+    if (!top5.length && !topArena.length) add(box, 'p', '', TXT.none);
+  }
   if (p === 'test') TXT.levels.forEach(([name], i) => nav(`${i + 1}. ${name}`, () => testStage(i))); // GEÇİCİ
   if (p === 'fresh') { add(box, 'p', '', TXT.fresh); nav(TXT.yes, newGame, 'main'); }
   if (p === 'settings') {

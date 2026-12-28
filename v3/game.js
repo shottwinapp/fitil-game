@@ -276,6 +276,7 @@ function finish(result) {
     save(null);
   }
   const record = score > best;
+  window.sendScore?.(score);
   if (record) {
     best = score;
     try { localStorage.setItem('ejder-best', String(best)); } catch { /* yok say */ }

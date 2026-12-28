@@ -88,6 +88,9 @@
   #page button:disabled { color: #a99bcb; background: #211840; }
   .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 16px; }
   .line select { min-height: 44px; max-width: 60%; padding: 0 10px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; }
+  .world { display: contents; } .world table { font-size: 13px; } .world th { font-size: 12px; } .world th, .world td { padding-inline: 4px; } .world td:nth-child(2) { max-width: 92px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  @media (max-width: 720px) { .world table { font-size: 12px; } .world th { font-size: 10.5px; } .world th, .world td { padding-inline: 2px; } .world td:nth-child(2) { max-width: 78px; } }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; } #page h2 { margin: 6px 0 0; font-size: 16px; color: #ffc65c; }
   .two { display: flex; gap: 6px; } #page .two button { min-width: 78px; padding: 3px 9px; text-align: center; font-size: 15px; } #page .two button[aria-pressed=true] { background: #ffb84d; color: #2a1605; }
   .line input { appearance: none; -webkit-appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: radial-gradient(circle at 16px 50%, #f4ecff 11px, transparent 12px) #4a3d75; }
   .line input:checked { background: radial-gradient(circle at 38px 50%, #2a1605 11px, transparent 12px) #ffb84d; }
@@ -121,7 +124,7 @@
 <p id="cross" data-t="cross" hidden></p>
 <div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=12" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=13" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -148,32 +151,35 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=12"></script>
-<script src="art.js?v=12"></script>
-<script src="beasts.js?v=12"></script>
-<script src="back.js?v=12"></script>
-<script src="paint.js?v=12"></script>
-<script src="cast.js?v=12"></script>
-<script src="intro.js?v=12"></script>
-<script src="climb.js?v=12"></script>
-<script src="finale.js?v=12"></script>
-<script src="map.js?v=12"></script>
-<script src="stage1.js?v=12"></script>
-<script src="stage2.js?v=12"></script>
-<script src="stage3.js?v=12"></script>
-<script src="stage4.js?v=12"></script>
-<script src="films.js?v=12"></script>
-<script src="stage5.js?v=12"></script>
-<script src="stage6.js?v=12"></script>
-<script src="stage7.js?v=12"></script>
-<script src="stage8.js?v=12"></script>
-<script src="stage9.js?v=12"></script>
-<script src="stage10.js?v=12"></script>
-<script src="sounds.js?v=12"></script>
-<script src="story.js?v=12"></script>
-<script src="menu.js?v=12"></script>
-<script src="demo.js?v=12"></script>
-<script src="game.js?v=12"></script>
-<script src="install.js?v=12"></script>
+<script src="lang.js?v=13"></script>
+<script src="art.js?v=13"></script>
+<script src="beasts.js?v=13"></script>
+<script src="back.js?v=13"></script>
+<script src="paint.js?v=13"></script>
+<script src="cast.js?v=13"></script>
+<script src="intro.js?v=13"></script>
+<script src="climb.js?v=13"></script>
+<script src="finale.js?v=13"></script>
+<script src="map.js?v=13"></script>
+<script src="stage1.js?v=13"></script>
+<script src="stage2.js?v=13"></script>
+<script src="stage3.js?v=13"></script>
+<script src="stage4.js?v=13"></script>
+<script src="films.js?v=13"></script>
+<script src="stage5.js?v=13"></script>
+<script src="stage6.js?v=13"></script>
+<script src="stage7.js?v=13"></script>
+<script src="stage8.js?v=13"></script>
+<script src="stage9.js?v=13"></script>
+<script src="stage10.js?v=13"></script>
+<script src="sounds.js?v=13"></script>
+<script src="story.js?v=13"></script>
+<script src="music.js?v=13"></script>
+<script src="menu.js?v=13"></script>
+<script src="demo.js?v=13"></script>
+<script src="arena.js?v=13"></script>
+<script src="game.js?v=13"></script>
+<script src="install.js?v=13"></script>
+<script src="oyuncu.js?v=13" data-surum="V4"></script>
 </body>
 </html>

@@ -49,7 +49,7 @@ LANDS.yard = { ground: yardGround, back: yardBack, bush: yardBox, live: yardLive
 const HOWL = 2.8;
 function yardStep(dt) {
   for (const [k, t] of bare) t - dt > 0 ? bare.set(k, t - dt) : bare.delete(k);
-  for (const b of foes) { if (b.howl > 0 && (b.howl -= dt) <= 0) b.hunt = FOES[b.type].chase; else if (b.hunt > 0) b.hunt = Math.max(0, b.hunt - dt); b.eat = Math.max(0, (b.eat || 0) - dt); b.calm = Math.max(0, (b.calm ?? 6) - dt); }
+  for (const b of foes) if (FOES[b.type].step === stepWolf) { if (b.howl > 0 && (b.howl -= dt) <= 0) b.hunt = FOES[b.type].chase; else if (b.hunt > 0) b.hunt = Math.max(0, b.hunt - dt); b.eat = Math.max(0, (b.eat || 0) - dt); b.calm = Math.max(0, (b.calm ?? 6) - dt); }
 }
 function stepWolf(b, kind, dt, free) { // true: bu adımı kurt kendisi yönetti
   if (b.howl > 0 || b.eat > 0) return true;
@@ -57,7 +57,7 @@ function stepWolf(b, kind, dt, free) { // true: bu adımı kurt kendisi yönetti
   const far = Math.hypot(player.x - b.x, player.y - b.y), seen = player.safe <= 0;
   if (kind.alpha && seen && b.calm <= 0 && far < kind.sees) {
     b.calm = kind.calm; voxNow('wolf', .6, b.x - player.x);
-    for (const o of foes) if (!(o.eat > 0)) { o.howl = HOWL; o.hunt = o.hiss = 0; }
+    for (const o of foes) if (FOES[o.type].step === stepWolf && !(o.eat > 0)) { o.howl = HOWL; o.hunt = o.hiss = 0; }
     return true;
   }
   if (!(b.hunt > 0)) { // tek başınayken yalnızca burnunun dibindekini kovalar

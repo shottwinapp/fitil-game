@@ -1,26 +1,26 @@
 'use strict';
-/* Yol haritası: solda soluk soluğa Emrah, sağda ejderhanın şatosu, arada 9 bölüm.
+/* Yol haritası: solda soluk soluğa Emrah, sağda ejderhanın şatosu, arada 10 bölüm.
    Yerleşim 19,5 birim genişliğe göre; dar ekranda yatayda sıkışır, şato küçülür. */
 const trip = { from: 0, to: 1 }; // Emrah hangi bölümden hangisine yürüyor; 0 yolculuğun başı
 const TRIP_READY = 10.4, STEP_READY = 3.2; // hareketin bittiği an
 const mapX = (W, x) => x * W / 19.5, keepK = W => Math.min(1, W / 19.5);
 const KEEP = [6.7, 7.4]; // şatonun taban ortası
 const inKeep = (W, x, y) => [mapX(W, KEEP[0]) + (x - KEEP[0]) * keepK(W), KEEP[1] + (y - KEEP[1]) * keepK(W)];
-const STOPS = [[-8.9, 7.55], [-6.75, 7.05], [-4.45, 5.1], [-2.05, 6.4], [.45, 5.95], [2.85, 6.95], [5.28, 6.8], [8.12, 5.65], [5.28, 4.5], [6.05, 3.62]];
-const stopAt = (W, i) => i < 6 ? [mapX(W, STOPS[i][0]), STOPS[i][1]] : inKeep(W, ...STOPS[i]);
+const STOPS = [[-8.9, 7.55], [-6.75, 7.05], [-4.45, 5.1], [-2.05, 6.4], [-.62, 5.95], [1, 5.72], [2.95, 6.95], [5.28, 6.8], [8.12, 5.65], [5.28, 4.5], [6.05, 3.62]];
+const stopAt = (W, i) => i < 7 ? [mapX(W, STOPS[i][0]), STOPS[i][1]] : inKeep(W, ...STOPS[i]);
 const roads = new Map();
 function road(W) { // duraklardan geçen yumuşak yol: her aralıkta 24 nokta
   if (!roads.has(W)) {
     const S = STOPS.map((_, i) => stopAt(W, i)), P = [];
-    for (let i = 0; i < 9; i++) for (let k = 0; k < 24; k++) {
-      const a = S[Math.max(0, i - 1)], b = S[i], c = S[i + 1], d = S[Math.min(9, i + 2)], t = k / 24, f = j => i > 5 ? mix(b[j], c[j], t) : .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3);
+    for (let i = 0; i < 10; i++) for (let k = 0; k < 24; k++) {
+      const a = S[Math.max(0, i - 1)], b = S[i], c = S[i + 1], d = S[Math.min(10, i + 2)], t = k / 24, f = j => i > 6 ? mix(b[j], c[j], t) : .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3);
       P.push([f(0), f(1)]);
     }
-    roads.clear(); roads.set(W, [...P, S[9]]);
+    roads.clear(); roads.set(W, [...P, S[10]]);
   }
   return roads.get(W);
 }
-const onRoad = (W, s) => { const P = road(W), k = Math.max(0, Math.min(216, s * 24)), i = Math.min(215, Math.floor(k)); return [mix(P[i][0], P[i + 1][0], k - i), mix(P[i][1], P[i + 1][1], k - i)]; };
+const onRoad = (W, s) => { const P = road(W), k = Math.max(0, Math.min(240, s * 24)), i = Math.min(239, Math.floor(k)); return [mix(P[i][0], P[i + 1][0], k - i), mix(P[i][1], P[i + 1][1], k - i)]; };
 
 Object.assign(PLATES, {
   mapSky: [wide(-1, 11), .5, (q, w) => {
@@ -105,7 +105,11 @@ function dwellers(g, W, t) {
   g.save(); g.beginPath(); g.rect(-W, 0, W * 2, 8.2); g.clip();
   for (const [off, s, h, c, big] of [[.17, .42, .75, '#f0a050', 0], [0, .95, .55, '#5a7ea8', 1]]) { const q = (t * .42 + off) % 1.35; if (q < 1) { const [x, y, a] = jump(q, h, .8); fish(g, x, y, s, a, c, big); } } g.restore();
   for (let i = 0; i < 7; i++) { const p = (t * .25 + rnd(i)) % 1, x = X(-3 + rnd(i + 3) * 1.8); g.globalAlpha = Math.sin(p * 3.14) * .7; line(g, [[x, 6.75 + i * .2], [x + .35, 6.75 + i * .2]], '#f2fbf6', .035); } g.globalAlpha = 1;
-  small(g, X(-.25), 6.95, .95, lion, { t }); small(g, X(1.25), 6.85, .8, lion, { t: t + 1.4 });
+  // Köprü ve başını tutan ayı
+  { const a = X(-1.2), b = X(.12), arc = p => [mix(a, b, p), 7.02 - Math.sin(p * 3.14) * .2], P = Array.from({ length: 13 }, (_, i) => arc(i / 12)); line(g, P, LINE, .26); line(g, P, '#b98350', .19); for (const [x, y] of P) line(g, [[x, y - .09], [x, y + .09]], '#6b4226', .025);
+    small(g, X(-.5), 6.9, .85, bearArt, { t, step: Math.sin(t * 3), dayi: true });
+    const R = P.map(([x, y]) => [x, y - .16]); line(g, R, LINE, .07); line(g, R, '#d9b27a', .04); for (let i = 0; i < 13; i += 3) line(g, [P[i], R[i]], LINE, .05); }
+  small(g, X(.5), 6.95, .85, lion, { t }); small(g, X(1.55), 6.9, .8, lion, { t: t + 1.4 });
   small(g, X(2.15), 7.35, .85, wolf, { t }); small(g, X(3.6), 7.3, .95, wolf, { t: t + .8, angry: true }); small(g, X(4.15), 7.95, .65, wolf, { t: t + 1.9 });
   for (const [x, f] of [[6.1, 0], [6.9, 0], [7.7, 0], [5.4, 1], [6.2, 1], [7, 1]]) { const [a, b] = S(x, 7.18 - f * 1.15); trooper(g, a, b, .56 * k, t + x, f, f ? 1 : -1); }
   for (const x of [6.2, 7.1, 7.95]) { const [a, b] = S(x, 4.92 - Math.abs(Math.sin(t * 2 + x)) * .08); small(g, a, b, .72 * k, drakeSprite, { t: t + x, dx: -1, tone: 'ember', size: 1 }); }
@@ -132,10 +136,10 @@ function mapShot(g, W, t) {
   const first = !trip.from, X = x => mapX(W, x), far = first ? ease(t, 7.6, 9) : 1, tower = inKeep(W, 7.05, 3.1);
   // Kamera: önce Emrah, sonra yol boyunca şatoya, sonunda bütün harita
   const walk = first ? ease(t, 9, TRIP_READY) : ease(t, .7, STEP_READY - .2), at = mix(trip.from, trip.to, walk), pan = first ? ease(t, 2.5, 6) : 1;
-  const near = onRoad(W, pan * 9), cam = { z: mix(mix(2.5, 1.9, ease(t, 2.5, 4)), 1, far), fx: 0, fy: 4.6, x: 0, y: 0 };
+  const near = onRoad(W, pan * 10), cam = { z: mix(mix(2.5, 1.9, ease(t, 2.5, 4)), 1, far), fx: 0, fy: 4.6, x: 0, y: 0 };
   const half = W / 2 / cam.z, edge = W / 2 + 1.2 - half, px = Math.max(-edge, Math.min(edge, mix(near[0] + 1.3 * (1 - pan), tower[0] - .3, pan ** 4))), py = mix(6.6, 2.35, ease(pan, .5, 1));
   cam.x = px * (1 - far); cam.y = (py - 4.6) * (1 - far);
-  const seen = first ? Math.max(ease(t, 2.4, 6) * 9.6, far * 10) : 10; // yolun açılan kısmı
+  const seen = first ? Math.max(ease(t, 2.4, 6) * 10.6, far * 11) : 11; // yolun açılan kısmı
   deep(g, cam, .05, () => plate(g, W, 'mapSky')); deep(g, cam, .15, () => { g.translate(Math.sin(t * .1) * .5, 0); plate(g, W, 'mapClouds'); }); deep(g, cam, .55, () => plate(g, W, 'mapHills'));
   const flash = Math.max(0, Math.sin(t * 1.3) * Math.sin(t * 7.1) - .82) * 4; if (flash > 0) halo(g, W * .4, 2, 6, '190,180,255', flash);
   deep(g, cam, 1, () => {
@@ -151,14 +155,14 @@ function mapShot(g, W, t) {
     dwellers(g, W, t);
     // Kesik çizgili yol; geçilen kısmı altın rengi
     const R = road(W);
-    for (let i = 0; i < 216; i += 6) { if (i / 24 > seen) break; const a = R[i], b = R[i + 3]; line(g, [a, b], 'rgba(43,28,66,.7)', .15); line(g, [a, b], i / 24 < at ? '#F6C667' : '#fff4dc', .085); }
+    for (let i = 0; i < 240; i += 6) { if (i / 24 > seen) break; const a = R[i], b = R[i + 3]; line(g, [a, b], 'rgba(43,28,66,.7)', .15); line(g, [a, b], i / 24 < at ? '#F6C667' : '#fff4dc', .085); }
     const names = TXT.stages, on = walk > .97 ? trip.to : 0;
-    for (let i = 1; i < 10; i++) {
+    for (let i = 1; i < 11; i++) {
       const [x, y] = stopAt(W, i), a = seen >= i ? Math.min(1, (seen - i) * 3) : 0, pop = a * (1 + Math.sin(a * 3.14) * .3), hot = on === i;
       stopMark(g, x, y, i, pop * kz, hot ? 1 : i <= at - .3 ? 2 : 0, t);
     }
     // Emrah
-    const [ex, ey] = onRoad(W, at), going = walk > .02 && walk < .98, br = .5 + .5 * Math.sin(t * 8), up = first ? ease(t, 1.7, 2.3) * (1 - ease(t, 8.6, 9)) : 0, tired = 1 - up, H = mix(1.65, .82 * kz, ease(at, 5.2, 6)), ph = t * 9;
+    const [ex, ey] = onRoad(W, at), going = walk > .02 && walk < .98, br = .5 + .5 * Math.sin(t * 8), up = first ? ease(t, 1.7, 2.3) * (1 - ease(t, 8.6, 9)) : 0, tired = 1 - up, H = mix(1.65, .82 * kz, ease(at, 6.2, 7)), ph = t * 9;
     const side = going ? 0 : -.78 * walk; // varınca işaretin solunda durur
     crisp(ex + side, ey + .2, () => actorCel(g, 'mapEmrah' + q, 0, 0, H * q, emrahCel, {
       t, flow: going ? -.7 : -.35 + Math.sin(t * 1.4) * .08, head: going ? 0 : mix(-.34 + br * .07, -.1, up), pose: going ? stride(ph, 26, 15, .16) : blend(PANT(br), YEARN, up),
@@ -169,12 +173,13 @@ function mapShot(g, W, t) {
       for (let i = 0; i < 3; i++) { const p = (t * 1.27 + i / 3) % 1; g.globalAlpha = (1 - p) * .55; disc(g, hx + (.12 + p * .5) * f, hy - p * .14 * f, (.05 + p * .1) * f, (.04 + p * .08) * f, '#fffaf0'); }
       for (let i = 0; i < 2; i++) { const p = (t * .9 + i * .5) % 1; g.globalAlpha = 1 - p; disc(g, hx - (.66 + i * .1) * f, hy - .32 * f + p * p * .5, .028 * f, .045 * f, '#a8e4f4'); } g.globalAlpha = 1;
     }
-    for (let i = 1; i < 10; i++) {
+    for (let i = 1; i < 11; i++) {
       const [x, y] = stopAt(W, i), a = (seen - i) * 3, hot = on === i;
       const name = (sx, sy, wide, side) => stopName(g, sx, sy, names[i - 1], wide, a, hot, kz, side);
-      if (i < 6) name(x, y + [0, .36, .36, .36, 1.09, .5][i] * (i === 4 ? 1 : kz), 2.2, 0); // 4: aslanların altında
-      else if (i < 9) name(...inKeep(W, i === 7 ? 8.5 : 4.9, STOPS[i][1] + .36), 9, i === 7 ? 1 : -1); // duvara dayalı
-      else if (trip.to === 9) name(...inKeep(W, 5.45, 2.36), 9, 0); // Emrah 9'a gelince ona yer açılır
+      if (i === 4) name(x, y - .36 * kz - .4 * kz, 9, 0); // ayının adı işaretin üstünde
+      else if (i < 7) name(x, y + [0, .36, .36, .36, 0, 1.32, .5][i] * (i === 5 ? 1 : kz), 2.2, 0); // 5: aslanların altında
+      else if (i < 10) name(...inKeep(W, i === 8 ? 8.5 : 4.9, STOPS[i][1] + .36), 9, i === 8 ? 1 : -1); // duvara dayalı
+      else if (trip.to === 10) name(...inKeep(W, 5.45, 2.36), 9, 0); // Emrah 10'a gelince ona yer açılır
       else name(x - .36 * kz, y - .19 * kz, 9, 1);
     }
     motes(g, W, t, 18, '255,236,180', 1.4);

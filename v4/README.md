@@ -3,8 +3,8 @@
 Elektrik mühendisi Emrah, Doktor Prenses Pınar'ı ejderhanın üç katlı kulesinden kurtarır. Özgün hikâye, çizim ve müzik; hepsi kodla üretilir.
 
 - `paint.js` suluboya araçları, katmanlar ve film oynatıcı; `cast.js` Emrah ve Pınar; `beasts.js` ejderha ve hayvanlar
-- `map.js` 9 bölümlük yol haritası
+- `map.js` 10 bölümlük yol haritası
 - `lang.js` 9 dilde metinler ve ayarlar; `menu.js` açılış fotoğrafı, ana menü ve ilk 5 skor; `demo.js` sesli anlatım
-- `intro.js`, `climb.js`, `finale.js` çizgi filmler; `story.js` müzik ve metinler; `game.js` oyun; `stage1.js` 1. bölümün arazisi, yılanları ve tıslaması; `stage2.js` 2. bölümün kayalığı, kartalları, çığlığı ve filmi; `stage3.js` 3. bölümün göleti, yüzen Emrah ve balıklar
+- `intro.js`, `climb.js`, `finale.js` çizgi filmler; `story.js` müzik ve metinler; `game.js` oyun; `stage1.js` 1. bölümün arazisi, yılanları ve tıslaması; `stage2.js` 2. bölümün kayalığı, kartalları, çığlığı ve filmi; `stage3.js` 3. bölümün göleti, yüzen Emrah ve balıklar; `stage4.js` 4. bölümün köprüsü ve ayılar
 
 Dosya güncellerken `index.html` ve `sw.js` içindeki `?v=` numarasını artır.

@@ -58,6 +58,24 @@ const LEVELS = [
       '###############',
     ],
   },
+  { // Köprüyü geçene kadar ayıya dayı de
+    time: 240, crystals: 34, land: 'bridge',
+    foes: ['bear', 'cub', 'cub', 'cub', 'cub'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#.#.#.#.#.#.#.#',
+      '#...#.....#...#',
+      '#.#...#.#...#.#',
+      '#...#.....#...#',
+      '#.#...#.#...#.#',
+      '#...#.....#...#',
+      '#.#.#.#.#.#.#.#',
+      '#.............#',
+      '###############',
+    ],
+  },
   {
     time: 240, crystals: 28,
     foes: ['drake', 'lion', 'lion', 'whelp'],
@@ -87,6 +105,8 @@ const FOES = {
   // hiss: ağzını açtığı uyarı süresi, leap: en çok kaç kare atılır, smell: yüzen Emrah'a yönelme olasılığı
   piranha: { speed: 1.8, lunge: 4.6, hiss: .65, leap: 6, rest: 1.6, sees: 7, smell: .35, hp: 1, score: 200, fish: true, hits: fishHits, draw: drawPiranha },
   big: { speed: 1.4, lunge: 4.2, hiss: .9, leap: 8, rest: 2, sees: 9, smell: .35, hp: 2, score: 600, fish: true, hits: fishHits, draw: drawBig },
+  bear: { speed: 1.1, lunge: 2.5, hiss: 1, hp: 3, score: 800, bear: true, hits: bearHits, draw: drawBear }, // yanında top patlayınca kızar, kovalar
+  cub: { speed: 1.6, lunge: 4.2, hiss: .65, leap: 6, rest: 1.8, sees: 7, hp: 1, score: 250, bear: true, hits: cubHits, draw: drawCub },
   wolf: { speed: 1.55, hp: 1, score: 100, reach: .62, draw: (g, b) => wolf(g, { t: clock, dx: b.dx, dy: b.dy }) },
   // warn: çığlıktan dalışa kadar süre, down: yerde kaldığı süre, calm: iki dalış arası
   eagle: { speed: 1.5, warn: 1.15, down: 4.6, calm: 4, sees: 6, hp: 1, score: 150, reach: .58, high: true, draw: eagleUnder, over: eagleOver },
@@ -246,6 +266,7 @@ function explode(orb) {
   while (queue.length) {
     const o = queue.pop();
     flames.set(key(o.x, o.y), { x: o.x, y: o.y, t: FLAME });
+    if (level.land === 'bridge') provoke(o.x, o.y);
     for (const [dx, dy] of DIRS) {
       for (let i = 1; i <= player.range; i++) {
         const x = o.x + dx * i, y = o.y + dy * i, k = key(x, y);
@@ -353,6 +374,7 @@ function stepFoe(b, dt) {
   if (b.x !== b.tx || b.y !== b.ty) return;
   b.fx = b.tx; b.fy = b.ty;
   if (kind.dash && stepSnake(b, kind, dt, free)) return;
+  if (kind.bear && stepBear(b, kind, dt, free)) return;
   if (kind.fish && stepFish(b, kind, dt, free)) return;
   const ways = DIRS.filter(([dx, dy]) => free(b.fx + dx, b.fy + dy));
   b.angry = false;
@@ -423,6 +445,7 @@ function update(dt) {
   });
   if (before && !foes.length) { spores = []; sfx.door(); }
   if (level.sand) lakeStep(dt);
+  if (level.land === 'bridge') bearStep(dt);
   if (!demo) { hissNear(dt); cryFar(dt); }
 
   const pk = key(Math.round(player.x), Math.round(player.y));
@@ -839,7 +862,7 @@ function render() {
   for (const i of items.values()) at(i.x, i.y, g => drawItem(g, i.type));
   for (const k of crystals) {
     const [x, y] = k.split(',').map(Number);
-    ctx.drawImage(crystalArt[(x * 7 + y * 3) % crystalArt.length], ox + x * t, oy + y * t, t, t);
+    ctx.drawImage(crystalArt[Math.floor(rnd(x * 31 + y * 17) * crystalArt.length)], ox + x * t, oy + y * t, t, t);
   }
   for (const o of orbs) at(o.x, o.y, g => drawOrb(g, o));
   for (const f of flames.values()) at(f.x, f.y, g => drawFlame(g, f));
@@ -847,6 +870,7 @@ function render() {
   for (const b of foes) at(b.x, b.y, g => FOES[b.type].draw(g, b));
   ctx.drawImage(glowArt, ox + (player.x - 1) * t, oy + (player.y - 1.1) * t, 3 * t, 3 * t);
   at(player.x, player.y, drawPlayer);
+  if (level.land === 'bridge') at(player.x, player.y, sayDayi);
   for (const b of foes) if (FOES[b.type].over) at(b.x, b.y, g => FOES[b.type].over(g, b));
   for (const s of sparks) {
     ctx.globalAlpha = s.t * 2; ctx.fillStyle = s.color;

@@ -51,7 +51,7 @@ function showPage(p) {
     const start = nav(ready ? TXT.start : TXT.loading, () => (saved ? showPage('fresh') : newGame()), saved ? '' : 'main');
     const cont = nav(TXT.cont, loadGame, saved ? 'main' : '');
     if (!saved) add(cont, 'small', '', TXT.contNone);
-    else add(cont, 'small', '', `${fill(TXT.floor, saved.floor + 1)} · ${TXT.score} ${saved.run ? saved.run.score : saved.score}`);
+    else add(cont, 'small', '', `${fill(TXT.stage, saved.floor + 1)} · ${TXT.score} ${saved.run ? saved.run.score : saved.score}`);
     const how = nav(TXT.howTo, startDemo);
     nav(TXT.best, () => showPage('best'));
     nav(TXT.settings, () => showPage('settings'));

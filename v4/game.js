@@ -4,25 +4,23 @@
 const COLS = 15, ROWS = 11, STEP = 1 / 120;
 const FUSE = 2.2, FLAME = 0.45;
 const LEVELS = [
-  {
-    time: 180, crystals: 36,
-    foes: ['wolf', 'wolf', 'wolf', 'wolf'],
-    items: ['orb', 'range', 'speed', 'shield', 'orb', 'range'],
+  { // Yılanlarla dans
+    time: 200, crystals: 32, meadow: true,
+    foes: ['snake', 'snake', 'snake', 'cobra'],
+    items: ['orb', 'range', 'speed', 'shield', 'orb', 'range', 'life'],
     map: [
       '###############',
       '#.............#',
-      '#.#.##.#.##.#.#',
+      '#.#.##.#.#..#.#',
       '#.............#',
-      '#.##.#...#.##.#',
-      '#......#......#',
-      '#.##.#...#.##.#',
+      '#.##..#..#.#..#',
+      '#....#.....#..#',
+      '#..#..#..#..#.#',
       '#.............#',
-      '#.#.##.#.##.#.#',
+      '#.#.##.#..#.#.#',
       '#.............#',
       '###############',
     ],
-    look: { floor: ['#2b2057', '#30245f'], dot: '#3b2d72', rim: ['#17233f', '#22365a', '#3c6f86'], pillar: ['#152844', '#33608a', '#29507a'], rune: '#5fe3d6',
-      crystal: ['#f07fc4', '#bd4b9b', '#8a2c78', '#ffd0ec'] },
   },
   {
     time: 200, crystals: 34, ice: true,
@@ -67,6 +65,9 @@ const LEVELS = [
   },
 ];
 const FOES = {
+  // hiss: atılmadan önceki uyarı süresi, dash: en çok kaç kare atılır, rest: sonra ne kadar sakin gezer, sees: görüş uzaklığı
+  snake: { speed: 1.05, lunge: 3.9, hiss: .95, dash: 4, rest: 2.6, sees: 6, hp: 1, score: 100, draw: (g, b) => drawSnake(g, b) },
+  cobra: { speed: 1.6, lunge: 4.8, hiss: .75, dash: 6, rest: 2, sees: 8, hp: 1, score: 200, draw: (g, b) => drawSnake(g, b, true) },
   wolf: { speed: 1.55, hp: 1, score: 100, reach: .62, draw: (g, b) => wolf(g, { t: clock, dx: b.dx, dy: b.dy }) },
   eagle: { speed: 1.5, rush: 2.9, hp: 1, score: 150, reach: .6, draw: (g, b) => eagle(g, { t: clock, angry: b.angry }) },
   lion: { speed: 1.4, rush: 2.3, hp: 1, score: 200, reach: .62, draw: (g, b) => lion(g, { t: clock, dx: b.dx, angry: b.angry }) },
@@ -96,13 +97,14 @@ if (!(saved && LEVELS[saved.floor] && saved.kit?.maxOrbs)) saved = null;
 function save(v) { saved = v; store.set('save', v); }
 function saveRun() {
   if (mode !== 'play' && mode !== 'pause' || scene || lives < 1) return;
-  save({ floor, kit, score: floorScore, run: { crystals: [...crystals], hidden: [...hidden], items: [...items], orbs, foes, exit, player, lives, score, timeLeft } });
+  save({ floor, kit, score: floorScore, run: { map: level.map.join(''), crystals: [...crystals], hidden: [...hidden], items: [...items], orbs, foes, exit, player, lives, score, timeLeft } });
 }
 function loadGame() {
   unlockAudio();
   const { run } = saved;
   begin(saved.floor, { ...saved.kit }, saved.score);
-  if (run?.lives > 0 && run.player) {
+  // Bölüm o günden beri değiştiyse yarım kalan oyun değil, bölümün başı açılır
+  if (run?.lives > 0 && run.player && (run.map ? run.map === level.map.join('') : !level.meadow)) {
     const v = structuredClone(run);
     ({ orbs, foes, exit, player, lives, score, timeLeft } = v);
     crystals = new Set(v.crystals); hidden = new Map(v.hidden); items = new Map(v.items);
@@ -137,7 +139,7 @@ function startFloor(n) {
     const spot = open.find(([x, y]) => x + y > 9 && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 3));
     if (!spot) continue;
     const [x, y] = spot;
-    foes.push({ type, x, y, fx: x, fy: y, tx: x, ty: y, dx: 0, dy: 0, hp: FOES[type].hp, safe: 0, cast: 5 });
+    foes.push({ type, x, y, fx: x, fy: y, tx: x, ty: y, dx: 0, dy: 0, hp: FOES[type].hp, safe: 0, cast: 5, skin: foes.length });
   }
   const free = open.filter(([x, y]) => foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 1));
   for (const [x, y] of free.slice(0, level.crystals)) crystals.add(key(x, y));
@@ -231,7 +233,7 @@ function explode(orb) {
         if (other) { orbs = orbs.filter(q => q !== other); queue.push(other); break; }
         if (crystals.delete(k)) {
           score += 10;
-          burst(x, y, '#ff8fcf', 6);
+          burst(x, y, level.meadow ? '#4f9a4e' : '#ff8fcf', 6);
           const h = hidden.get(k);
           hidden.delete(k);
           if (h === 'exit') exit = { x, y };
@@ -280,7 +282,8 @@ function finish(result) {
       kit = { maxOrbs, range, speed, shield };
       const next = floor + 1;
       save({ floor: next, kit, score });
-      return playScene('climb' + next, () => showMap(next, () => { startFloor(next); setMode('play'); }));
+      const walk = () => showMap(next, () => { startFloor(next); setMode('play'); });
+      return level.meadow ? walk() : playScene('climb' + next, walk); // tırmanma filmi yalnız kulede
     }
     save(null);
   }
@@ -321,10 +324,12 @@ function stepFoe(b, dt) {
   }
   b.safe = Math.max(0, b.safe - dt);
   if (kind.boss && (b.cast -= dt) <= 0) { b.cast = 3.6 + b.hp * .6; castSpores(); }
-  const d = (b.angry ? kind.rush : kind.speed + (kind.hp - b.hp) * .2) * dt;
+  b.rest = Math.max(0, (b.rest || 0) - dt);
+  const d = (b.angry ? kind.rush || kind.lunge : kind.speed + (kind.hp - b.hp) * .2) * dt;
   b.x = toward(b.x, b.tx, d); b.y = toward(b.y, b.ty, d);
   if (b.x !== b.tx || b.y !== b.ty) return;
   b.fx = b.tx; b.fy = b.ty;
+  if (kind.dash && stepSnake(b, kind, dt, free)) return;
   const ways = DIRS.filter(([dx, dy]) => free(b.fx + dx, b.fy + dy));
   b.angry = false;
   if (!ways.length) return;
@@ -382,7 +387,9 @@ function update(dt) {
   const before = foes.length;
   foes = foes.filter(b => {
     stepFoe(b, dt);
-    if (b.safe > 0 || !flames.has(key(Math.round(b.x), Math.round(b.y)))) return true;
+    if (FOES[b.type].dash) crawl(b);
+    const mid = FOES[b.type].dash && midBody(b);
+    if (b.safe > 0 || !flames.has(key(Math.round(b.x), Math.round(b.y))) && !(mid && flames.has(key(Math.round(mid[0]), Math.round(mid[1]))))) return true;
     b.safe = 1.6;
     burst(b.x, b.y, FOES[b.type].boss ? '#7fe6b4' : '#ffd9a0', 12);
     if (--b.hp > 0) { sfx.sting(); return true; }
@@ -390,12 +397,13 @@ function update(dt) {
     return false;
   });
   if (before && !foes.length) { spores = []; sfx.door(); }
+  if (level.meadow && !demo) hissNear(dt);
 
   const pk = key(Math.round(player.x), Math.round(player.y));
   const it = items.get(pk);
   if (it) { items.delete(pk); takeItem(it.type); }
   if (exit && !foes.length && Math.hypot(player.x - exit.x, player.y - exit.y) < 0.35) return finish('won');
-  if (flames.has(pk) || foes.some(b => Math.hypot(b.x - player.x, b.y - player.y) < FOES[b.type].reach)
+  if (flames.has(pk) || foes.some(b => FOES[b.type].dash ? snakeHits(b, player.x, player.y) : Math.hypot(b.x - player.x, b.y - player.y) < FOES[b.type].reach)
     || spores.some(q => q.t < SPORE_LIVE && key(q.x, q.y) === pk) || vents.some(v => key(...v) === pk && ventHot(v))) hurt();
 }
 
@@ -501,7 +509,7 @@ function setMode(m) {
   if (!title) return;
   $('title').textContent = title; $('go').textContent = go; $('alt').textContent = TXT.menu;
   const end = m !== 'pause';
-  $('text').textContent = `${fill(TXT.floor, floor + 1)} · ${TXT.score} ${score}`;
+  $('text').textContent = `${fill(TXT.stage, floor + 1)} · ${TXT.score} ${score}`;
   $('rank').hidden = $('list').hidden = !end;
   $('rank').textContent = myRank ? fill(TXT.rank, myRank) : TXT.noRank;
   $('rank').className = myRank ? 'yes' : '';
@@ -548,7 +556,7 @@ $('pause').addEventListener('click', () => setMode('pause'));
 
 /* ---------- Çizim ---------- */
 const view = { w: 0, h: 0, t: 0, ox: 0, oy: 0, l: 0, r: 0, dpr: 1 };
-let ground, crystalArt, glowArt;
+let ground, crystalArt, glowArt, backArt = null; // crystalArt: kırılabilenlerin çeşitleri
 
 function sheet(w, h, draw) {
   const c = document.createElement('canvas');
@@ -573,7 +581,19 @@ function layout() {
 }
 
 function bakeArt() {
-  const t = view.t, L = level.look, [hi, midC, lowC, shine] = L.crystal;
+  const t = view.t;
+  glowArt = sheet(t * 3, t * 3, g => {
+    const r = g.createRadialGradient(1.5 * t, 1.5 * t, 0, 1.5 * t, 1.5 * t, 1.5 * t);
+    r.addColorStop(0, `rgba(255,${level.meadow ? '244,190,.3' : '196,96,.42'})`); r.addColorStop(1, 'rgba(255,170,60,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 3 * t, 3 * t);
+  });
+  backArt = level.meadow ? sheet(view.w, view.h, g => meadowBack(g, view.w, view.h, t)) : null;
+  if (level.meadow) {
+    ground = sheet(t * COLS, t * ROWS, g => { g.scale(t, t); meadowGround(g); });
+    crystalArt = [0, 1, 2].map(s => sheet(t, t, g => { g.scale(t, t); bushArt(g, s); }));
+    return;
+  }
+  const L = level.look, [hi, midC, lowC, shine] = L.crystal;
   ground = sheet(t * COLS, t * ROWS, g => {
     g.scale(t, t);
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -596,7 +616,7 @@ function bakeArt() {
       g.restore();
     }
   });
-  crystalArt = sheet(t, t, g => {
+  crystalArt = [sheet(t, t, g => {
     g.scale(t, t);
     disc(g, .5, .86, .42, .1, 'rgba(10,6,28,.5)');
     poly(g, [[.06, .84], [.1, .46], [.24, .3], [.38, .5], [.4, .88]], midC);
@@ -606,12 +626,7 @@ function bakeArt() {
     poly(g, [[.28, .92], [.3, .3], [.5, .06], [.7, .32], [.7, .92]], hi);
     poly(g, [[.5, .06], [.7, .32], [.7, .92], [.5, .92]], midC);
     poly(g, [[.36, .36], [.46, .22], [.44, .6], [.36, .7]], shine);
-  });
-  glowArt = sheet(t * 3, t * 3, g => {
-    const r = g.createRadialGradient(1.5 * t, 1.5 * t, 0, 1.5 * t, 1.5 * t, 1.5 * t);
-    r.addColorStop(0, 'rgba(255,196,96,.42)'); r.addColorStop(1, 'rgba(255,170,60,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 3 * t, 3 * t);
-  });
+  })];
 }
 
 // Çizim fonksiyonlarında (0,0) karenin sol üstü, 1 birim bir kare
@@ -720,7 +735,7 @@ function drawHud() {
   }
   label(String(score), lx, y + 32, 20, '#f4ecff', 'left');
   const side = view.ox - Math.max(12, view.l, view.r) - 6; // tahtanın yanında kalan yer
-  label(fill(TXT.floor, floor + 1), lx, y + 47, 12, '#b9a9e0', 'left', side);
+  label(fill(TXT.stage, floor + 1), lx, y + 47, 12, '#b9a9e0', 'left', side);
   const s = Math.max(0, Math.ceil(timeLeft));
   label(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rx, y + 52, 20, s <= 30 ? '#ff8a7a' : '#f4ecff', 'right');
   label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
@@ -756,13 +771,14 @@ function render() {
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.fillStyle = '#120d26'; ctx.fillRect(0, 0, view.w, view.h);
   if (scene) return drawScene(ctx, view.w, view.h, scene.name, scene.t);
+  if (backArt) ctx.drawImage(backArt, 0, 0, view.w, view.h);
   ctx.drawImage(ground, ox, oy, t * COLS, t * ROWS);
   for (const v of level.vents || []) at(v[0], v[1], g => drawVent(g, v));
   if (exit) at(exit.x, exit.y, drawExit);
   for (const i of items.values()) at(i.x, i.y, g => drawItem(g, i.type));
   for (const k of crystals) {
-    const [x, y] = k.split(',');
-    ctx.drawImage(crystalArt, ox + x * t, oy + y * t, t, t);
+    const [x, y] = k.split(',').map(Number);
+    ctx.drawImage(crystalArt[(x * 7 + y * 3) % crystalArt.length], ox + x * t, oy + y * t, t, t);
   }
   for (const o of orbs) at(o.x, o.y, g => drawOrb(g, o));
   for (const f of flames.values()) at(f.x, f.y, g => drawFlame(g, f));

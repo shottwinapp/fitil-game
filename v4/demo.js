@@ -1,7 +1,7 @@
 'use strict';
 /* "Oyun nasıl oynanır": gerçek oyun motoru küçük bir senaryoyu oynar, telefonun sesi anlatır */
 let demo = null; // {part, ops, wait, tap, ...}
-const DEMO = [ // go: yürü, drop: top bırak, boom: patlama bitsin, said: cümle bitsin, hold: bekle, item: güç belirsin, foe: kurdun gideceği yer
+const DEMO = [ // go: yürü, drop: top bırak, boom: patlama bitsin, said: cümle bitsin, hold: bekle, item: güç belirsin, foe: yılanın gideceği yer
   [['go', 3, 1], ['go', 3, 3], ['go', 3, 1], ['go', 5, 1]],
   [['drop'], ['go', 3, 1], ['go', 3, 3], ['look', 1, 0]],
   [['boom'], ['go', 3, 1], ['go', 5, 1]],
@@ -43,7 +43,7 @@ function startDemo() {
   startFloor(0);
   crystals = new Set(['6,1', '8,4', '1,5', '1,7', '2,7', '4,5', '5,7', '11,1', '12,1', '13,5', '10,5', '12,7', '9,7', '6,9', '3,9', '11,9']);
   hidden = new Map([['6,1', 'orb'], ['8,4', 'exit']]);
-  foes = [{ type: 'wolf', x: 12, y: 3, fx: 12, fy: 3, tx: 12, ty: 3, dx: -1, dy: 0, hp: 1, safe: 0, cast: 5 }];
+  foes = [{ type: 'snake', skin: 1, x: 12, y: 3, fx: 12, fy: 3, tx: 12, ty: 3, dx: -1, dy: 0, hp: 1, safe: 0, cast: 5 }];
   Object.assign(player, { safe: 0 });
   banner = 0;
   demo = { part: -1, ops: [], tap: 0, foe: [12, 3], dir: null };
@@ -72,7 +72,7 @@ function demoStep(dt) { // her oyun adımından önce
   if ((d.tap -= dt) <= 0) firePointer = null;
   if (d.part === 1) for (const o of orbs) o.t = Math.max(o.t, .5); // anlatım bitmeden patlamasın
   const b = foes[0];
-  if (b) { // kurt senaryodaki kareye yürür, sonra bekler
+  if (b) { // yılan senaryodaki kareye yürür, sonra bekler
     const go = d.part >= FIGHT ? d.foe : [12 + Math.round(Math.sin(clock * .8)), 3];
     b.tx = b.fx = b.x; b.ty = b.fy = b.y; b.dx = Math.sign(Math.round((go[0] - b.x) * 20)); b.dy = 0;
     b.x = toward(b.x, go[0], dt * 1.5); b.tx = b.fx = b.x;

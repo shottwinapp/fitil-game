@@ -1,6 +1,6 @@
 // Önce ağ, olmazsa önbellek: güncellemeler hemen gelir, oyun internetsiz de açılır.
-const CACHE = 'masal4-3';
-const FILES = ['./', 'index.html', 'foto.jpg?v=3', 'lang.js?v=3', 'menu.js?v=3', 'demo.js?v=3', 'art.js?v=3', 'beasts.js?v=3', 'back.js?v=3', 'paint.js?v=3', 'cast.js?v=3', 'intro.js?v=3', 'climb.js?v=3', 'finale.js?v=3', 'map.js?v=3', 'story.js?v=3', 'game.js?v=3', 'install.js?v=3', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'masal4-4';
+const FILES = ['./', 'index.html', 'foto.jpg?v=4', 'lang.js?v=4', 'menu.js?v=4', 'demo.js?v=4', 'art.js?v=4', 'beasts.js?v=4', 'back.js?v=4', 'paint.js?v=4', 'cast.js?v=4', 'intro.js?v=4', 'climb.js?v=4', 'finale.js?v=4', 'map.js?v=4', 'story.js?v=4', 'stage1.js?v=4', 'game.js?v=4', 'install.js?v=4', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ejder Kulesi 4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120d26">
+<meta name="description" content="Mühendis Emrah, Doktor Prenses Pınar’ı ejderhanın kulesinden kurtarıyor.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ejder Kulesi 4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #120d26; color: #f4ecff;
+    font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    overscroll-behavior: none; touch-action: none;
+  }
+  #game { position: fixed; left: 0; top: 0; display: block; touch-action: none; }
+  /* Çentik boşluklarını JavaScript'ten okumak için */
+  #safe {
+    position: fixed; visibility: hidden; pointer-events: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #pause {
+    position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+    width: 44px; height: 44px; border: 0; border-radius: 12px;
+    background: #2c2150; color: #f4ecff; font-size: 17px;
+  }
+  .screen {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 16px; text-align: center; background: rgba(18, 13, 38, .86);
+  }
+  [hidden] { display: none !important; }
+  h1 { margin: 0; font-size: clamp(30px, 11vmin, 52px); color: #ffb84d; letter-spacing: .02em; }
+  p { margin: 0; max-width: 34em; font-size: 16px; line-height: 1.45; white-space: pre-line; }
+  #go {
+    margin-top: 6px; min-height: 50px; padding: 0 34px; border: 0; border-radius: 14px;
+    background: #ffb84d; color: #2a1605; font: inherit; font-size: 19px; font-weight: 700;
+  }
+  #alt, #skip, .install, #copy, #guide-close { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 16px; }
+  #skip { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); background: rgba(20, 12, 40, .75); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .row:not(:has(> :not([hidden]))) { display: none; }
+  body:not([data-mode=menu]) #screen .install { display: none; }
+  #guide { z-index: 6; background: #120d26; overflow-y: auto; gap: 14px; }
+  #guide h2 { margin: 0; font-size: 26px; color: #ffb84d; }
+  #guide-close { background: #ffb84d; color: #2a1605; font-weight: 700; }
+  #guide-note { font-size: 14px; color: #cfc2ee; }
+  #steps { display: grid; gap: 10px; margin: 0; padding: 0; width: min(100%, 420px); list-style: none; counter-reset: s; text-align: left; }
+  #steps li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: #2c2150; font-size: 16px; line-height: 1.35; }
+  #steps svg, #steps img { flex: none; width: 44px; height: 44px; color: #7df5e6; }
+  #steps img { border-radius: 10px; }
+  @media (orientation: landscape) {
+    #steps { grid-template-columns: repeat(3, 1fr); width: min(100%, 780px); }
+    #steps li { flex-direction: column; text-align: center; gap: 8px; font-size: 15px; }
+  }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 3px solid #5fe3d6; outline-offset: 3px; }
+  #rotate { display: none; background: #120d26; z-index: 5; }
+  @media (orientation: portrait) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="safe"></div>
+<button id="pause" aria-label="Duraklat" hidden>❚❚</button>
+<button id="skip" hidden>Geç ›</button>
+<div id="screen" class="screen">
+  <h1 id="title"></h1>
+  <p id="text"></p>
+  <button id="go"></button>
+  <div class="row">
+    <button id="alt" hidden></button>
+    <button class="install" hidden>Telefona yükle</button>
+  </div>
+</div>
+<div id="rotate" class="screen">
+  <h1>Telefonu yan çevir</h1>
+  <p>Ejder Kulesi yatay ekranda oynanır.</p>
+  <button class="install" hidden>Telefona yükle</button>
+</div>
+<div id="guide" class="screen" role="dialog" aria-modal="true" aria-labelledby="guide-title" hidden>
+  <h2 id="guide-title">Telefona yükle</h2>
+  <ol id="steps"></ol>
+  <p id="guide-note"></p>
+  <div class="row">
+    <button id="copy">Linki kopyala</button>
+    <button id="guide-close">Tamam</button>
+  </div>
+</div>
+<script src="art.js?v=1"></script>
+<script src="beasts.js?v=1"></script>
+<script src="back.js?v=1"></script>
+<script src="paint.js?v=1"></script>
+<script src="cast.js?v=1"></script>
+<script src="intro.js?v=1"></script>
+<script src="climb.js?v=1"></script>
+<script src="finale.js?v=1"></script>
+<script src="story.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="install.js?v=1"></script>
+</body>
+</html>

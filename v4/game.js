@@ -1,0 +1,783 @@
+'use strict';
+
+/* ---------- Ayarlar ---------- */
+const COLS = 15, ROWS = 11, STEP = 1 / 120;
+const FUSE = 2.2, FLAME = 0.45;
+const LEVELS = [
+  {
+    name: 'Kurtlar Bahçesi', hint: 'Kurtları yen, kristallerin altındaki kapıyı bul', time: 180, crystals: 36,
+    foes: ['wolf', 'wolf', 'wolf', 'wolf'],
+    items: ['orb', 'range', 'speed', 'shield', 'orb', 'range'],
+    map: [
+      '###############',
+      '#.............#',
+      '#.#.##.#.##.#.#',
+      '#.............#',
+      '#.##.#...#.##.#',
+      '#......#......#',
+      '#.##.#...#.##.#',
+      '#.............#',
+      '#.#.##.#.##.#.#',
+      '#.............#',
+      '###############',
+    ],
+    look: { floor: ['#2b2057', '#30245f'], dot: '#3b2d72', rim: ['#17233f', '#22365a', '#3c6f86'], pillar: ['#152844', '#33608a', '#29507a'], rune: '#5fe3d6',
+      crystal: ['#f07fc4', '#bd4b9b', '#8a2c78', '#ffd0ec'] },
+  },
+  {
+    name: 'Kartallar Mahzeni', hint: 'Zemin kaygan, kartallar seni görünce dalışa geçer', time: 200, crystals: 34, ice: true,
+    foes: ['wolf', 'wolf', 'eagle', 'eagle', 'eagle'],
+    items: ['orb', 'range', 'speed', 'shield', 'life'],
+    map: [
+      '###############',
+      '#.............#',
+      '#.##.#.#.#.##.#',
+      '#......#......#',
+      '#.#.##...##.#.#',
+      '#.............#',
+      '#.#.##...##.#.#',
+      '#......#......#',
+      '#.##.#.#.#.##.#',
+      '#.............#',
+      '###############',
+    ],
+    look: { floor: ['#16375a', '#1a3f66'], dot: '#2c5d88', rim: ['#0f2238', '#1c3c5c', '#7fc4e8'], pillar: ['#0c1f36', '#5a86a8', '#456f92'], rune: '#e6fbff',
+      crystal: ['#c4f1ff', '#7cc3e6', '#4a8fbd', '#ffffff'] },
+  },
+  {
+    name: 'Ejderha Ocağı', hint: 'Bacalardan uzak dur, aslanları ve ejderhayı yen', time: 240, crystals: 28,
+    foes: ['drake', 'lion', 'lion', 'whelp'],
+    items: ['orb', 'range', 'shield', 'life'],
+    vents: [[5, 3], [9, 3], [3, 5], [11, 5], [5, 7], [9, 7], [7, 9]],
+    map: [
+      '###############',
+      '#.............#',
+      '#.#.#.###.#.#.#',
+      '#.............#',
+      '#.##..#.#..##.#',
+      '#.............#',
+      '#.##..#.#..##.#',
+      '#.............#',
+      '#.#.#.###.#.#.#',
+      '#.............#',
+      '###############',
+    ],
+    look: { floor: ['#33202e', '#3a2534'], dot: '#50303f', rim: ['#1d1219', '#38222c', '#d9632a'], pillar: ['#160d13', '#6b4a50', '#563a42'], rune: '#ff8a3c',
+      crystal: ['#b9a2c9', '#7d6690', '#54416a', '#efe2f7'] },
+  },
+];
+const FOES = {
+  wolf: { speed: 1.55, hp: 1, score: 100, reach: .62, draw: (g, b) => wolf(g, { t: clock, dx: b.dx, dy: b.dy }) },
+  eagle: { speed: 1.5, rush: 2.9, hp: 1, score: 150, reach: .6, draw: (g, b) => eagle(g, { t: clock, angry: b.angry }) },
+  lion: { speed: 1.4, rush: 2.3, hp: 1, score: 200, reach: .62, draw: (g, b) => lion(g, { t: clock, dx: b.dx, angry: b.angry }) },
+  whelp: { speed: 1.7, hp: 1, score: 250, reach: .6, flies: true, draw: (g, b) => drakeSprite(g, { t: clock, dx: b.dx, tone: 'ember', size: 1.05 }) },
+  drake: { speed: 1.25, hp: 4, score: 1000, reach: .8, flies: true, boss: true, draw: (g, b) =>
+    drakeSprite(g, { t: clock, dx: b.dx, size: 2, open: b.cast < .8 || b.cast > 4.6 ? 1 : .15, hurt: b.safe > 0 && Math.floor(clock * 12) % 2 }) },
+};
+const VENT_CYCLE = 5, VENT_WARN = 1.1, VENT_FIRE = .8; // baca: uyarı, sonra alev
+const SPORE_WARN = 1.3, SPORE_LIVE = .6;             // ejderhanın ateş yağmuru
+const START_KIT = { maxOrbs: 1, range: 2, speed: 3.4, shield: false };
+// Oyuncunun ilk topundan kaçabilmesi için boş kalan kareler
+const START_FREE = ['1,1', '2,1', '1,2', '1,3', '2,3'];
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+/* ---------- Durum ---------- */
+let mode = 'menu'; // menu | play | pause | scene | won | over
+let crystals, hidden, items, orbs, flames, foes, sparks, spores, exit, player;
+let floor = 0, level = LEVELS[0], banner = 0;
+let kit = { ...START_KIT }, floorScore = 0; // kata girerken sahip olunanlar
+let lives, score, timeLeft, clock = 0;
+let best = 0;
+try { best = Number(localStorage.getItem('ejder4-best')) || 0; } catch { /* kayıt kapalı olabilir */ }
+
+const key = (x, y) => x + ',' + y;
+const isWall = (x, y) => level.map[y]?.[x] !== '.';
+
+let saved = null;
+try {
+  const v = JSON.parse(localStorage.getItem('ejder4-save'));
+  if (v && LEVELS[v.floor] && v.floor > 0 && v.kit?.maxOrbs) saved = v;
+} catch { /* kayıt yok */ }
+function save(v) {
+  saved = v;
+  try { v ? localStorage.setItem('ejder4-save', JSON.stringify(v)) : localStorage.removeItem('ejder4-save'); } catch { /* yok say */ }
+}
+const orbAt = (x, y) => orbs.find(o => o.x === x && o.y === y);
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startFloor(n) {
+  floor = n; level = LEVELS[n];
+  crystals = new Set(); hidden = new Map(); items = new Map(); flames = new Map();
+  orbs = []; foes = []; sparks = []; spores = [];
+  lives = 3; score = floorScore; timeLeft = level.time; exit = null; banner = 3;
+
+  const vents = (level.vents || []).map(v => key(...v)), open = [];
+  for (let y = 1; y < ROWS - 1; y++)
+    for (let x = 1; x < COLS - 1; x++)
+      if (!isWall(x, y) && !START_FREE.includes(key(x, y)) && !vents.includes(key(x, y))) open.push([x, y]);
+  shuffle(open);
+
+  // Düşmanlar başlangıçtan uzakta doğar
+  for (const type of level.foes) {
+    const spot = open.find(([x, y]) => x + y > 9 && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 3));
+    if (!spot) continue;
+    const [x, y] = spot;
+    foes.push({ type, x, y, fx: x, fy: y, tx: x, ty: y, dx: 0, dy: 0, hp: FOES[type].hp, safe: 0, cast: 5 });
+  }
+  const free = open.filter(([x, y]) => foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 1));
+  for (const [x, y] of free.slice(0, level.crystals)) crystals.add(key(x, y));
+  crystals.add('3,1');
+
+  const spots = shuffle([...crystals]);
+  // Kapı başlangıca çok yakın olmasın
+  const door = spots.findIndex(k => { const [x, y] = k.split(',').map(Number); return x + y > 8; });
+  hidden.set(spots.splice(door, 1)[0], 'exit');
+  level.items.forEach((it, i) => hidden.set(spots[i], it));
+
+  player = { x: 1, y: 1, dx: 0, dy: 1, moving: false, slide: 0, safe: 2, ...kit };
+  if (view.t) bakeArt();
+}
+
+/* ---------- Ses efektleri ---------- */
+function tone(from, to, dur, type = 'triangle', vol = 0.14, delay = 0) {
+  if (!audio || audio.state !== 'running') return;
+  const t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  drop: () => tone(300, 190, 0.1),
+  boom: () => { tone(150, 36, 0.4, 'sawtooth', 0.16); tone(720, 90, 0.18, 'triangle', 0.08); },
+  item: () => { tone(520, 780, 0.12); tone(780, 1170, 0.16, 'triangle', 0.12, 0.09); },
+  sting: () => tone(900, 240, 0.25, 'square', 0.07),
+  hit: () => tone(420, 70, 0.5, 'square', 0.08),
+  door: () => { tone(330, 660, 0.3); tone(495, 990, 0.4, 'triangle', 0.1, 0.12); },
+};
+const buzz = ms => { if (navigator.vibrate) navigator.vibrate(ms); };
+
+/* ---------- Oyun mantığı ---------- */
+function blockedForPlayer(x, y) {
+  if (isWall(x, y) || crystals.has(key(x, y))) return true;
+  const o = orbAt(x, y);
+  return !!o && o.solid;
+}
+
+const toward = (v, target, d) => (Math.abs(target - v) <= d ? target : v + Math.sign(target - v) * d);
+
+// a: gidilen eksen, b: diğer eksen. Karakter hep kare çizgilerinde kalır, köşelerde kayar.
+function movePlayer(dx, dy, dist) {
+  const p = player, a = dx ? 'x' : 'y', b = dx ? 'y' : 'x', s = dx || dy;
+  const ca = Math.round(p[a]), cb = Math.round(p[b]);
+  const blocked = (na, nb) => (dx ? blockedForPlayer(na, nb) : blockedForPlayer(nb, na));
+  if (!blocked(ca + s, cb)) {
+    const off = Math.abs(p[b] - cb);
+    p[b] = toward(p[b], cb, dist);
+    if (off < dist) p[a] += s * (dist - off);
+  } else if ((ca - p[a]) * s > 0) {
+    p[a] = toward(p[a], ca, dist);
+  } else {
+    const off = p[b] - cb, side = Math.sign(off);
+    if (Math.abs(off) > 0.12 && !blocked(ca + s, cb + side) && !blocked(ca, cb + side)) p[b] += side * dist;
+  }
+}
+
+function dropOrb() {
+  if (mode !== 'play') return;
+  const x = Math.round(player.x), y = Math.round(player.y);
+  if (orbs.length >= player.maxOrbs || orbAt(x, y) || (exit && exit.x === x && exit.y === y)) return;
+  orbs.push({ x, y, t: FUSE, solid: false });
+  sfx.drop();
+}
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n && sparks.length < 90; i++) {
+    const a = Math.random() * 6.28, v = 1 + Math.random() * 3;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0.5, color });
+  }
+}
+
+function explode(orb) {
+  const queue = [orb];
+  orbs = orbs.filter(o => o !== orb);
+  while (queue.length) {
+    const o = queue.pop();
+    flames.set(key(o.x, o.y), { x: o.x, y: o.y, t: FLAME });
+    for (const [dx, dy] of DIRS) {
+      for (let i = 1; i <= player.range; i++) {
+        const x = o.x + dx * i, y = o.y + dy * i, k = key(x, y);
+        if (isWall(x, y)) break;
+        flames.set(k, { x, y, t: FLAME });
+        const other = orbAt(x, y);
+        if (other) { orbs = orbs.filter(q => q !== other); queue.push(other); break; }
+        if (crystals.delete(k)) {
+          score += 10;
+          burst(x, y, '#ff8fcf', 6);
+          const h = hidden.get(k);
+          hidden.delete(k);
+          if (h === 'exit') exit = { x, y };
+          else if (h) items.set(k, { x, y, type: h });
+          break;
+        }
+      }
+    }
+  }
+  sfx.boom();
+  buzz(35);
+}
+
+function takeItem(type) {
+  if (type === 'orb') player.maxOrbs++;
+  if (type === 'range') player.range = Math.min(8, player.range + 1);
+  if (type === 'speed') player.speed = Math.min(5.4, player.speed + 0.7);
+  if (type === 'life') lives++;
+  if (type === 'shield') player.shield = true;
+  score += 50;
+  sfx.item();
+}
+
+function hurt() {
+  if (player.safe > 0) return;
+  buzz(120);
+  sfx.hit();
+  burst(player.x, player.y, '#ffb84d', 16);
+  if (player.shield) { player.shield = false; player.safe = 2; return; }
+  loseLife();
+}
+
+function loseLife() {
+  if (--lives <= 0) return finish('over');
+  orbs = []; flames.clear(); spores = [];
+  Object.assign(player, { x: 1, y: 1, dx: 0, dy: 1, safe: 3, slide: 0 });
+}
+
+function finish(result) {
+  if (result === 'won') {
+    score += Math.ceil(timeLeft) * 5;
+    if (floor < LEVELS.length - 1) {
+      floorScore = score;
+      const { maxOrbs, range, speed, shield } = player;
+      kit = { maxOrbs, range, speed, shield };
+      const next = floor + 1;
+      save({ floor: next, kit, score });
+      return playScene('climb' + next, () => { startFloor(next); setMode('play'); });
+    }
+    save(null);
+  }
+  const record = score > best;
+  if (record) {
+    best = score;
+    try { localStorage.setItem('ejder4-best', String(best)); } catch { /* yok say */ }
+  }
+  if (result === 'won') playScene('finale', () => setMode('won', record));
+  else setMode(result, record);
+}
+
+// Aynı satır veya sütunda, arada engel yokken oyuncuya doğru yön
+function sight(b) {
+  const px = Math.round(player.x), py = Math.round(player.y);
+  if ((px !== b.fx) === (py !== b.fy)) return null;
+  const dx = Math.sign(px - b.fx), dy = Math.sign(py - b.fy);
+  for (let x = b.fx + dx, y = b.fy + dy; ; x += dx, y += dy) {
+    if (isWall(x, y) || crystals.has(key(x, y)) || orbAt(x, y)) return null;
+    if (x === px && y === py) return [dx, dy];
+  }
+}
+
+function castSpores() {
+  const px = Math.round(player.x), py = Math.round(player.y), near = [];
+  for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++)
+    if ((x !== px || y !== py) && !isWall(x, y) && !crystals.has(key(x, y))) near.push([x, y]);
+  for (const [x, y] of [[px, py], ...shuffle(near).slice(0, 3)]) spores.push({ x, y, t: SPORE_WARN + SPORE_LIVE });
+}
+
+const ventTime = ([x, y]) => (clock + (x * 7 + y * 3) % VENT_CYCLE) % VENT_CYCLE;
+const ventHot = v => ventTime(v) > VENT_CYCLE - VENT_FIRE;
+
+function stepFoe(b, dt) {
+  const kind = FOES[b.type];
+  const free = (x, y) => !isWall(x, y) && (kind.flies || !crystals.has(key(x, y))) && !orbAt(x, y);
+  // Yoluna top konduysa geldiği kareye döner
+  if ((b.tx !== b.fx || b.ty !== b.fy) && orbAt(b.tx, b.ty) && !orbAt(b.fx, b.fy)) {
+    [b.tx, b.fx] = [b.fx, b.tx]; [b.ty, b.fy] = [b.fy, b.ty];
+    b.dx = -b.dx; b.dy = -b.dy;
+  }
+  b.safe = Math.max(0, b.safe - dt);
+  if (kind.boss && (b.cast -= dt) <= 0) { b.cast = 3.6 + b.hp * .6; castSpores(); }
+  const d = (b.angry ? kind.rush : kind.speed + (kind.hp - b.hp) * .2) * dt;
+  b.x = toward(b.x, b.tx, d); b.y = toward(b.y, b.ty, d);
+  if (b.x !== b.tx || b.y !== b.ty) return;
+  b.fx = b.tx; b.fy = b.ty;
+  const ways = DIRS.filter(([dx, dy]) => free(b.fx + dx, b.fy + dy));
+  b.angry = false;
+  if (!ways.length) return;
+  // Kartal ve aslan gördüğü an atılır, ejderhalar ara sıra oyuncuya yönelir
+  let aim = null;
+  if (kind.rush) { aim = sight(b); b.angry = !!aim; }
+  else if (kind.flies && Math.random() < .5) {
+    aim = [...ways].sort((p, q) => Math.hypot(player.x - b.fx - p[0], player.y - b.fy - p[1]) - Math.hypot(player.x - b.fx - q[0], player.y - b.fy - q[1]))[0];
+  }
+  const onward = ways.filter(([dx, dy]) => !(dx === -b.dx && dy === -b.dy));
+  const straight = onward.find(([dx, dy]) => dx === b.dx && dy === b.dy);
+  const pick = aim || (straight && Math.random() < 0.65 ? straight
+    : (onward.length ? onward : ways)[Math.floor(Math.random() * (onward.length || ways.length))]);
+  [b.dx, b.dy] = pick;
+  b.tx = b.fx + b.dx; b.ty = b.fy + b.dy;
+}
+
+function update(dt) {
+  clock += dt;
+  timeLeft -= dt;
+  banner = Math.max(0, banner - dt);
+  if (timeLeft <= 0) {
+    timeLeft = level.time;
+    sfx.hit();
+    loseLife();
+    if (mode !== 'play') return;
+  }
+  player.safe = Math.max(0, player.safe - dt);
+
+  const [dx, dy] = direction();
+  player.moving = !!(dx || dy);
+  if (player.moving) {
+    player.dx = dx; player.dy = dy;
+    movePlayer(dx, dy, player.speed * dt);
+    player.slide = level.ice ? 1 : 0;
+  } else if (player.slide > 0) {
+    // Buzda durunca aynı yönde yavaşlayarak kayar
+    movePlayer(player.dx, player.dy, player.speed * player.slide * .8 * dt);
+    player.slide = Math.max(0, player.slide - dt * 2.6);
+  }
+
+  const vents = level.vents || [];
+  for (const o of orbs) {
+    if (vents.some(v => v[0] === o.x && v[1] === o.y && ventHot(v))) o.t = 0; // baca topu ateşler
+    if (!o.solid && Math.max(Math.abs(player.x - o.x), Math.abs(player.y - o.y)) >= 0.75) o.solid = true;
+    o.t -= dt;
+  }
+  let due;
+  while ((due = orbs.find(o => o.t <= 0))) explode(due);
+
+  for (const [k, f] of flames) if ((f.t -= dt) <= 0) flames.delete(k);
+  spores = spores.filter(q => (q.t -= dt) > 0);
+  sparks = sparks.filter(s => { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; return s.t > 0; });
+
+  const before = foes.length;
+  foes = foes.filter(b => {
+    stepFoe(b, dt);
+    if (b.safe > 0 || !flames.has(key(Math.round(b.x), Math.round(b.y)))) return true;
+    b.safe = 1.6;
+    burst(b.x, b.y, FOES[b.type].boss ? '#7fe6b4' : '#ffd9a0', 12);
+    if (--b.hp > 0) { sfx.sting(); return true; }
+    score += FOES[b.type].score;
+    return false;
+  });
+  if (before && !foes.length) { spores = []; sfx.door(); }
+
+  const pk = key(Math.round(player.x), Math.round(player.y));
+  const it = items.get(pk);
+  if (it) { items.delete(pk); takeItem(it.type); }
+  if (exit && !foes.length && Math.hypot(player.x - exit.x, player.y - exit.y) < 0.35) return finish('won');
+  if (flames.has(pk) || foes.some(b => Math.hypot(b.x - player.x, b.y - player.y) < FOES[b.type].reach)
+    || spores.some(q => q.t < SPORE_LIVE && key(q.x, q.y) === pk) || vents.some(v => key(...v) === pk && ventHot(v))) hurt();
+}
+
+/* ---------- Girdi ---------- */
+const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+const held = []; // basılı yön tuşları, en son basılan önce
+const KEYS = {
+  ArrowRight: 0, KeyD: 0, ArrowLeft: 1, KeyA: 1, ArrowDown: 2, KeyS: 2, ArrowUp: 3, KeyW: 3,
+};
+let stick = null, firePointer = null; // stick: {id, bx, by, x, y, dir}
+
+const direction = () => (stick?.dir || (held.length ? DIRS[KEYS[held[0]]] : [0, 0]));
+
+addEventListener('keydown', e => {
+  if (e.code in KEYS) {
+    e.preventDefault();
+    if (!held.includes(e.code)) held.unshift(e.code);
+  } else if (e.code === 'Space' && mode === 'play') {
+    e.preventDefault();
+    if (!e.repeat) dropOrb();
+  } else if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+    if (mode === 'play') setMode('pause'); else if (mode === 'pause') resume();
+  }
+});
+addEventListener('keyup', e => { const i = held.indexOf(e.code); if (i >= 0) held.splice(i, 1); });
+
+canvas.addEventListener('pointerdown', e => {
+  unlockAudio();
+  if (mode !== 'play') return;
+  if (e.clientX < view.w / 2) {
+    if (!stick) stick = { id: e.pointerId, bx: e.clientX, by: e.clientY, x: e.clientX, y: e.clientY, dir: null };
+  } else {
+    firePointer = e.pointerId;
+    dropOrb();
+  }
+});
+addEventListener('pointermove', e => {
+  if (!stick || e.pointerId !== stick.id) return;
+  stick.x = e.clientX; stick.y = e.clientY;
+  let dx = stick.x - stick.bx, dy = stick.y - stick.by;
+  const len = Math.hypot(dx, dy), max = 46;
+  // Parmak uzaklaşırsa joystick tabanı peşinden gelir, yön değiştirmek kolay olur
+  if (len > max) { stick.bx += dx * (1 - max / len); stick.by += dy * (1 - max / len); }
+  if (len < 11) { stick.dir = null; return; }
+  const horizontalNow = stick.dir ? stick.dir[0] !== 0 : Math.abs(dx) > Math.abs(dy);
+  const bias = 1.2; // köşegende titremeyi önler
+  const horizontal = horizontalNow ? Math.abs(dx) * bias > Math.abs(dy) : Math.abs(dx) > Math.abs(dy) * bias;
+  stick.dir = horizontal ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+});
+function release(e) {
+  if (stick?.id === e.pointerId) stick = null;
+  if (firePointer === e.pointerId) firePointer = null;
+}
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+for (const t of ['touchstart', 'touchmove']) canvas.addEventListener(t, e => e.preventDefault(), { passive: false });
+for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
+
+const portrait = matchMedia('(orientation: portrait)');
+const autoPause = () => { held.length = 0; stick = null; firePointer = null; if (mode === 'play' || mode === 'scene') setMode('pause'); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+addEventListener('blur', autoPause);
+portrait.addEventListener('change', e => { if (e.matches) autoPause(); });
+
+/* ---------- Ekranlar ---------- */
+const touch = matchMedia('(pointer: coarse)').matches;
+const HOW = touch
+  ? 'Sol yarıda parmağını sürükle: yürü. Sağ yarıya dokun: kor topu bırak.'
+  : 'Ok tuşları veya WASD: yürü. Boşluk: kor topu bırak. P: duraklat.';
+
+// Oynayan sahne: {name, t, done}
+let scene = null;
+function playScene(name, done) {
+  scene = { name, t: 0, done };
+  setMode('scene');
+  render(); // katmanlar müzikten önce boyansın
+  unlockAudio().then(() => { if (scene?.name === name) { scene.t = 0; playSong(SCENES[name].song()); } });
+}
+function endScene() {
+  if (!scene) return;
+  strike();
+  const { done } = scene;
+  scene = null;
+  stopSong();
+  done();
+}
+function resume() {
+  unlockAudio();
+  setMode(scene ? 'scene' : 'play');
+}
+
+function setMode(m, record) {
+  mode = m;
+  document.body.dataset.mode = m;
+  if (m === 'pause') audio?.suspend();
+  if (m !== 'play') { stick = null; firePointer = null; held.length = 0; }
+  $('screen').hidden = m === 'play' || m === 'scene';
+  $('skip').hidden = m !== 'scene';
+  $('alt').hidden = m !== 'menu' || !saved;
+  if (saved) $('alt').textContent = `${saved.floor + 1}. kattan devam et`;
+  $('pause').hidden = m !== 'play';
+  const result = `Skor: ${score}\n${record ? 'Yeni rekor!' : 'Rekor: ' + best}`;
+  const [title, text, go] = {
+    menu: ['Ejder Kulesi 4', `Dr. Prenses Pınar üç katlı harabenin tepesinde.\nHer katta düşmanları temizle, kristallerin altındaki kapıyı bul.\n${HOW}`, 'Başla'],
+    play: ['', '', ''],
+    scene: ['', '', ''],
+    pause: ['Duraklatıldı', HOW, 'Devam et'],
+    won: ['Pınar kurtuldu!', result, 'Tekrar oyna'],
+    over: ['Emrah düştü', result, 'Bu katı tekrar dene'],
+  }[m];
+  $('title').textContent = title; $('text').textContent = text; $('go').textContent = go;
+}
+function begin(n, startKit, startScore) {
+  kit = startKit; floorScore = startScore;
+  startFloor(n);
+}
+$('go').addEventListener('click', () => {
+  $('go').blur();
+  if (mode === 'pause') return resume();
+  if (mode === 'over') { unlockAudio(); startFloor(floor); return setMode('play'); }
+  save(null);
+  begin(0, { ...START_KIT }, 0);
+  playScene('intro', () => setMode('play'));
+});
+$('alt').addEventListener('click', () => {
+  $('alt').blur();
+  unlockAudio();
+  begin(saved.floor, { ...saved.kit }, saved.score);
+  setMode('play');
+});
+$('skip').addEventListener('click', () => { $('skip').blur(); endScene(); });
+$('pause').addEventListener('click', () => setMode('pause'));
+
+/* ---------- Çizim ---------- */
+const view = { w: 0, h: 0, t: 0, ox: 0, oy: 0, l: 0, r: 0, dpr: 1 };
+let ground, crystalArt, glowArt;
+
+function sheet(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(w * view.dpr); c.height = Math.ceil(h * view.dpr);
+  const g = c.getContext('2d');
+  g.scale(view.dpr, view.dpr);
+  draw(g);
+  return c;
+}
+function layout() {
+  const s = getComputedStyle($('safe'));
+  const l = parseFloat(s.paddingLeft) || 0, r = parseFloat(s.paddingRight) || 0, top = parseFloat(s.paddingTop) || 0;
+  const w = innerWidth, h = innerHeight;
+  Object.assign(view, { w, h, l, r, dpr: Math.min(devicePixelRatio || 1, 2) });
+  // Yanlarda HUD ve parmaklar için yer kalır
+  view.t = Math.max(12, Math.floor(Math.min((h - top) / ROWS, (w - 2 * Math.max(l, r) - 176) / COLS)));
+  view.ox = Math.round((w - view.t * COLS) / 2);
+  view.oy = Math.round(top + (h - top - view.t * ROWS) / 2);
+  canvas.width = Math.round(w * view.dpr); canvas.height = Math.round(h * view.dpr);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  bakeArt();
+}
+
+function bakeArt() {
+  const t = view.t, L = level.look, [hi, midC, lowC, shine] = L.crystal;
+  ground = sheet(t * COLS, t * ROWS, g => {
+    g.scale(t, t);
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      g.save(); g.translate(x, y);
+      if (!isWall(x, y)) {
+        g.fillStyle = L.floor[(x + y) % 2]; g.fillRect(0, 0, 1.02, 1.02);
+        poly(g, [[.5, .4], [.6, .5], [.5, .6], [.4, .5]], L.dot);
+      } else if (x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1) {
+        g.fillStyle = L.rim[0]; g.fillRect(0, 0, 1.02, 1.02);
+        box(g, .06, .06, .88, .88, .2, L.rim[1]);
+        disc(g, .5, .5, .09, .09, L.rim[2]);
+      } else {
+        // Altıgen bazalt sütun, üstünde parlayan rün
+        g.fillStyle = L.floor[0]; g.fillRect(0, 0, 1.02, 1.02);
+        poly(g, [[.25, .1], [.75, .1], [.98, .45], [.98, .62], [.75, .97], [.25, .97], [.02, .62], [.02, .45]], L.pillar[0]);
+        poly(g, [[.25, .04], [.75, .04], [.98, .4], [.75, .76], [.25, .76], [.02, .4]], L.pillar[1]);
+        poly(g, [[.31, .13], [.69, .13], [.87, .4], [.69, .67], [.31, .67], [.13, .4]], L.pillar[2]);
+        poly(g, [[.5, .22], [.6, .4], [.5, .58], [.4, .4]], L.rune);
+      }
+      g.restore();
+    }
+  });
+  crystalArt = sheet(t, t, g => {
+    g.scale(t, t);
+    disc(g, .5, .86, .42, .1, 'rgba(10,6,28,.5)');
+    poly(g, [[.06, .84], [.1, .46], [.24, .3], [.38, .5], [.4, .88]], midC);
+    poly(g, [[.24, .3], [.38, .5], [.4, .88], [.24, .86]], lowC);
+    poly(g, [[.6, .88], [.62, .44], [.78, .24], [.94, .48], [.92, .84]], midC);
+    poly(g, [[.78, .24], [.94, .48], [.92, .84], [.77, .86]], lowC);
+    poly(g, [[.28, .92], [.3, .3], [.5, .06], [.7, .32], [.7, .92]], hi);
+    poly(g, [[.5, .06], [.7, .32], [.7, .92], [.5, .92]], midC);
+    poly(g, [[.36, .36], [.46, .22], [.44, .6], [.36, .7]], shine);
+  });
+  glowArt = sheet(t * 3, t * 3, g => {
+    const r = g.createRadialGradient(1.5 * t, 1.5 * t, 0, 1.5 * t, 1.5 * t, 1.5 * t);
+    r.addColorStop(0, 'rgba(255,196,96,.42)'); r.addColorStop(1, 'rgba(255,170,60,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 3 * t, 3 * t);
+  });
+}
+
+// Çizim fonksiyonlarında (0,0) karenin sol üstü, 1 birim bir kare
+function at(x, y, draw) {
+  ctx.save();
+  ctx.translate(view.ox + x * view.t, view.oy + y * view.t);
+  ctx.scale(view.t, view.t);
+  draw(ctx);
+  ctx.restore();
+}
+
+function drawItem(g, type) {
+  const bob = Math.sin(clock * 4) * .03;
+  g.translate(0, bob);
+  disc(g, .5, .5, .37, .37, '#f4ecff');
+  disc(g, .5, .5, .31, .31, { orb: '#d9632a', range: '#c23a7e', speed: '#1f8f86', shield: '#4a5fd0', life: '#b3263f' }[type]);
+  if (type === 'orb') {
+    disc(g, .5, .5, .13, .13, '#ffd98a');
+    g.fillStyle = '#fff'; g.fillRect(.63, .3, .05, .17); g.fillRect(.57, .36, .17, .05);
+  } else if (type === 'range') {
+    g.fillStyle = '#fff'; g.fillRect(.28, .46, .44, .08); g.fillRect(.46, .28, .08, .44);
+  } else if (type === 'speed') {
+    poly(g, [[.32, .34], [.5, .5], [.32, .66]], '#fff'); poly(g, [[.52, .34], [.7, .5], [.52, .66]], '#fff');
+  } else if (type === 'life') heart(g, .5, .5, .15, '#fff');
+  else {
+    poly(g, [[.5, .28], [.68, .36], [.65, .57], [.5, .72], [.35, .57], [.32, .36]], '#fff');
+  }
+}
+
+function drawExit(g) {
+  const openNow = !foes.length;
+  disc(g, .5, .5, .45, .45, '#0d0920');
+  g.lineWidth = .08; g.lineCap = 'round';
+  g.strokeStyle = openNow ? '#5fe3d6' : '#6a5a94';
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.094 + (openNow ? clock * 2.5 : 0);
+    g.beginPath(); g.arc(.5, .5, .38, a, a + 1.3); g.stroke();
+    g.beginPath(); g.arc(.5, .5, .2, -a, -a + 1.3); g.stroke();
+  }
+}
+
+function drawOrb(g, o) {
+  const s = 1 + Math.sin((FUSE - o.t) * 9) * .07;
+  disc(g, .5, .85, .27, .07, 'rgba(10,6,28,.5)');
+  disc(g, .5, .5, .33 * s, .33 * s, '#a83a12');
+  disc(g, .5, .5, .27 * s, .27 * s, '#f5872b');
+  disc(g, .45, .44, .13 * s, .13 * s, '#ffe3a0');
+  // Kalan süreyi gösteren halka
+  g.strokeStyle = '#5fe3d6'; g.lineWidth = .06;
+  g.beginPath(); g.arc(.5, .5, .42, -1.571, -1.571 + 6.2832 * Math.max(0, o.t / FUSE)); g.stroke();
+}
+
+function drawFlame(g, f) {
+  const p = f.t / FLAME, s = .5 * Math.min(1, p * 1.8);
+  g.globalAlpha = Math.min(1, p * 2);
+  g.fillStyle = '#e4572e'; g.fillRect(.5 - s, .5 - s, 2 * s, 2 * s);
+  poly(g, [[.5, .5 - s], [.5 + s, .5], [.5, .5 + s], [.5 - s, .5]], '#ffb84d');
+  disc(g, .5, .5, s * .5, s * .5, '#fff3cf');
+}
+
+function drawPlayer(g) {
+  const p = player;
+  if (p.safe > 0 && Math.floor(clock * 10) % 2) g.globalAlpha = .4;
+  disc(g, .5, .92, .28, .06, 'rgba(10,6,28,.5)');
+  hero(g, { dx: p.dx, dy: p.dy, step: p.moving ? Math.sin(clock * 16) : 0, t: clock });
+  if (p.shield) {
+    g.strokeStyle = '#9db0ff'; g.lineWidth = .05;
+    g.beginPath(); g.arc(.5, .45, .58, 0, 6.2832); g.stroke();
+  }
+}
+
+function drawVent(g, v) {
+  const t = ventTime(v), warn = t > VENT_CYCLE - VENT_FIRE - VENT_WARN;
+  disc(g, .5, .5, .36, .36, '#150b10'); disc(g, .5, .5, .28, .28, warn ? '#d9431f' : '#4a2a2a');
+  for (const y of [.36, .5, .64]) line(g, [[.28, y], [.72, y]], '#150b10', .05);
+  if (ventHot(v)) {
+    const w = Math.sin(clock * 30) * .05;
+    poly(g, [[.14, .8], [.2 + w, .2], [.36, .45], [.5 - w, -.15], [.64, .45], [.8 + w, .2], [.86, .8]], '#ff6a2b');
+    poly(g, [[.3, .8], [.38, .4], [.5 + w, .15], [.62, .4], [.7, .8]], '#ffe08a');
+  }
+}
+
+function drawSpore(g, q) {
+  if (q.t > SPORE_LIVE) {
+    const p = 1 - (q.t - SPORE_LIVE) / SPORE_WARN;
+    g.globalAlpha = .5; disc(g, .5, .5, .44 * p, .44 * p, '#ff7a3c'); g.globalAlpha = 1;
+    g.strokeStyle = '#ffe0a0'; g.lineWidth = .05; g.beginPath(); g.arc(.5, .5, .44, 0, 6.2832); g.stroke();
+    // Yukarıdan düşen ateş topu
+    const y = .5 - (1 - p) * 4; g.drawImage(dotOf('255,190,80'), .2, y - .5, .6, .8); disc(g, .5, y, .13, .15, '#fff0b8');
+  } else {
+    g.globalAlpha = Math.min(1, q.t * 3);
+    for (let i = 0; i < 6; i++) disc(g, .5 + Math.cos(i + clock * 3) * .26, .5 + Math.sin(i * 1.9 + clock * 3) * .26, .22, .22, i % 2 ? '#e4482a' : '#ffb84d');
+    disc(g, .5, .5, .2, .2, '#fff3cf'); g.globalAlpha = 1;
+  }
+}
+
+function label(text, x, y, size, color, align) {
+  ctx.font = `700 ${size}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+
+function drawHud() {
+  const lx = Math.max(12, view.l + 4), rx = view.w - Math.max(12, view.r), y = Math.max(28, view.oy + 28);
+  for (let i = 0; i < lives; i++) {
+    heart(ctx, lx + 8 + i * 20, y - 6, 8, '#ff5f80');
+  }
+  label(String(score), lx, y + 32, 20, '#f4ecff', 'left');
+  label(`${floor + 1}. kat`, lx, y + 47, 12, '#b9a9e0', 'left');
+  const s = Math.max(0, Math.ceil(timeLeft));
+  label(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rx, y + 52, 20, s <= 30 ? '#ff8a7a' : '#f4ecff', 'right');
+  label(foes.length ? `${foes.length} düşman` : exit ? 'Kapıya git' : 'Kapıyı bul', rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right');
+  const boss = foes.find(b => FOES[b.type].boss);
+  if (boss) for (let i = 0; i < FOES.drake.hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
+  if (banner > 0 && mode === 'play') {
+    const mid = view.ox + view.t * COLS / 2, cy = view.oy + view.t * 5.5;
+    ctx.globalAlpha = Math.min(1, banner * 1.5);
+    box(ctx, view.ox + view.t, cy - 40, view.t * (COLS - 2), 80, 14, 'rgba(12,8,26,.88)');
+    label(`${floor + 1}. Kat: ${level.name}`, mid, cy - 4, 25, '#ffc65c', 'center');
+    label(level.hint, mid, cy + 23, 14, '#f4ecff', 'center');
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawControls() {
+  if (!touch) return;
+  const bx = stick ? stick.bx : Math.max(view.l + 52, 76), by = stick ? stick.by : view.h * .68;
+  ctx.globalAlpha = stick ? .55 : .3;
+  ctx.lineWidth = 3; ctx.strokeStyle = '#f4ecff';
+  ctx.beginPath(); ctx.arc(bx, by, 46, 0, 6.2832); ctx.stroke();
+  const d = stick?.dir || [0, 0];
+  disc(ctx, bx + d[0] * 26, by + d[1] * 26, 20, 20, '#f4ecff');
+  const fx = view.w - Math.max(view.r + 50, 72), fy = view.h * .68;
+  ctx.globalAlpha = firePointer !== null ? .95 : .6;
+  disc(ctx, fx, fy, 42, 42, '#a83a12'); disc(ctx, fx, fy, 33, 33, '#f5872b'); disc(ctx, fx - 8, fy - 9, 12, 12, '#ffe3a0');
+  ctx.globalAlpha = 1;
+}
+
+function render() {
+  const { t, ox, oy } = view;
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.fillStyle = '#120d26'; ctx.fillRect(0, 0, view.w, view.h);
+  if (scene) return drawScene(ctx, view.w, view.h, scene.name, scene.t);
+  ctx.drawImage(ground, ox, oy, t * COLS, t * ROWS);
+  for (const v of level.vents || []) at(v[0], v[1], g => drawVent(g, v));
+  if (exit) at(exit.x, exit.y, drawExit);
+  for (const i of items.values()) at(i.x, i.y, g => drawItem(g, i.type));
+  for (const k of crystals) {
+    const [x, y] = k.split(',');
+    ctx.drawImage(crystalArt, ox + x * t, oy + y * t, t, t);
+  }
+  for (const o of orbs) at(o.x, o.y, g => drawOrb(g, o));
+  for (const f of flames.values()) at(f.x, f.y, g => drawFlame(g, f));
+  for (const q of spores) at(q.x, q.y, g => drawSpore(g, q));
+  for (const b of foes) at(b.x, b.y, g => FOES[b.type].draw(g, b));
+  ctx.drawImage(glowArt, ox + (player.x - 1) * t, oy + (player.y - 1.1) * t, 3 * t, 3 * t);
+  at(player.x, player.y, drawPlayer);
+  for (const s of sparks) {
+    ctx.globalAlpha = s.t * 2; ctx.fillStyle = s.color;
+    ctx.fillRect(ox + (s.x + .46) * t, oy + (s.y + .46) * t, t * .1, t * .1);
+  }
+  ctx.globalAlpha = 1;
+  if (mode !== 'menu') drawHud();
+  if (mode === 'play') drawControls();
+}
+
+/* ---------- Döngü ---------- */
+let last = 0, acc = 0;
+function frame(now) {
+  // Sabit adım: oyun 60 ve 120 Hz ekranda aynı hızda akar
+  acc += Math.min(0.1, (now - last) / 1000);
+  if (mode === 'scene') {
+    scene.t += Math.min(0.5, (now - last) / 1000); // müzikle birlikte aksın
+    if (scene.t >= SCENES[scene.name].dur) endScene();
+  }
+  last = now;
+  while (acc >= STEP) { if (mode === 'play') update(STEP); acc -= STEP; }
+  render();
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize', layout);
+// iOS dönüşten hemen sonra eski ölçüyü verebiliyor
+addEventListener('orientationchange', () => { setTimeout(layout, 150); setTimeout(layout, 600); });
+
+startFloor(0);
+layout();
+setMode('menu');
+requestAnimationFrame(t => { last = t; frame(t); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:')
+  navigator.serviceWorker.register('sw.js').catch(() => {});

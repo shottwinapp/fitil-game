@@ -37,7 +37,7 @@ function speak(text) { // true: konuşma başladı
 }
 const demoLine = () => (!touch && TXT.keys[demo.part]) || [...TXT.how.slice(0, FIRST_POWER), ...TXT.powers, ...TXT.how.slice(FIRST_POWER)][demo.part];
 
-function startDemo(back) { // back: anlatım bitince dönülecek yer, yoksa ana menü
+function startDemo() {
   unlockAudio();
   kit = { ...START_KIT }; floorScore = 0;
   startFloor(0);
@@ -46,7 +46,7 @@ function startDemo(back) { // back: anlatım bitince dönülecek yer, yoksa ana 
   foes = [{ type: 'snake', skin: 1, x: 12, y: 3, fx: 12, fy: 3, tx: 12, ty: 3, dx: -1, dy: 0, hp: 1, safe: 0, cast: 5 }];
   Object.assign(player, { safe: 0 });
   banner = 0;
-  demo = { part: -1, ops: [], tap: 0, foe: [12, 3], dir: null, voice: false, back: typeof back === 'function' ? back : null };
+  demo = { part: -1, ops: [], tap: 0, foe: [12, 3], dir: null, voice: false };
   setMode('demo');
   nextPart();
 }
@@ -54,7 +54,7 @@ function nextPart() {
   if (++demo.part >= DEMO.length) return endDemo();
   demo.ops = DEMO[demo.part].map(o => [...o]);
   demo.t = 0;
-  if (demo.part === DEMO.length - 1) Object.assign(trip, { from: 1, to: 2 });
+  if (demo.part === DEMO.length - 1) Object.assign(trip, { from: 1, to: 2, via: 4 });
   const line = demoLine();
   demo.least = 1.4 + line.length * .055; // yazıyı okumaya yeten süre
   say(line);
@@ -78,20 +78,9 @@ function toggleVoice() {
 }
 function endDemo() {
   if (!demo) return;
-  const { back } = demo;
   demo = null; utter = null; stick = null; firePointer = null;
   talk?.cancel();
-  if (back) back(); else setMode('menu');
-}
-function askHint() { // haritadan anlatıma gider, bitince aynı bölümün haritasına döner
-  const s = scene, road = { ...trip }, at = [floor, { ...kit }, floorScore];
-  leaveScene();
-  startDemo(() => {
-    Object.assign(trip, road);
-    begin(...at);
-    scene = { ...s, t: mapReadyAt() };
-    setMode('scene');
-  });
+  setMode('menu');
 }
 function demoStep(dt) { // her oyun adımından önce
   const d = demo, p = player;

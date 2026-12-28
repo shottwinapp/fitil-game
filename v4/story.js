@@ -136,12 +136,14 @@ function heart(g, x, y, s, color) {
 }
 
 const SCENES = {
-  stage2: { dur: 7, song: songPeaks, draw: cinePeaks, at: [0, 2.6] },
+  ...STAGE_FILMS,
+  stage2: { dur: Infinity, song: songPeaks, draw: cinePeaks, at: [0, 2.6] },
   map: { dur: Infinity, song: songMap, draw: cineMap, line: mapLine },
   intro: {
     dur: 14, song: songKidnap, draw: cineKidnap,
     at: [0, 4, 7, 9.6],
   },
+  fall: { dur: 6.4, song: songFall, draw: cineFall, at: [0, 3.1] },
   climb1: { dur: 5, song: () => songClimb(0), draw: cineFirst, at: [0] },
   climb2: { dur: 5, song: () => songClimb(3), draw: cineSecond, at: [0] },
   finale: {

@@ -144,9 +144,82 @@ function drawCub(g, b) {
   bearArt(g, { t: clock, step: Math.sin(clock * (b.angry ? 18 : 8) + b.hue), mad: b.angry || b.hiss > 0, roar: b.hiss > 0 }); g.restore();
   if (b.hiss > 0) warnMark(g);
 }
-function sayDayi(g) { // Emrah'ın konuşma balonu
-  if (dayi <= 0) return;
-  g.save(); g.globalAlpha = Math.min(1, dayi * 3); g.translate(.5, -.42); g.scale(.01, .01); g.font = '800 34px ui-rounded, system-ui, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center';
-  const w = g.measureText(TXT.uncle).width + 30; box(g, -w / 2 - 4, -36, w + 8, 56, 22, '#2a1605'); poly(g, [[-13, 16], [13, 16], [0, 38]], '#2a1605'); box(g, -w / 2, -32, w, 48, 19, '#fffaf0'); poly(g, [[-9, 14], [9, 14], [0, 31]], '#fffaf0');
-  g.fillStyle = '#2a1605'; g.fillText(TXT.uncle, 0, 5); g.restore();
+function sayDayi(g) { g.save(); g.translate(.5, -.42); balloon(g, TXT.uncle, dayi * 3); g.restore(); }
+function balloon(g, text, a) { // Emrah'ın konuşma balonu, ucu (0,0) yakınında
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = Math.min(1, a); g.scale(.01, .01); g.font = '800 34px ui-rounded, system-ui, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center';
+  const w = g.measureText(text).width + 30; box(g, -w / 2 - 4, -36, w + 8, 56, 22, '#2a1605'); poly(g, [[-13, 16], [13, 16], [0, 38]], '#2a1605'); box(g, -w / 2, -32, w, 48, 19, '#fffaf0'); poly(g, [[-9, 14], [9, 14], [0, 31]], '#fffaf0');
+  g.fillStyle = '#2a1605'; g.fillText(text, 0, 5); g.restore();
+}
+
+/* ---------- Köprüyü geçemeyince: Emrah suya düşer ---------- */
+Object.assign(PLATES, {
+  riverFar: [wide(2, 7), .8, (q, w) => {
+    washRidge(q, w, 5.2, 1.5, 5.3, '214,160,150', '110,92,144', '250,210,170', .3);
+    for (let i = 0; i < 46; i++) { const x = (rnd(i + 12) - .5) * w; pine(q, x, 5.95 + rnd(i) * .3, 1 + rnd(i + 7) * 1.1, ['#4c7a68', '#3a615c', '#628c6c'][i % 3]); }
+    q.fillStyle = lg(q, 0, 5.8, 0, 9, '#cfe8dc', '#6fb6c4', '#2f7396'); q.fillRect(-w / 2, 6.1, w, 3);
+    for (let i = 0; i < 60; i++) { const x = (rnd(i) - .5) * w, y = 6.25 + rnd(i + 30) * 1.6; line(q, [[x, y], [x + .3 + rnd(i) * .6, y]], 'rgba(240,255,250,.45)', .03); }
+  }],
+  riverDeck: [wide(3.4, 3.6), 1.3, (q, w) => { // yandan tahta köprü
+    for (let x = -12; x <= 12; x += 3) { box(q, x - .28, 5.5, .56, 1.5, .06, LINE); box(q, x - .23, 5.5, .46, 1.45, .05, '#9a90aa'); line(q, [[x - .2, 6.1], [x + .2, 6.1]], LINE, .03); }
+    for (let i = 0; i < 60; i++) { const x = -15 + i * .5; box(q, x, 5.12, .48, .42, .05, LINE); box(q, x + .03, 5.15, .42, .34, .04, ['#b98350', '#c9945e', '#ad7746'][i % 3]); }
+    for (let x = -13.5; x <= 13.5; x += 3) { box(q, x - .13, 3.75, .26, 1.5, .06, LINE); box(q, x - .09, 3.79, .18, 1.42, .05, '#8a5a34'); }
+    for (let x = -13.5; x < 13.5; x += 3) { const P = Array.from({ length: 11 }, (_, i) => [x + i * .3, 4 + Math.sin(i / 10 * 3.14) * .28]); line(q, P, LINE, .14); line(q, P, '#d9b27a', .08); }
+  }],
+  riverNear: [wide(6.4, 5), 1, (q, w) => {
+    const P = Array.from({ length: 81 }, (_, i) => [(i / 80 - .5) * w, 6.95 + Math.sin(i * .9) * .07]);
+    poly(q, [...P, [w / 2, 11.4], [-w / 2, 11.4]], lg(q, 0, 6.8, 0, 9.5, '#7cc4cf', '#3a86a6', '#1f4c78')); line(q, P, '#eafffb', .07);
+    for (let i = 0; i < 70; i++) { const x = (rnd(i + 3) - .5) * w, y = 7.2 + rnd(i + 50) * 2; line(q, [[x, y], [x + .2, y - .05], [x + .5 + rnd(i) * .5, y]], 'rgba(234,255,251,.4)', .035); }
+  }],
+});
+const riverBack = (g, W, t, cam) => { deep(g, cam, .05, () => plate(g, W, 'firstSky')); deep(g, cam, .15, () => { g.translate(t * .15, 0); plate(g, W, 'firstClouds'); }); deep(g, cam, .5, () => plate(g, W, 'riverFar')); };
+function leapFish(g, x, y, s, a, c, big) { g.save(); g.translate(x, y); g.scale(-1, 1); fish(g, 0, 0, s, a, c, big); g.restore(); } // sola sıçrayan balık
+function waterBurst(g, x, y, p, s = 1) { // p: 0 değdi, 1 dindi
+  if (p <= 0 || p >= 1) return;
+  g.globalAlpha = Math.min(1, (1 - p) * 2);
+  for (let i = 0; i < 22; i++) { const a = (i / 21 - .5) * 2.4, v = (1.9 + rnd(i) * 2.2) * s, dx = Math.sin(a) * v * p * 1.3, dy = -Math.cos(a) * v * p * 2.2 + 5 * s * p * p; disc(g, x + dx, y + dy, (.07 + rnd(i + 9) * .13) * s, (.09 + rnd(i + 9) * .15) * s, i % 3 ? '#eafffb' : '#9fdbe6'); }
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x, y + .1, (.5 + p * 2.4 + i * .4) * s, (.1 + p * .32 + i * .05) * s, 0, 0, 6.2832); g.strokeStyle = '#eafffb'; g.lineWidth = .05; g.stroke(); }
+  g.globalAlpha = 1;
+}
+const FALL_SHOTS = [
+  (g, W, t) => { // ayı kükrer, Emrah köprüden uçar
+    const roar = t > .55, push = ease(t, 1.05, 1.35), p = Math.max(0, (t - 1.3) / 1.1), jolt = roar && t < 1.7 ? Math.sin(t * 60) * .04 : 0;
+    const cam = { z: 1.06, fx: 0, fy: 5, x: mix(.4, -.7, ease(t, 1.2, 2.3)) + jolt, y: jolt * .6 };
+    riverBack(g, W, t, cam);
+    deep(g, cam, 1, () => {
+      const x = mix(.1, -3.6, Math.min(1, p)), y = 5.2 - Math.sin(Math.min(1, p) * 3.14) * 1.7 + Math.min(1.25, p) ** 2 * 3.4, H = 2.9, bx = mix(2.9, 1.3, push) - .8 * Math.sin(push * 3.14) * .2, S = 3.9;
+      const man = () => { g.save(); g.translate(x, y - H * .5); g.rotate(-Math.min(1.1, p) * 1.9); actorCel(g, 'emrah', 0, H * .5, H, emrahCel, { t, flow: -.6 - p * .3, head: p ? .2 : -.12, pose: p ? YEARN : EM.stand, face: { ...CALM, look: 1, up: .5, worry: 1, open: roar ? .8 : .1, lid: 1.3 } }, SUN); g.restore(); };
+      plate(g, W, 'riverDeck');
+      cel(g, 'ayi', [bx - S * .75, 5.2 - S * 1.1, S * 1.5, S * 1.2], q => { q.translate(bx, 5.2); q.scale(S, S); q.translate(-.5, -.95); bearArt(q, { t, step: Math.sin(t * 9), mad: roar, roar: roar && t < 2.4, dayi: true }); }, SUN);
+      if (p < 1.3) man();
+      for (let i = 0; i < 7; i++) if (p > 0 && p < 1.3) { const q = p * 1.1; g.save(); g.translate(-.6 - i * .25 - q * (1 + rnd(i)), 5.1 - Math.sin(q * 2.4) * (1 + rnd(i + 4) * 1.4) + q * q * 2.4); g.rotate(q * 7 + i); box(g, -.22, -.07, .44, .14, .03, LINE); box(g, -.19, -.045, .38, .09, .02, '#c9945e'); g.restore(); }
+      plate(g, W, 'riverNear');
+      waterBurst(g, -3.7, 7.1, (t - 2.42) / 1, 1.1);
+    });
+    motes(g, W, t, 14, '255,226,170', 1.6);
+  },
+  (g, W, t) => { // suda: başını çıkarır, balıklar çevresini sarar
+    const u = t - 3, cam = { z: 1.05 + ease(t, 3, 6.4) * .08, fx: 0, fy: 6, x: -.2 }, up = ease(t, 3.05, 3.7), bob = Math.sin(t * 3) * .1;
+    riverBack(g, W, t, { ...cam, z: 1.35, y: -.5 });
+    deep(g, cam, 1, () => {
+      actorCel(g, 'emrah', -2.1, mix(13.4, 9.7, up) + bob, 6, emrahCel, { t, flow: -.2, head: Math.sin(t * 2.4) * .06, pose: YEARN, face: { ...CALM, look: 1, up: .05, worry: .9, open: .45 + Math.sin(t * 6) * .15, lid: 1.2, blush: .5 } }, SUN);
+      const jumps = [[.9, 3.6, 1.25, '#5a7ea8', 1, 2.5], [1.5, 1.7, .7, '#f0a050', 0, 1.7], [2.1, 6.2, .9, '#d8606a', 1, 2]];
+      for (const [at, x, s, c, big, h] of jumps) { const q = (u - at) / 1.15; if (q > 0 && q < 1) leapFish(g, x - q * 1.9 + .9, 7.5 - Math.sin(q * 3.14) * h, s, -Math.cos(q * 3.14) * .8, c, big); }
+      plate(g, W, 'riverNear');
+      g.strokeStyle = '#eafffb'; g.lineWidth = .06; for (let i = 0; i < 3; i++) { const p = (t * .5 + i / 3) % 1; g.globalAlpha = (1 - p) * .8; g.beginPath(); g.ellipse(-2.1, 7.25, 1.1 + p * 1.7, .16 + p * .24, 0, 0, 6.2832); g.stroke(); } g.globalAlpha = 1;
+      waterBurst(g, -2.1, 7.1, (t - 3.1) / 1, 1.3);
+      for (const [at, x, s] of jumps) for (const k of [0, 1]) waterBurst(g, x + (k ? -1 : .9), 7.15, (u - at - k * 1.15) / .7, s * .55);
+      for (let i = 0; i < 3; i++) { const x = 6.8 - ((t * .9 + i * 2.3) % 6.6), y = 7.75 + i * .28; fp(g, `M${x - .3},${y} Q${x},${y - .5} ${x + .34},${y - .46} Q${x + .16},${y - .2} ${x + .28},${y}Z`, '#3f6288', LINE, .04); line(g, [[x - .5, y + .02], [x + .7, y + .02]], '#eafffb', .04); }
+    });
+    motes(g, W, t, 14, '255,226,170', 1.6);
+  },
+];
+const cineFall = film('dusus', 6.4, [3], [.16], FALL_SHOTS, ['firstSky', 'firstClouds', 'riverFar', 'riverDeck', 'riverNear']);
+function songFall() {
+  const n = [[.55, 380, 1.2, 'roar', .55], [2.42, 1500, .8, 'breath', .5], [2.42, 0, .3, 'drum', .6], [3.1, 1100, .6, 'breath', .3]];
+  for (let i = 0; i < 6; i++) n.push([i * .2, i % 2 ? 44 : 38, .2, 'bass', .28]);
+  [81, 79, 77, 74, 72, 69, 65, 62].forEach((m, i) => n.push([1.3 + i * .14, m, .2, 'pluck', .18]));
+  for (let i = 0; i < 10; i++) n.push([3.2 + i * .3, [38, 39, 38, 41][i % 4], .28, 'bass', .28], [3.2 + i * .3, 0, .14, 'drum', i % 2 ? .25 : .45]);
+  [62, 65, 68].forEach(m => n.push([3.2, m, 2.8, 'pad', .08]));
+  return n;
 }

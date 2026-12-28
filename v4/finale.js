@@ -74,7 +74,7 @@ const REUNION = [
         face: track(t, [[0, { ...CALM, worry: .6, look: -.8, lid: 1.1 }], [1, { ...CALM, smile: .8, look: -.8, lid: 1.15, worry: .3 }], [2.6, { ...CALM, smile: .7, look: -.7, up: -.2 }], [2.95, { ...CALM, smile: 1, open: .7, look: -.8, lid: 1.25 }], [4.5, { ...CALM, smile: 1, open: .5, look: -.9, up: .4, blush: .6 }]]),
       }, MORN, 7.85);
       const him = () => actorCel(g, 'emrah', ex, 7.8, 4.55, emrahCel, {
-        t, prop: hack > .5 ? 'scan' : '', flow: -.12 - (1 - wk) * .6, head: track(t, [[0, .02], [1.6, .08], [2.9, -.04], [4.5, .07]]),
+        t, prop: hack > .5 ? 'scan' : t > 2.6 ? 'tek' : '', flow: -.12 - (1 - wk) * .6, head: track(t, [[0, .02], [1.6, .08], [2.9, -.04], [4.5, .07]]),
         pose: walk < 1 ? blend(stride(ph, 24, 14, .1), EM.stand, ease(t, 1.1, 1.5)) : track(t, [[1.5, EM.stand], [1.8, { ...EM.scan, rh: [66, -138] }], [2.75, { ...EM.scan, rh: [66, -138] }], [3.15, EM.stand], [3.7, { ...EM.open, lh: [-56, -118], rh: [64, -124] }], [4.75, { ...EM.open, rh: [56, -98] }]], settle),
         face: track(t, [[0, { ...CALM, fierce: .5, look: .8 }], [1.8, { ...CALM, fierce: .55, look: .8, up: -.1, lid: .85 }], [2.65, { ...CALM, fierce: .4, look: .8, lid: .9 }], [3, { ...CALM, smile: 1, open: .5, look: .9, lid: 1.15 }], [4.5, { ...CALM, smile: 1, open: .3, look: .9, up: -.3, blush: .5 }]]),
       }, MORN, 7.85);
@@ -127,7 +127,7 @@ const REUNION = [
         t, flow: -flow * .6, head: track(t, [[9, -.07], [10.4, -.02], [11.4, -.06], [12.8, -.13]]) + joy * Math.sin(t * 5.5) * .025, pose: t < 11.1 ? track(t, [[9, PI.hold], [10.7, PI.hold], [11.1, { ...PI.wave, lh: PI.hold.lh }]], settle) : Object.assign(PI.wave, { lh: PI.hold.lh, rh: [54 + Math.sin(t * 11) * 7, -164] }),
         face: track(t, [[9, { ...CALM, smile: 1, open: .2, look: -.9, up: .4, blush: .7 }], [10.4, { ...CALM, smile: 1, open: .4, look: -.6, blush: .7 }], [11, { ...CALM, smile: 1, open: .75, look: .1, joy: 1, blush: .8 }], [12.6, { ...CALM, smile: 1, open: .4, look: -.6, up: .3, blush: .9 }]]),
       }, MORN, 7.65);
-      actorCel(g, 'emrah', -1.35, 7.6 - H, 4.55, emrahCel, {
+      actorCel(g, 'emrah', -1.35, 7.6 - H, 4.55, emrahCel, { prop: 'tek', 
         t, flow, head: track(t, [[9, .06], [10.4, 0], [12.8, .09]]) + joy * Math.sin(t * 5.5 + .6) * .02, pose: track(t, [[9, { ...EM.open, rh: [57, -100] }], [10.8, { ...EM.open, rh: [57, -100] }], [11.2, { ...EM.cheer, lb: -.7, lh: [-54, -190], rh: [57, -100], rb: -1 }]], settle),
         face: track(t, [[9, { ...CALM, smile: 1, open: .15, look: .9, up: -.3, blush: .4 }], [10.6, { ...CALM, smile: 1, open: .35, look: .4 }], [11.1, { ...CALM, smile: 1, open: .65, look: 0, joy: 1, blush: .5 }], [12.7, { ...CALM, smile: 1, open: .35, look: .8, up: -.2, blush: .6 }]]),
       }, MORN, 7.65);

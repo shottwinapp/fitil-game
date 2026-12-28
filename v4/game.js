@@ -136,7 +136,7 @@ const isWall = (x, y) => level.map[y]?.[x] !== '.';
 let saved = store.get('save');
 if (!(saved && LEVELS[saved.floor] && saved.kit?.maxOrbs)) saved = null;
 let testing = false; // GEÇİCİ: bölüm seç (test) ile oynanırken kayıt ve rekorlar değişmez
-function save(v) { saved = v; if (!testing) store.set('save', v); }
+function save(v) { saved = v && { via: trip.via, ...v }; if (!testing) store.set('save', saved); }
 function saveRun() {
   if (mode !== 'play' && mode !== 'pause' || scene || lives < 1) return;
   save({ floor, kit, score: floorScore, run: { map: level.map.join(''), crystals: [...crystals], hidden: [...hidden], items: [...items], orbs, foes, exit, player, lives, score, timeLeft } });
@@ -144,7 +144,9 @@ function saveRun() {
 function loadGame() {
   unlockAudio();
   const { run } = saved;
+  trip.via = saved.via || 4;
   begin(saved.floor, { ...saved.kit }, saved.score);
+  if (saved.pick) return showMap(2); // nehir kıyısında kalmıştı
   // Bölüm o günden beri değiştiyse yarım kalan oyun değil, bölümün başı açılır
   if (run?.lives > 0 && run.player && (run.map ? run.map === level.map.join('') : !level.land)) {
     const v = structuredClone(run);
@@ -317,16 +319,16 @@ function loseLife() {
 
 function finish(result) {
   if (demo) return; // kapıdan sonra harita anlatılır
+  if (result !== 'won' && level.land === 'bridge') return fallIn();
   if (result === 'won') {
     score += Math.ceil(timeLeft) * 5;
     if (floor < LEVELS.length - 1) {
       floorScore = score;
       const { maxOrbs, range, speed, shield } = player;
       kit = { maxOrbs, range, speed, shield };
-      const next = floor + 1;
-      save({ floor: next, kit, score });
-      const play = () => { startFloor(next); setMode('play'); };
-      return showMap(next, () => SCENES['stage' + (next + 1)] ? playScene('stage' + (next + 1), play) : play());
+      const passed = floor + 1, next = passed === 3 ? 4 : passed; // yüzerek geçen köprüyü atlar
+      save({ floor: next, kit, score, pick: passed === 2 });
+      return showMap(passed);
     }
     save(null);
   }
@@ -522,10 +524,10 @@ portrait.addEventListener('change', e => { if (e.matches) autoPause(); });
 /* ---------- Ekranlar ---------- */
 const touch = matchMedia('(pointer: coarse)').matches;
 
-// Oynayan sahne: {name, t, done}
+// Oynayan sahne: {name, t, done, goal}; goal: başlama tuşunun açacağı bölüm
 let scene = null;
-function playScene(name, done) {
-  scene = { name, t: 0, done };
+function playScene(name, done, goal) {
+  scene = { name, t: 0, done, goal };
   setMode('scene');
   render(); // katmanlar müzikten önce boyansın
   unlockAudio().then(() => { if (scene?.name === name) { scene.t = 0; if (conf.music) playSong(SCENES[name].song()); } });
@@ -572,33 +574,50 @@ function begin(n, startKit, startScore) {
   kit = startKit; floorScore = startScore;
   startFloor(n);
 }
-function showMap(from, done) { // yol haritası: Emrah bir sonraki bölüme yürür
-  Object.assign(trip, { from, to: from + 1 });
-  playScene('map', done);
+function crossBy(n) { // nehirde seçilen yol: 3 yüzerek, 4 köprüden
+  if (scene?.name !== 'map' || trip.to !== FORK) return;
+  leaveScene();
+  save({ floor: n - 1, kit, score: floorScore, via: n });
+  showMap(FORK, n);
 }
-function skipText() { // ilk hikâyede yola çık, harita durunca o bölümün düşmanıyla savaş
-  const map = scene?.name === 'map', set = map && scene.t >= mapReadyAt();
-  const text = set ? TXT.fight[trip.to - 1] : scene?.name === 'intro' ? TXT.setOff : TXT.skip;
-  if ($('skip').textContent !== text + ' ›') $('skip').textContent = text + ' ›';
-  $('skip').className = set ? 'set' : '';
-  $('hint').hidden = !set || mode !== 'scene';
+function fallIn() { // köprüyü geçemeyen Emrah suya düşer, artık yüzmek zorunda
+  trip.via = 3;
+  save({ floor: 2, kit, score: floorScore });
+  playScene('fall', () => stageFilm(3), 3);
+}
+function showMap(from, to = from === 2 ? FORK : from === 3 ? 5 : from + 1) { // Emrah haritada yürür, sonra o bölümün filmi başlar
+  for (const n of [from, to]) if (n === 3 || n === 4) trip.via = n;
+  Object.assign(trip, { from, to });
+  playScene('map', () => stageFilm(to), to === FORK ? 0 : to);
+}
+const stageFilm = n => playScene('stage' + n, null, n);
+// Harita, varılan yerin filmi varsa ona geçer; seçimde ve filmi olmayan bölümde oyuncuyu bekler
+const sceneEnd = () => scene.name !== 'map' ? SCENES[scene.name].dur : SCENES['stage' + trip.to] ? mapReadyAt() + 1 : Infinity;
+function skipText() { // filmlerde geç yok, tek tuş o bölümü başlatır; nehir kıyısında seçim tuşları çıkar
+  const shore = mode === 'scene' && scene?.name === 'map' && trip.to === FORK, fork = shore && scene.t >= mapReadyAt(), goal = mode === 'scene' && scene?.goal;
+  const text = (goal ? TXT.fight[goal - 1] : scene?.name === 'intro' ? TXT.setOff : TXT.skip) + ' ›';
+  if ($('skip').textContent !== text) $('skip').textContent = text;
+  $('skip').className = goal ? 'set' : '';
+  $('skip').hidden = shore || mode !== 'scene' && mode !== 'demo';
+  if ($('choose').hidden === fork) { $('choose').hidden = $('cross').hidden = !fork; $('by-bridge').textContent = TXT.fight[3]; $('by-swim').textContent = TXT.fight[2]; }
 }
 function skip() {
   if (demo) return endDemo();
-  if (scene.name === 'map' && scene.t < mapReadyAt()) { scene.t = mapReadyAt(); return stopSong(); }
-  endScene();
+  const { name, goal } = scene;
+  if (goal) { leaveScene(); startFloor(goal - 1); return setMode('play'); }
+  if (name !== 'map') endScene(); // kıyıda seçim tuşlarından biri beklenir
 }
 function newGame() {
   begin(0, { ...START_KIT }, 0);
+  trip.via = 4;
   save({ floor: 0, kit, score: 0 });
-  playScene('intro', () => showMap(0, () => setMode('play')));
+  playScene('intro', () => showMap(0));
 }
-function testStage(n) { // GEÇİCİ: bölümün başındaki filme, filmi yoksa haritadaki yürüyüşe atlar
+function testStage(n) { // GEÇİCİ: bölümün başındaki yürüyüşe ve filme atlar
   testing = true;
   if (!n) return newGame();
   begin(n, { maxOrbs: Math.min(3, 1 + n), range: Math.min(5, 2 + n), speed: 4.1, shield: false }, 0);
-  const play = () => { startFloor(n); setMode('play'); }, film = 'stage' + (n + 1);
-  if (SCENES[film]) playScene(film, play); else showMap(n, play);
+  showMap(n === 3 ? 2 : n); // 3 ve 4: nehirdeki seçim
 }
 $('go').addEventListener('click', () => {
   $('go').blur();
@@ -626,7 +645,8 @@ $('back').addEventListener('click', () => {
   else toMenu();
 });
 $('voice').addEventListener('click', () => { $('voice').blur(); toggleVoice(); });
-$('hint').addEventListener('click', () => { $('hint').blur(); askHint(); });
+$('by-bridge').addEventListener('click', () => { $('by-bridge').blur(); crossBy(4); });
+$('by-swim').addEventListener('click', () => { $('by-swim').blur(); crossBy(3); });
 $('skip').addEventListener('click', () => { $('skip').blur(); skip(); });
 $('pause').addEventListener('click', () => setMode('pause'));
 
@@ -889,7 +909,7 @@ function frame(now) {
   acc += Math.min(0.1, (now - last) / 1000);
   if (mode === 'scene') {
     scene.t += Math.min(0.5, (now - last) / 1000); // müzikle birlikte aksın
-    if (scene.t >= SCENES[scene.name].dur) endScene();
+    if (scene.t >= sceneEnd()) endScene();
     else skipText();
   }
   last = now;

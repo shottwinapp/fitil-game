@@ -76,6 +76,14 @@ function drake(g, { t = 0, speed = 6, open = 0, tone = 'jade', hurt = 0 }) {
 
 /* ---------- Oyun içi karakterler: 1x1'lik kutu, ayaklar y≈0.93 ---------- */
 // Emrah
+function gear(g, mx, my, px, py, d, t) { // oyundaki küçük multimetre: gövde (mx,my), uçlar (px,py), d: uçların yönü
+  const z = Math.floor(t * 16), tip = px + d * .17, r = i => (rnd(z + i) - .5) * .13;
+  const P = Array.from({ length: 9 }, (_, i) => [mix(mx, px, i / 8), mix(my, py, i / 8) + Math.sin(i / 8 * 3.14) * .1]); line(g, P, '#7a1426', .045); line(g, P, '#e8404e', .025);
+  const c = P[Math.floor(t * 9) % 9]; disc(g, c[0], c[1], .035, .035, '#c9fbff');
+  box(g, mx - .085, my - .11, .17, .24, .035, '#3b2450'); box(g, mx - .065, my - .09, .13, .2, .025, '#ffc23a'); box(g, mx - .045, my - .07, .09, .06, .01, '#12525a'); disc(g, mx, my + .05, .028, .028, '#23272f');
+  line(g, [[px, py], [tip, py - .07]], '#d8323f', .05); line(g, [[px, py + .02], [tip, py + .04]], '#20242c', .05);
+  disc(g, tip + d * .06, py - .02, .13, .13, 'rgba(40,120,255,.4)'); line(g, [[tip, py - .07], [tip + d * .1, py - .02], [tip, py + .04]], '#1d4fd8', .06); line(g, [[tip, py - .07], [tip + d * (.06 + r(1)), py - .04 + r(2)], [tip + d * (.07 + r(3)), py + r(4)], [tip, py + .04]], '#d8fcff', .03); line(g, [[tip + d * .04, py - .02], [tip + d * .13, py + r(5)], [tip + d * .22, py + r(6)]], '#4fe0ff', .035);
+}
 function hero(g, { dx = 0, dy = 1, step = 0, t = 0 } = {}) {
   const w = Math.sin(t * 6) * .04, back = dy === -1, s = -dx * .2;
   const cape = () => {
@@ -88,6 +96,7 @@ function hero(g, { dx = 0, dy = 1, step = 0, t = 0 } = {}) {
   if (!back) { poly(g, [[.41, .5], [.59, .5], [.55, .79], [.45, .79]], '#8fc0f2'); disc(g, .66, .59, .03, .03, '#ffd34f'); }
   for (const k of [-1, 1]) { const ax = .5 + k * .3 + s * .1, ay = .66 - k * step * .05; line(g, [[.5 + k * .25, .54], [ax, ay]], '#26365a', .12); disc(g, ax, ay + .05, .05, .05, '#e2b189'); }
   if (back) cape();
+  gear(g, .5 - (dx < 0 ? -1 : 1) * (.3 + s * dx * .1), .7, .5 + (dx < 0 ? -1 : 1) * .32, .68, dx < 0 ? -1 : 1, t);
   const o = dx * .05;
   for (const k of [-1, 1]) disc(g, .5 + k * .225, .33, .04, .06, '#bd8560');
   box(g, .285, .1, .43, .42, .16, back ? '#1c1418' : '#ecc09a');

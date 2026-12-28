@@ -77,6 +77,28 @@ function meter(g, x, y, t) {
   if (Math.sin(t * 17) > .2) lit(g, () => line(g, [[x + 25, y - 34], [x + 28, y - 39], [x + 30, y - 32], [x + 35, y - 33]], '#c9fbff', 1.6));
 }
 
+// Emrah'ın yanından ayırmadığı multimetre: gövde, akım geçen kablolar ve kıvılcımlı uçlar
+function meterBody(g, x, y, t, s = 1) {
+  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(-.1);
+  box(g, -13.5, -22, 27, 40, 5.5, LINE); box(g, -11.5, -20, 23, 36, 4.5, lg(g, -11, 0, 11, 0, '#ffd34f', '#e49a1c')); box(g, -8.5, -17, 17, 11, 1.6, '#12323a');
+  g.font = '700 8px ui-monospace, Consolas, monospace'; g.textAlign = 'center'; g.fillStyle = '#8dffd8'; g.fillText((228 + Math.floor(t * 5) % 4) + 'V', 0, -8.7);
+  disc(g, 0, 3.4, 6.4, 6.4, '#23272f'); line(g, [[0, 3.4], [Math.sin(t) * 3.8, -.8]], '#fff', 1.5); disc(g, -5, 13, 1.8, 1.8, '#d8323f'); disc(g, 5, 13, 1.8, 1.8, '#20242c'); g.restore();
+}
+function meterLeads(g, from, to, a, t, sag) { // from: gövdenin altı, to: uçları tutan yer, a: uçların yönü
+  const tips = [];
+  for (const [k, c] of [[0, '#d8323f'], [1, '#20242c']]) {
+    const A = [from[0] - 5 + k * 10, from[1]], B = to, M = [(A[0] + B[0]) / 2, Math.max(A[1], B[1]) + sag + k * 9], at = p => [0, 1].map(j => (1 - p) ** 2 * A[j] + 2 * p * (1 - p) * M[j] + p * p * B[j]), P = Array.from({ length: 15 }, (_, i) => at(i / 14));
+    line(g, P, LINE, 4); line(g, P, c, 2.5);
+    const n = a + (k ? .34 : -.34), q = (r, d = 0) => [B[0] + Math.cos(n) * r - Math.sin(n) * d, B[1] + Math.sin(n) * r + Math.cos(n) * d];
+    line(g, [q(-2), q(15)], LINE, 6.6); line(g, [q(-2), q(14)], c, 4.4); line(g, [q(15), q(23)], '#eef2f6', 2); tips.push(q(24));
+    lit(g, () => { for (let i = 0; i < 3; i++) { const [x, y] = at((t * 1.1 + i / 3 + k * .16) % 1); disc(g, x, y, 4.4, 4.4, 'rgba(110,240,255,.4)'); disc(g, x, y, 1.9, 1.9, '#eaffff'); } });
+  }
+  const [p, q] = tips, z = Math.floor(t * 20), bolt = s => Array.from({ length: 6 }, (_, i) => { const u = i / 5, w = i % 5 ? (rnd(z + i * 7 + s * 31) - .5) * 13 : 0, o = Math.sin(u * 3.14) * (6 + s * 4); return [mix(p[0], q[0], u) + Math.cos(a) * (o + w), mix(p[1], q[1], u) + Math.sin(a) * (o + w)]; });
+  const cx = (p[0] + q[0]) / 2 + Math.cos(a) * 5, cy = (p[1] + q[1]) / 2 + Math.sin(a) * 5; halo(g, cx, cy, 25, '60,170,255', .4 + Math.sin(t * 31) * .2);
+  const rays = Array.from({ length: 5 }, (_, i) => { const b = a + (rnd(z + i * 3) - .5) * 2.4, r = 14 + rnd(z + i) * 15; return [[cx + Math.cos(b) * 5, cy + Math.sin(b) * 5], [cx + Math.cos(b + .3) * r * .7, cy + Math.sin(b + .3) * r * .7], [cx + Math.cos(b) * r, cy + Math.sin(b) * r]]; });
+  for (const P of [bolt(0), bolt(1), ...rays]) { line(g, P, '#1b46d0', 5); line(g, P, '#35c8ff', 2.8); line(g, P, '#e8fdff', .9); } // açık gökte de seçilsin diye mavi kenarlı
+}
+
 /* ---------- Emrah ---------- */
 const EM = {
   stand: { lb: 1, rb: -1, hip: [0, 0], lean: 0, lh: [-45, -90], rh: [46, -90], lf: [-17, -8], rf: [18, -8] },
@@ -91,7 +113,7 @@ const EM = {
 // Adım döngüsü: slope merdivende öndeki ayağı yükseltir
 function stride(ph, len, lift, lean, slope = 0) {
   const c = Math.cos(ph), s = Math.sin(ph), foot = (x, up) => [x, -8 - x * slope - lift * Math.max(0, up)];
-  return { lb: 1, rb: -1, hip: [0, Math.abs(c) * 4 - (slope ? 2 : 0)], lean, lh: [-34 - c * 20, -94 - Math.abs(c) * 5], rh: [38 + c * 20, -94 - Math.abs(c) * 5], lf: foot(len * c, -s), rf: foot(-len * c, s) };
+  return { lb: 1, rb: -1, hip: [0, Math.abs(c) * 4 - (slope ? 2 : 0)], lean, lh: [-33 - c * 7, -98 - Math.abs(c) * 4], rh: [62 + c * 9, -110 - Math.abs(c) * 6], lf: foot(len * c, -s), rf: foot(-len * c, s) };
 }
 const NAVY = '#33436b', SKIN = ['#fad7b2', '#e6b58c', '#b87a5c'];
 
@@ -130,7 +152,7 @@ function emHead(g, f, t) {
 }
 
 // flow: pelerini savuran rüzgâr (+ sağa, - sola). step: yürüyüş yok, ayakları poz belirler
-function emrahCel(g, { t = 0, pose = EM.stand, face = CALM, flow = 0, head = 0, prop = '', twist = 0 }) {
+function emrahCel(g, { t = 0, pose = EM.stand, face = CALM, flow = 0, head = 0, prop = '', twist = 0 }) { // prop: boşken ölçüm yapar, 'tek' multimetre ve uçları tek elinde
   const b = Math.sin(t * 2.3), P = pose, [hx, hy] = P.hip, w = k => Math.sin(t * 4.2 - k) * (2.5 + Math.abs(flow) * 7);
   const F = { ...face, lid: Math.max(.06, face.lid * (face.open > .5 ? 1 : blinkAt(t, 2.9, 1.1))) };
   const upper = draw => { g.save(); g.translate(hx, hy - 90); g.rotate(P.lean); g.translate(0, 90); draw(); g.restore(); };
@@ -181,6 +203,11 @@ function emrahCel(g, { t = 0, pose = EM.stand, face = CALM, flow = 0, head = 0, 
     for (const s of [-1, 1]) shape(g, `M${s * 12},${-161 + y} L${s * 1.5},${-145 + y} L${s * 13},${-141 + y} L${s * 17},${-157 + y}Z`, lg(g, 0, -160, 0, -141, '#eaf4fb', '#9fc0ea'), .9);
     g.save(); g.translate(0, y * 1.2 - 156); g.rotate(head - P.lean * .7); g.scale(1.1, 1.1); g.translate(0, 156); emHead(g, F, t); g.restore();
     if (front) { hand(-1, P.lh, P.lb, 1); laptop(g, P.lh[0] + 15, P.lh[1] - 8, t); }
+    const [mx, my] = P.lh, [px, py] = P.rh, aim = Math.atan2(py + 128, px - 20);
+    if (prop === 'laptop') { meterLeads(g, [-27, -66], [-40, -64], 2.2, t, 10); meterBody(g, -27, -80, t, .72); } // kemerinde asılı
+    if (!prop) { meterLeads(g, [mx - 2, my + 18], [px + Math.cos(aim) * 9, py + Math.sin(aim) * 9], aim, t, 22); }
+    if (prop === 'tek') meterLeads(g, [mx - 2, my + 18], [mx - 21, my - 12], -1.85, t, 24);
+    if (!prop || prop === 'tek') { meterBody(g, mx - 3, my + 2, t); for (let i = 0; i < 3; i++) shape(g, `M${mx + 6},${my - 5 + i * 5} q7,-1 7,2.4 q-1,3 -8,2Z`, SKIN[1], .8); }
     hand(1, P.rh, P.rb); if (prop === 'scan') meter(g, P.rh[0] + 7, P.rh[1] - 9, t);
   });
 }

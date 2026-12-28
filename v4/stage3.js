@@ -57,6 +57,7 @@ function drawSwimmer(g) { // göğsüne kadar suda, kulaç atar
     const a = Math.sin(k + (s > 0 ? 3.14 : 0)), x = .5 + s * .31 + side * a * .13, y = .67 - Math.max(0, a) * .2 + p.dy * a * .07;
     line(g, [[.5 + s * .19, .68], [x, y]], '#33436b', .11); disc(g, x, y, .065, .065, '#e6b58c'); if (a < -.2) disc(g, x, .74, .12, .045, 'rgba(240,255,252,.7)');
   }
+  gear(g, .5 - .33 * (side || 1), .6, .5 + .3 * (side || 1), .58, side || 1, clock); // suda da elinden bırakmaz
   disc(g, .5, .78, .3, .055, 'rgba(120,215,215,.85)'); disc(g, .5, .775, .24, .03, 'rgba(240,255,252,.6)');
 }
 

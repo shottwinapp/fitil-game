@@ -1,4 +1,5 @@
 'use strict';
+const STAGE_FILMS = {}; // bölüm öncesi filmler: films.js doldurur, story.js oynatır
 /* 1. bölüm, Yılanlarla dans: açık arazi, çalılar, kayalar, yılanlar ve tıslama */
 
 /* ---------- Açık arazi; 1 birim bir kare ---------- */

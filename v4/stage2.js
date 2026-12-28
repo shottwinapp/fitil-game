@@ -28,7 +28,7 @@ function cragBack(g, w, h, t) {
   for (let y = 0; y < h / t / .8 + 1; y++) for (let x = -1; x < w / t + 1; x++) peakAt(g, x + (y % 2) * .5, y * .8, x * 3 + y * 7, true);
   g.fillStyle = 'rgba(16,14,34,.45)'; g.fillRect(0, 0, w / t + 1, h / t + 1);
 }
-LANDS.crag = { ground: cragGround, back: cragBack, bush: (g, s) => bushArt(g, s, ...RUST), glow: '255,236,200,.28', dust: '#d9743a' };
+LANDS.crag = { ground: cragGround, back: cragBack, bush: (g, s) => bushArt(g, s, ...RUST), glow: '255,236,200,.28', dust: '#d9743a', reset: () => voxOf('eagle') };
 
 /* ---------- Kartallar: st fly | warn | dive | ground | rise, h yükseklik (1 havada, 0 yerde) ---------- */
 const EAGLE_DIVE = .3, EAGLE_RISE = .7;
@@ -60,25 +60,8 @@ function stepEagle(b, kind, dt) {
 }
 const turnTo = (a, to, m) => { const d = Math.atan2(Math.sin(to - a), Math.cos(to - a)); return a + Math.max(-m, Math.min(m, d)); };
 
-// Keskin, titreyen ve alçalan çığlık
-function cryAt(dest, t, dur, vol) {
-  const f = audio.createBiquadFilter(), g = audio.createGain(), lfo = audio.createOscillator(), deep = audio.createGain();
-  f.type = 'bandpass'; f.frequency.value = 2900; f.Q.value = .8;
-  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .05); g.gain.setValueAtTime(vol, t + dur * .55); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  lfo.type = 'sawtooth'; lfo.frequency.value = 34; deep.gain.value = 210; lfo.connect(deep); lfo.start(t); lfo.stop(t + dur);
-  for (const [k, type] of [[1, 'sawtooth'], [1.51, 'square']]) {
-    const o = audio.createOscillator(), v = audio.createGain(); o.type = type; v.gain.value = k === 1 ? 1 : .35;
-    o.frequency.setValueAtTime(1500 * k, t); o.frequency.exponentialRampToValueAtTime(3000 * k, t + .09); o.frequency.setValueAtTime(3000 * k, t + dur * .35); o.frequency.exponentialRampToValueAtTime(1350 * k, t + dur);
-    deep.connect(o.frequency); o.connect(v).connect(f); o.start(t); o.stop(t + dur);
-  }
-  f.connect(g).connect(dest);
-}
-function eagleCry(vol, dur, side = 0) {
-  if (!conf.sound || !audio || audio.state !== 'running') return;
-  let out = audio.destination;
-  if (audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, side / 6)); p.connect(out); out = p; }
-  cryAt(out, audio.currentTime, dur, vol);
-}
+const cryAt = (dest, t, dur, vol) => voxAt(dest, t, 'eagle', Math.min(.9, vol * 2), 1 + (.85 - dur) * .3); // kısa çığlık daha tiz
+const eagleCry = (vol, dur, side = 0) => voxNow('eagle', Math.min(.9, vol * 2), side, 1 + (.85 - dur) * .3);
 let cryWait = 5;
 function cryFar(dt) { // arada uzaktan gelen çığlık
   if ((cryWait -= dt) > 0) return;

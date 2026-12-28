@@ -58,7 +58,7 @@ function forestOver(g) { // otlar içindekinin önünde durur
   g.save(); g.translate(player.x + .5, player.y - .28); disc(g, 0, 0, .24, .2, '#16382f'); disc(g, 0, 0, .2, .16, '#dff2c0'); // üstü çizili göz: seni görmüyorlar
   g.beginPath(); g.ellipse(0, 0, .13, .07, 0, 0, 6.29); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#16382f'; g.lineWidth = .025; g.stroke(); disc(g, 0, 0, .045, .045, '#16382f'); line(g, [[-.13, .1], [.13, -.1]], '#d8323f', .045); g.restore();
 }
-LANDS.forest = { ground: forestGround, back: forestBack, bush: forestBush, over: forestOver, glow: '255,240,180,.3', dust: '#d9843a' };
+LANDS.forest = { ground: forestGround, back: forestBack, bush: forestBush, over: forestOver, reset: () => voxOf('lion'), glow: '255,240,180,.3', dust: '#d9843a' };
 
 /* ---------- Aslanlar ---------- */
 const hides = () => !!level.grass?.includes(key(Math.round(player.x), Math.round(player.y))); // yüksek otta görünmez
@@ -85,7 +85,7 @@ function stepPride(b, kind, dt, free) { // true: bu adımı aslan kendisi yönet
   }
   if (b.lost > 0) return true; // iz arıyor
   if (kind.king) {
-    if (seen && !b.hunt && b.calm <= 0 && far < kind.sees) { b.hiss = kind.hiss; b.mark = { x: px, y: py }; growl(.34, 1.2, .8); buzz(60); return true; }
+    if (seen && !b.hunt && b.calm <= 0 && far < kind.sees) { b.hiss = kind.hiss; b.mark = { x: px, y: py }; voxNow('lion', .8, b.x - player.x); buzz(60); return true; }
   } else if (seen && b.rest <= 0 && far < kind.sees) {
     const aim = sight(b);
     if (aim && free(b.fx + aim[0], b.fy + aim[1])) { b.hunt = null; [b.dx, b.dy] = aim; b.hiss = kind.hiss; growl(.12, .4, 1.7); return true; }
@@ -208,4 +208,4 @@ const PRIDE_SHOTS = [
   },
 ];
 const cinePride = film('orman', 12, [2.6, 5, 8.5], [.2, .14, .18], PRIDE_SHOTS, [...SKY, 'woodFar', 'woodLand']);
-STAGE_FILMS.stage5 = { dur: Infinity, end: 12, draw: cinePride, at: [0, 2.6, 5, 8.5], song: () => songTale(41, [[3.2, 330, 1.7, 'roar', .6], [3.2, 0, .6, 'drum', .8], [5.1, 1100, .5, 'breath', .25], ...Array.from({ length: 8 }, (_, i) => [6.05 + i * .17, 0, .1, 'drum', .35]), [9.1, 560, .6, 'roar', .3], [10, 1000, .8, 'breath', .5]]) };
+STAGE_FILMS.stage5 = { dur: Infinity, end: 12, draw: cinePride, at: [0, 2.6, 5, 8.5], song: () => songTale(41, [[3.2, 0, 2.4, 'lion', .8], [3.2, 0, .6, 'drum', .8], [5.1, 1100, .5, 'breath', .25], ...Array.from({ length: 8 }, (_, i) => [6.05 + i * .17, 0, .1, 'drum', .35]), [9.1, 560, .6, 'roar', .3], [10, 1000, .8, 'breath', .5]]) };

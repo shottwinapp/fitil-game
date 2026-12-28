@@ -40,23 +40,28 @@ function beamOf(b, reach) { // fenerin aydınlattığı kareler
 }
 const canSpot = b => player.safe <= 0 && beamOf(b, FOES[b.type].sees).some(([x, y]) => x === Math.round(player.x) && y === Math.round(player.y));
 function whistle(vol) { for (const d of [0, .16]) { tone(1900, 2300, .13, 'square', vol, d); tone(2300, 1900, .1, 'square', vol * .6, d + .06); } }
-const TRAIL = 2.4;
+const trail = () => conf.hard ? 3.2 : 2.4; // kaç saniye daha izini sürer
+let lastShout = -9;
+function shoutHalt(b) { // herkes aynı anda bağırmasın
+  if (Math.abs(clock - lastShout) < .8) return;
+  lastShout = clock; shoutNow(FOES[b.type].captain ? .75 : .6, b.x - player.x, FOES[b.type].captain ? .86 : .96 + (b.skin % 4) * .05);
+}
 function guardStep(dt) {
   for (const b of foes) {
     b.lost = Math.max(0, (b.lost || 0) - dt); b.look = Math.max(0, (b.look || 0) - dt); b.shout = Math.max(0, (b.shout || 0) - dt);
     if (!b.dx && !b.dy) b.dx = 1;
-    const seen = canSpot(b); b.near = seen ? TRAIL : Math.max(0, (b.near || 0) - dt); // köşeyi dönünce bir süre daha izini sürer
+    const seen = canSpot(b); b.near = seen ? trail() : Math.max(0, (b.near || 0) - dt); // köşeyi dönünce bir süre daha izini sürer
     if (!seen && !(b.hunt && b.near > 0)) continue;
     const at = { x: Math.round(player.x), y: Math.round(player.y) };
     if (b.hunt) Object.assign(b.hunt, at);
-    else if (!(b.hiss > 0)) { b.hiss = FOES[b.type].hiss; b.mark = at; b.shout = 1; whistle(.05); }
+    else if (!(b.hiss > 0)) { b.hiss = FOES[b.type].hiss; b.mark = at; b.shout = 1.3; whistle(.05); shoutHalt(b); }
     else b.mark = at;
   }
 }
 function stepGuard(b, kind, dt, free) {
   if (b.hiss > 0) {
     if ((b.hiss -= dt) > 0) return true;
-    for (const o of foes) if (o === b || kind.captain && Math.hypot(o.x - b.x, o.y - b.y) < 6 && !(o.hiss > 0)) { o.near = TRAIL; o.hunt = { ...b.mark }; o.look = o.lost = 0; } // komutan yanındakileri de çağırır
+    for (const o of foes) if (o === b || kind.captain && Math.hypot(o.x - b.x, o.y - b.y) < 6 && !(o.hiss > 0)) { o.near = trail(); o.hunt = { ...b.mark }; o.look = o.lost = 0; } // komutan yanındakileri de çağırır
   }
   if (b.hunt) {
     const way = (b.fx !== b.hunt.x || b.fy !== b.hunt.y) && wayTo(b, free, b.hunt.x, b.hunt.y);
@@ -66,8 +71,8 @@ function stepGuard(b, kind, dt, free) {
   if (b.lost > 0) { if (Math.floor(b.lost * 2.7) !== Math.floor((b.lost + dt) * 2.7)) [b.dx, b.dy] = [-b.dy, b.dx]; return true; } // çevresine bakınır
   if (b.look > 0) return true;
   if (b.turned) b.turned = false;
-  else if (!free(b.fx + b.dx, b.fy + b.dy) || Math.random() < .14) { // köşede durup döner
-    const ways = DIRS.filter(([x, y]) => free(b.fx + x, b.fy + y)), on = ways.filter(([x, y]) => x !== -b.dx || y !== -b.dy), pick = (on.length ? on : ways)[Math.floor(Math.random() * (on.length || ways.length))];
+  else if (!free(b.fx + b.dx, b.fy + b.dy) || Math.random() < (conf.hard ? .22 : .14)) { // köşede durup döner; ara sıra (seek) Emrah'ın olduğu yana
+    const ways = DIRS.filter(([x, y]) => free(b.fx + x, b.fy + y)), on = ways.filter(([x, y]) => x !== -b.dx || y !== -b.dy), near = ([x, y]) => Math.hypot(player.x - b.fx - x, player.y - b.fy - y), pick = Math.random() < (kind.seek || 0) ? [...on].sort((p, q) => near(p) - near(q))[0] || ways[0] : (on.length ? on : ways)[Math.floor(Math.random() * (on.length || ways.length))];
     if (!pick) return true;
     if (pick[0] !== b.dx || pick[1] !== b.dy) { [b.dx, b.dy] = pick; b.look = .4; b.turned = true; return true; }
   }
@@ -81,7 +86,7 @@ function guardLive(g) { // fener ışıkları karakterlerin altında
     poly(g, [[.1, -.14], [Math.max(.5, n), -.46], [Math.max(.5, n), .46], [.1, .14]], k); g.restore();
   }
 }
-LANDS.guards = { ground: g => hallGround(g, 'guards'), back: (g, w, h, t) => hallBack(g, w, h, t, 'guards'), bush: guardBox, live: guardLive, step: guardStep, glow: '255,230,180,.32', dust: '#c98444' };
+LANDS.guards = { ground: g => hallGround(g, 'guards'), back: (g, w, h, t) => hallBack(g, w, h, t, 'guards'), bush: guardBox, live: guardLive, step: guardStep, reset: () => voxOf('halt'), glow: '255,230,180,.32', dust: '#c98444' };
 
 function guardArt(g, { t = 0, step = 0, dx = 0, dy = 1, captain = false, mad = false, dizzy = false }) { // 1x1 kutuda; miğfer, mızrak ve fener
   const edge = '#2a1c34', coat = captain ? ['#8a2438', '#c23a4e'] : ['#34507a', '#5478a8'], back = dy < 0, o = dx * .05, W = .5, side = dx < 0 ? -1 : 1;
@@ -150,4 +155,4 @@ const GUARD_SHOTS = [
   },
 ];
 const cineGuards = film('alay', 12, [2.6, 5, 8.2], [.2, .14, .18], GUARD_SHOTS, ['hallGuards']);
-STAGE_FILMS.stage7 = { dur: Infinity, end: 12, draw: cineGuards, at: [0, 2.6, 5, 8.2], song: () => songTale(38, [...Array.from({ length: 6 }, (_, i) => [.1 + i * .42, 0, .12, 'drum', .4]), [3.7, 93, .12, 'lead', .07], [3.86, 95, .25, 'lead', .07], [5.1, 1200, .5, 'breath', .3], [10.6, 0, .6, 'drum', .9], [10.6, 700, .7, 'breath', .5]]) };
+STAGE_FILMS.stage7 = { dur: Infinity, end: 12, draw: cineGuards, at: [0, 2.6, 5, 8.2], song: () => songTale(38, [...Array.from({ length: 6 }, (_, i) => [.1 + i * .42, 0, .12, 'drum', .4]), [3.7, 93, .12, 'lead', .07], [3.86, 95, .25, 'lead', .07], [4, 0, 1, 'halt', .6], [5.1, 1200, .5, 'breath', .3], [10.6, 0, .6, 'drum', .9], [10.6, 700, .7, 'breath', .5]]) };

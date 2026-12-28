@@ -24,6 +24,7 @@ function playSong(notes) {
   bus.connect(audio.destination);
   for (const [at, midi, dur, voice, vol] of notes) {
     const t = t0 + at, o = audio.createOscillator(), g = audio.createGain();
+    if (MAKERS[voice]) { voxAt(bus, t, voice, vol); continue; }
     if (voice === 'cry') { cryAt(bus, t, dur, vol); continue; }
     if (voice === 'breath' || voice === 'roar') { // hışırtıdan soluk ve kükreme
       const n = audio.createBufferSource(), b = n.buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * dur), audio.sampleRate), d = b.getChannelData(0), f = audio.createBiquadFilter();

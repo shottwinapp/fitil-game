@@ -42,7 +42,7 @@ const LEVELS = [
   },
   { // Büyük balık küçük balığı yutar. sand: balıkların çıkamadığı kumlar
     time: 240, crystals: 30, land: 'lake', sand: ['1,1', '2,1', '1,2', '1,3', '7,6', '13,1', '12,9', '13,9', '1,9'],
-    foes: ['big', 'piranha', 'piranha', 'piranha', 'piranha', 'piranha'],
+    foes: ['big', 'piranha', 'piranha', 'piranha', 'piranha', 'piranha'], more: ['piranha'],
     items: ['orb', 'range', 'speed', 'shield', 'life'],
     map: [
       '###############',
@@ -96,7 +96,7 @@ const LEVELS = [
   },
   { // Kurtlar sofrası. meat: kovalayan kurtları oyalayan et tabakları
     time: 240, crystals: 34, land: 'yard', meat: ['7,3', '3,5', '11,5', '7,7', '10,1', '4,9'],
-    foes: ['alpha', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'],
+    foes: ['alpha', 'wolf', 'wolf', 'wolf', 'wolf', 'wolf'], more: ['wolf'],
     items: ['orb', 'range', 'speed', 'shield', 'life'],
     map: [
       '###############',
@@ -114,7 +114,7 @@ const LEVELS = [
   },
   { // Muhafız alayı
     time: 250, crystals: 32, land: 'guards',
-    foes: ['captain', 'guard', 'guard', 'guard', 'guard', 'guard', 'guard'],
+    foes: ['captain', 'guard', 'guard', 'guard', 'guard', 'guard', 'guard'], more: ['guard'],
     items: ['orb', 'range', 'speed', 'shield', 'life'],
     map: [
       '###############',
@@ -132,7 +132,7 @@ const LEVELS = [
   },
   { // Rodos şövalyeleri
     time: 260, crystals: 30, land: 'knights',
-    foes: ['master', 'knight', 'knight', 'knight', 'knight'],
+    foes: ['master', 'knight', 'knight', 'knight', 'knight'], more: ['knight', 'knight'],
     items: ['orb', 'range', 'speed', 'shield', 'life'],
     map: [
       '###############',
@@ -169,7 +169,7 @@ const LEVELS = [
   },
   { // Son nefes
     time: 300, crystals: 24, land: 'roof',
-    foes: ['father', 'whelp', 'whelp', 'whelp', 'whelp'],
+    foes: ['father', 'whelp', 'whelp', 'whelp', 'whelp'], more: ['whelp'],
     items: ['orb', 'range', 'speed', 'shield', 'life', 'life'],
     map: [
       '###############',
@@ -222,12 +222,43 @@ const START_KIT = { maxOrbs: 1, range: 2, speed: 3.4, shield: false };
 const START_FREE = ['1,1', '2,1', '1,2', '1,3', '2,3'];
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
+// Zor seviye: yukarıdaki sayılar Normal'dir, Zor'da bunlar geçerli olur; more de o bölüme eklenen düşman
+const HARD = {
+  snake: { speed: .89, lunge: 3.49, hiss: 1.15, rest: 3.6, sees: 4.5 },
+  cobra: { speed: 1.35, lunge: 4.3, hiss: .85, rest: 2.8, sees: 6.5 },
+  piranha: { speed: 2.55, lunge: 5.61, hiss: .55, rest: .8, sees: 10, smell: .9 },
+  big: { speed: 1.86, lunge: 5.12, hiss: .65, rest: .9, sees: 11.2, smell: .9 },
+  bear: { seek: .09, speed: 1.17, lunge: 2.6, hiss: .95 },
+  cub: { seek: .09, speed: 1.7, lunge: 4.37, hiss: .62, rest: 1.64, sees: 7.4 },
+  king: { seek: .12, speed: 1.24, hunt: 1.79, hiss: 1.12, calm: 9.66, sees: 8.54 },
+  lioness: { seek: .05, speed: 1.73, lunge: 4.53, hunt: 2.42, hiss: .7, rest: 2.3, sees: 5.2 },
+  alpha: { seek: .21, speed: 1.37, hunt: 2.41, sees: 9.94 },
+  wolf: { seek: .21, speed: 1.83, hunt: 2.84 },
+  eagle: { speed: 1.62, warn: 1, calm: 3.4, sees: 6.54 },
+  gold: { speed: 2.27, warn: .76, calm: 2.6, sees: 7.54 },
+  captain: { seek: .35, speed: 2.05, hunt: 3.7, sees: 7 },
+  guard: { seek: .35, speed: 2.3, hunt: 3.7, sees: 6 },
+  master: { seek: .88, speed: 1.95, lunge: 6.55, hiss: .55, rest: .86, sees: 11 },
+  knight: { seek: .9, speed: 1.95, lunge: 5.73, hiss: .62, rest: .8, sees: 9.7 },
+  mother: { seek: .51, speed: 1.28, hiss: .93, rest: 2.1, sees: 8.94, calm: 8.67 },
+  whelp: { seek: .31, speed: 1.71, hiss: .75, rest: 1.7, sees: 6.94 },
+  father: { seek: .9, speed: 2.29, hiss: .7, rest: .48 },
+};
+const MILD = Object.fromEntries(Object.entries(HARD).map(([t, v]) => [t, Object.fromEntries(Object.keys(v).map(k => [k, FOES[t][k] ?? 0]))]));
+const LAKE_SAND = LEVELS[2].sand, HARD_SCORE = 1.5;
+function setHard() { // seçilen seviye her bölüm başında ve kayıttan dönünce uygulanır
+  for (const t in HARD) Object.assign(FOES[t], (conf.hard ? HARD : MILD)[t]);
+  LEVELS[2].sand = conf.hard ? LAKE_SAND.filter(k => k !== '12,9' && k !== '1,9') : LAKE_SAND;
+}
+const earn = n => { score += Math.round(n * (conf.hard ? HARD_SCORE : 1)); };
+
 /* ---------- Durum ---------- */
 let mode = 'menu'; // menu | play | pause | scene | won | over
 let crystals, hidden, items, orbs, flames, foes, sparks, spores, exit, player;
 let floor = 0, level = LEVELS[0], banner = 0;
 let kit = { ...START_KIT }, floorScore = 0; // kata girerken sahip olunanlar
 let lives, score, timeLeft, clock = 0;
+let easy = false; // bu oyunun bir kısmı bile Normal'de oynandıysa skor tablosunda Normal yazar
 const key = (x, y) => x + ',' + y;
 const isWall = (x, y) => level.map[y]?.[x] !== '.';
 
@@ -235,7 +266,7 @@ const isWall = (x, y) => level.map[y]?.[x] !== '.';
 let saved = store.get('save');
 if (!(saved && LEVELS[saved.floor] && saved.kit?.maxOrbs)) saved = null;
 let testing = false; // GEÇİCİ: bölüm seç (test) ile oynanırken kayıt ve rekorlar değişmez
-function save(v) { saved = v && { via: trip.via, ...v }; if (!testing) store.set('save', saved); }
+function save(v) { saved = v && { via: trip.via, easy, ...v }; if (!testing) store.set('save', saved); }
 function saveRun() {
   if (mode !== 'play' && mode !== 'pause' || scene || lives < 1) return;
   save({ floor, kit, score: floorScore, run: { map: level.map.join(''), crystals: [...crystals], hidden: [...hidden], items: [...items], orbs, foes, exit, player, lives, score, timeLeft } });
@@ -244,6 +275,7 @@ function loadGame() {
   unlockAudio();
   const { run } = saved;
   trip.via = saved.via || 4;
+  easy = !conf.hard || (saved.easy ?? true); // eski sürümün kayıtları Normal'di
   begin(saved.floor, { ...saved.kit }, saved.score);
   if (saved.pick) return showMap(2); // nehir kıyısında kalmıştı
   // Bölüm o günden beri değiştiyse yarım kalan oyun değil, bölümün başı açılır
@@ -266,6 +298,7 @@ function shuffle(a) {
 }
 
 function startFloor(n) {
+  setHard();
   floor = n; level = LEVELS[n];
   crystals = new Set(); hidden = new Map(); items = new Map(); flames = new Map();
   orbs = []; foes = []; sparks = []; spores = [];
@@ -278,8 +311,8 @@ function startFloor(n) {
   shuffle(open);
 
   // Düşmanlar başlangıçtan uzakta doğar
-  for (const type of level.foes) {
-    const spot = open.find(([x, y]) => x + y > 9 && !isSand(x, y) && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 3));
+  for (const type of conf.hard ? [...level.foes, ...level.more || []] : level.foes) {
+    const place = gap => open.find(([x, y]) => x + y > 9 && !isSand(x, y) && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > gap)), spot = place(3) || place(1);
     if (!spot) continue;
     const [x, y] = spot;
     foes.push({ type, x, y, fx: x, fy: y, tx: x, ty: y, dx: 0, dy: 0, hp: FOES[type].hp, safe: 0, cast: 5, skin: foes.length, hue: foes.length * 1.7 });
@@ -377,7 +410,7 @@ function explode(orb) {
         const other = orbAt(x, y);
         if (other) { orbs = orbs.filter(q => q !== other); queue.push(other); break; }
         if (crystals.delete(k)) {
-          score += 10;
+          earn(10);
           burst(x, y, LANDS[level.land]?.dust || '#ff8fcf', 6);
           const h = hidden.get(k);
           hidden.delete(k);
@@ -398,7 +431,7 @@ function takeItem(type) {
   if (type === 'speed') player.speed = Math.min(5.4, player.speed + 0.7);
   if (type === 'life') lives++;
   if (type === 'shield') player.shield = true;
-  score += 50;
+  earn(50);
   sfx.item();
 }
 
@@ -421,7 +454,7 @@ function finish(result) {
   if (demo) return; // kapıdan sonra harita anlatılır
   if (result !== 'won' && level.land === 'bridge') return fallIn();
   if (result === 'won') {
-    score += Math.ceil(timeLeft) * 5;
+    earn(Math.ceil(timeLeft) * 5);
     if (floor < LEVELS.length - 1) {
       floorScore = score;
       const { maxOrbs, range, speed, shield } = player;
@@ -543,7 +576,7 @@ function update(dt) {
     b.safe = 1.6;
     burst(b.x, b.y, FOES[b.type].boss ? '#7fe6b4' : '#ffd9a0', 12);
     if (--b.hp > 0) { sfx.sting(); return true; }
-    score += kind.score;
+    earn(kind.score);
     kind.fall?.(b);
     return false;
   });
@@ -714,13 +747,14 @@ function skip() {
   if (name !== 'map') endScene(); // kıyıda seçim tuşlarından biri beklenir
 }
 function newGame() {
+  easy = !conf.hard;
   begin(0, { ...START_KIT }, 0);
   trip.via = 4;
   save({ floor: 0, kit, score: 0 });
   playScene('intro', () => showMap(0));
 }
 function testStage(n) { // GEÇİCİ: bölümün başındaki yürüyüşe ve filme atlar
-  testing = true;
+  testing = true; easy = !conf.hard;
   if (!n) return newGame();
   begin(n, { maxOrbs: Math.min(3, 1 + n), range: Math.min(5, 2 + n), speed: 4.1, shield: false }, 0);
   showMap(n === 3 ? 2 : n); // 3 ve 4: nehirdeki seçim

@@ -88,12 +88,14 @@
   #page button:disabled { color: #a99bcb; background: #211840; }
   .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 16px; }
   .line select { min-height: 44px; max-width: 60%; padding: 0 10px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; }
+  .two { display: flex; gap: 6px; } #page .two button { min-width: 78px; padding: 3px 9px; text-align: center; font-size: 15px; } #page .two button[aria-pressed=true] { background: #ffb84d; color: #2a1605; }
   .line input { appearance: none; -webkit-appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: radial-gradient(circle at 16px 50%, #f4ecff 11px, transparent 12px) #4a3d75; }
   .line input:checked { background: radial-gradient(circle at 38px 50%, #2a1605 11px, transparent 12px) #ffb84d; }
   select:focus-visible, input:focus-visible { outline: 3px solid #5fe3d6; outline-offset: 2px; }
   table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; text-align: left; }
-  th { font-size: 13px; font-weight: 600; color: #cfc2ee; } th, td { padding: clamp(2px, 1vh, 6px) 8px; white-space: nowrap; }
+  th { font-size: 13px; font-weight: 600; color: #cfc2ee; } th, td { padding: clamp(2px, 1vh, 6px) 6px; white-space: nowrap; }
   td { border-top: 1px solid #4a3d75; } .mine td { background: #ffb84d; color: #2a1605; font-weight: 700; }
+  @media (max-width: 700px) { table { font-size: 13px; } th { font-size: 12px; } th, td { padding-inline: 4px; } #page .two button { min-width: 70px; padding-inline: 7px; } }
   #rank.yes { color: #7df5e6; font-weight: 700; } #list { width: min(100%, 420px); }
   @media (max-height: 330px) { #page { gap: 4px; padding: 0 4px; } #home { padding-top: 4px; padding-bottom: 4px; } #page button.small { min-height: 34px; } #screen { gap: 6px; } #screen h1 { font-size: 26px; } #list { display: none; } }
   @media (prefers-reduced-motion: no-preference) {
@@ -119,7 +121,7 @@
 <p id="cross" data-t="cross" hidden></p>
 <div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=11" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=12" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -146,31 +148,32 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=11"></script>
-<script src="art.js?v=11"></script>
-<script src="beasts.js?v=11"></script>
-<script src="back.js?v=11"></script>
-<script src="paint.js?v=11"></script>
-<script src="cast.js?v=11"></script>
-<script src="intro.js?v=11"></script>
-<script src="climb.js?v=11"></script>
-<script src="finale.js?v=11"></script>
-<script src="map.js?v=11"></script>
-<script src="stage1.js?v=11"></script>
-<script src="stage2.js?v=11"></script>
-<script src="stage3.js?v=11"></script>
-<script src="stage4.js?v=11"></script>
-<script src="films.js?v=11"></script>
-<script src="stage5.js?v=11"></script>
-<script src="stage6.js?v=11"></script>
-<script src="stage7.js?v=11"></script>
-<script src="stage8.js?v=11"></script>
-<script src="stage9.js?v=11"></script>
-<script src="stage10.js?v=11"></script>
-<script src="story.js?v=11"></script>
-<script src="menu.js?v=11"></script>
-<script src="demo.js?v=11"></script>
-<script src="game.js?v=11"></script>
-<script src="install.js?v=11"></script>
+<script src="lang.js?v=12"></script>
+<script src="art.js?v=12"></script>
+<script src="beasts.js?v=12"></script>
+<script src="back.js?v=12"></script>
+<script src="paint.js?v=12"></script>
+<script src="cast.js?v=12"></script>
+<script src="intro.js?v=12"></script>
+<script src="climb.js?v=12"></script>
+<script src="finale.js?v=12"></script>
+<script src="map.js?v=12"></script>
+<script src="stage1.js?v=12"></script>
+<script src="stage2.js?v=12"></script>
+<script src="stage3.js?v=12"></script>
+<script src="stage4.js?v=12"></script>
+<script src="films.js?v=12"></script>
+<script src="stage5.js?v=12"></script>
+<script src="stage6.js?v=12"></script>
+<script src="stage7.js?v=12"></script>
+<script src="stage8.js?v=12"></script>
+<script src="stage9.js?v=12"></script>
+<script src="stage10.js?v=12"></script>
+<script src="sounds.js?v=12"></script>
+<script src="story.js?v=12"></script>
+<script src="menu.js?v=12"></script>
+<script src="demo.js?v=12"></script>
+<script src="game.js?v=12"></script>
+<script src="install.js?v=12"></script>
 </body>
 </html>

@@ -43,11 +43,10 @@ function yardLive(g) {
   for (const k of level.meat) { const [x, y] = k.split(',').map(Number), full = !bare.has(k); g.save(); g.translate(x, y); meatPlate(g, full); if (full) for (let i = 0; i < 2; i++) { const p = (clock * .5 + i * .5) % 1; g.globalAlpha = Math.sin(p * 3.14) * .5; line(g, [[.36 + i * .18, .3 - p * .2], [.4 + i * .18, .22 - p * .2], [.36 + i * .18, .14 - p * .2]], '#fff', .03); } g.restore(); }
   g.globalAlpha = 1;
 }
-LANDS.yard = { ground: yardGround, back: yardBack, bush: yardBox, live: yardLive, step: yardStep, reset: () => bare.clear(), glow: '255,236,190,.4', dust: '#e4587a' };
+LANDS.yard = { ground: yardGround, back: yardBack, bush: yardBox, live: yardLive, step: yardStep, reset: () => { bare.clear(); voxOf('wolf'); }, glow: '255,236,190,.4', dust: '#e4587a' };
 
 /* ---------- Kurtlar: howl durup uluduğu süre, hunt kovaladığı süre, eat yediği süre ---------- */
 const HOWL = 2.8;
-function howlSound(vol, dur = 1.8) { tone(260, 560, dur * .3, 'triangle', vol); tone(560, 520, dur * .4, 'triangle', vol, dur * .28); tone(520, 230, dur * .4, 'triangle', vol * .7, dur * .62); }
 function yardStep(dt) {
   for (const [k, t] of bare) t - dt > 0 ? bare.set(k, t - dt) : bare.delete(k);
   for (const b of foes) { if (b.howl > 0 && (b.howl -= dt) <= 0) b.hunt = FOES[b.type].chase; else if (b.hunt > 0) b.hunt = Math.max(0, b.hunt - dt); b.eat = Math.max(0, (b.eat || 0) - dt); b.calm = Math.max(0, (b.calm ?? 6) - dt); }
@@ -57,7 +56,7 @@ function stepWolf(b, kind, dt, free) { // true: bu adımı kurt kendisi yönetti
   if (b.hiss > 0) { if ((b.hiss -= dt) > 0) return true; b.hunt = 2.6; }
   const far = Math.hypot(player.x - b.x, player.y - b.y), seen = player.safe <= 0;
   if (kind.alpha && seen && b.calm <= 0 && far < kind.sees) {
-    b.calm = kind.calm; howlSound(.2);
+    b.calm = kind.calm; voxNow('wolf', .6, b.x - player.x);
     for (const o of foes) if (!(o.eat > 0)) { o.howl = HOWL; o.hunt = o.hiss = 0; }
     return true;
   }
@@ -145,4 +144,4 @@ const FEAST_SHOTS = [
   },
 ];
 const cineFeast = film('sofra', 12, [2.6, 5.6, 8.1], [.2, .14, .18], FEAST_SHOTS, ['nightSky', 'nightYard']);
-STAGE_FILMS.stage6 = { dur: Infinity, end: 12, draw: cineFeast, at: [0, 2.6, 5.6, 8.1], song: () => songTale(40, [[3, 64, .7, 'lead', .07], [3.6, 71, 1.3, 'lead', .08], [4.8, 67, .7, 'lead', .05], [3.4, 59, 1.6, 'lead', .04], [5.7, 520, .6, 'roar', .35], ...Array.from({ length: 9 }, (_, i) => [5.8 + i * .22, 0, .1, 'drum', .4])]) };
+STAGE_FILMS.stage6 = { dur: Infinity, end: 12, draw: cineFeast, at: [0, 2.6, 5.6, 8.1], song: () => songTale(40, [[3, 0, 4, 'wolf', .6], [5.7, 520, .6, 'roar', .35], ...Array.from({ length: 9 }, (_, i) => [5.8 + i * .22, 0, .1, 'drum', .4])]) };

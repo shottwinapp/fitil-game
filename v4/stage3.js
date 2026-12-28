@@ -94,12 +94,12 @@ function lakeStep(dt) {
     b.gulp = Math.max(0, (b.gulp || 0) - dt);
     if (b.type !== 'big') continue;
     near = Math.hypot(b.x - player.x, b.y - player.y);
-    b.full = (b.full ?? 14) - dt;
+    b.full = (b.full ?? (conf.hard ? 22 : 14)) - dt;
     if (b.full > 0) continue;
     const small = foes.find(o => o.type === 'piranha' && Math.hypot(o.x - b.x, o.y - b.y) < .85);
     if (!small) continue;
     foes = foes.filter(o => o !== small); // yutar, büyür ve bir can kazanır
-    Object.assign(b, { fed: (b.fed || 0) + 1, hp: Math.min(4, b.hp + 1), full: 16, gulp: .7, rest: 1.5 });
+    Object.assign(b, { fed: (b.fed || 0) + 1, hp: Math.min(4, b.hp + 1), full: conf.hard ? 24 : 16, gulp: .7, rest: 1.5 });
     burst(small.x, small.y, '#eafffb', 14); tone(260, 60, .22, 'sine', .22); tone(420, 700, .12, 'sine', .12, .24);
     break;
   }

@@ -1,7 +1,7 @@
 'use strict';
 /* Açılış fotoğrafı, ana menü, ayarlar ve en iyi 5 skor */
 
-/* ---------- En iyi 5: önce kat, sonra skor. {f: kat, s: skor, d: zaman} ---------- */
+/* ---------- En iyi 5: önce kat, sonra skor. {f: kat, s: skor, d: zaman, hard: Zor'da mı; yoksa Normal} ---------- */
 let top5 = store.get('top');
 if (!Array.isArray(top5)) { // eski sürümün tek rekoru listeye taşınır; katı ve tarihi bilinmiyor
   const old = Number(store.get('best')) || 0;
@@ -9,7 +9,7 @@ if (!Array.isArray(top5)) { // eski sürümün tek rekoru listeye taşınır; ka
 }
 let myRank = 0; // son oyunun sırası, giremediyse 0
 function enterScore(f, s) {
-  const mine = { f, s, d: Date.now() };
+  const mine = { f, s, d: Date.now(), hard: !easy };
   top5 = [...top5, mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
   myRank = top5.indexOf(mine) + 1;
   if (!testing) store.set('top', top5);
@@ -20,10 +20,10 @@ function scoreTable(mark) {
     for (const c of cells) r.appendChild(document.createElement(tag)).textContent = c;
     return r;
   };
-  row(['', TXT.level, TXT.score, TXT.date], 'th');
+  row(['', TXT.level, TXT.diff[1], TXT.score, TXT.date], 'th');
   top5.forEach((e, i) => {
-    const when = e.d ? new Date(e.d).toLocaleString(tongue, { dateStyle: 'medium', timeStyle: 'short' }) : '–';
-    const r = row([i + 1, e.f || '–', e.s, when], 'td');
+    const when = e.d ? new Date(e.d).toLocaleString(tongue, { dateStyle: 'short', timeStyle: 'short' }) : '–';
+    const r = row([i + 1, e.f || '–', e.hard ? TXT.hard : TXT.normal, e.s, when], 'td');
     if (i + 1 === mark) r.className = 'mine';
   });
   return t;
@@ -102,12 +102,16 @@ function showPage(p) {
   if (p === 'test') TXT.levels.forEach(([name], i) => nav(`${i + 1}. ${name}`, () => testStage(i))); // GEÇİCİ
   if (p === 'fresh') { add(box, 'p', '', TXT.fresh); nav(TXT.yes, newGame, 'main'); }
   if (p === 'settings') {
-    const line = (text, tag) => { const l = add(box, 'label', 'line'); add(l, 'span', '', text); return add(l, tag); };
+    const line = (text, tag) => { const l = add(box, tag === 'div' ? 'div' : 'label', 'line'); add(l, 'span', '', text); return add(l, tag); };
     const s = line(TXT.language, 'select');
     s.add(new Option(TXT.auto, ''));
     for (const k in WORDS) s.add(new Option(WORDS[k].lang, k));
     s.value = conf.lang;
     s.addEventListener('change', () => { conf.lang = s.value; store.set('conf', conf); pickLang(); applyText(); showPage('settings'); byId('page').querySelector('select').focus(); });
+    const two = line(TXT.diff[0], 'div'), marks = () => [...two.children].forEach((b, i) => b.setAttribute('aria-pressed', conf.hard === !!i));
+    two.className = 'two';
+    [false, true].forEach(h => { const b = add(two, 'button', '', h ? TXT.hard : TXT.normal, () => { conf.hard = h; store.set('conf', conf); marks(); }); add(b, 'small', '', `${TXT.score} × ${h ? (1.5).toLocaleString(tongue) : 1}`); });
+    marks();
     for (const k of ['sound', 'music']) {
       const b = line(TXT[k], 'input');
       b.type = 'checkbox'; b.setAttribute('role', 'switch'); b.checked = conf[k];

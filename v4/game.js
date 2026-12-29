@@ -283,6 +283,11 @@ function loadGame() {
   easy = !conf.hard || (saved.easy ?? true); // eski sürümün kayıtları Normal'di
   begin(saved.floor, { ...saved.kit }, saved.score);
   if (saved.pick) return showMap(2); // nehir kıyısında kalmıştı
+  if (!run) { // bölüme başlamadan çıkmıştı: yürüyüş ve film yeniden açılır
+    const n = saved.floor + 1;
+    if (n === 1 && !told) return tellStory();
+    return showMap(n === 3 || n === 4 ? FORK : n === 5 ? trip.via : n - 1, n);
+  }
   // Bölüm o günden beri değiştiyse yarım kalan oyun değil, bölümün başı açılır
   if (run?.lives > 0 && run.player && (run.map ? run.map === level.map.join('') : !level.land)) {
     const v = structuredClone(run);
@@ -706,9 +711,11 @@ function setMode(m) {
   if (m === 'demo') { voiceText(); menuMusic(); }
   showBack();
   const [title, go] = { pause: [TXT.paused, TXT.resume], won: [TXT.won, TXT.again], over: [TXT.over, TXT.retry] }[m] || [];
-  if (!title) return;
-  $('title').textContent = title; $('go').textContent = go; $('alt').textContent = TXT.menu;
+  if (!title) return dropCard();
   const end = m !== 'pause';
+  $('share').hidden = !end; $('share').textContent = TXT.share[0];
+  if (end) makeCard(m === 'won'); else dropCard();
+  $('title').textContent = title; $('go').textContent = go; $('alt').textContent = TXT.menu;
   $('text').textContent = `${inArena() ? TXT.arena[1] : fill(TXT.stage, floor + 1)} · ${TXT.score} ${score}`;
   $('rank').hidden = $('list').hidden = !end;
   $('rank').textContent = myRank ? fill(TXT.rank, myRank) : TXT.noRank;
@@ -738,28 +745,44 @@ function showMap(from, to = from === 2 ? FORK : from === 3 ? 5 : from + 1) { // 
 const stageFilm = n => playScene('stage' + n, null, n);
 // Harita, varılan yerin filmi varsa ona geçer; seçimde ve filmi olmayan bölümde oyuncuyu bekler
 const sceneEnd = () => scene.name !== 'map' ? SCENES[scene.name].dur : SCENES['stage' + trip.to] ? mapReadyAt() + 1 : Infinity;
-const filmOver = () => scene.t >= SCENES[scene.name].end; // haritada ve düşüşte end yok: tuş hep filmin sonunu bekler
-function skipText() { // bölüm filmlerinde geç yok, film bitince o bölümü başlatan tek tuş çıkar; nehir kıyısında seçim tuşları
-  const shore = mode === 'scene' && scene?.name === 'map' && trip.to === FORK, fork = shore && scene.t >= mapReadyAt(), goal = mode === 'scene' && scene?.goal;
+const filmOver = () => scene.t >= SCENES[scene.name].end; // haritada ve düşüşte end yok
+// Bu oyunda filmi sonuna kadar izlenen bölümler: başlama tuşu ilk seferde filmin sonunda, sonrakilerde en başta çıkar.
+// Kaydedilmez: uygulama yeniden açılınca ve yeni oyunda her film yine ilk kez izleniyor sayılır
+let seen = [];
+const canCross = t => t >= mapReadyAt() || seen.includes(3) || seen.includes(4); // kıyıdaki seçim tuşları
+const canStart = goal => seen.includes(goal) || filmOver();
+// Bu oyuncu açılış hikâyesini sonuna kadar izledi mi: kayıt oyuncuya aittir, yeni bir isimle girilince hikâye yine geçilemez
+let told = !!store.get('intro');
+const markTold = () => { told = true; store.set('intro', true); };
+if (!told && (saved?.floor || saved?.run || top5.length)) markTold(); // bu kuraldan önce oynayanlar izlemişti
+const tellStory = () => playScene('intro', () => { markTold(); showMap(0); });
+function noteFilm() {
+  const n = scene?.goal;
+  if (n && filmOver() && !seen.includes(n)) seen.push(n);
+}
+function skipText() { // bölüm filmlerinde geç yok, o bölümü başlatan tek tuş çıkar; nehir kıyısında seçim tuşları
+  if (mode === 'scene') noteFilm();
+  const shore = mode === 'scene' && scene?.name === 'map' && trip.to === FORK, fork = shore && canCross(scene.t), goal = mode === 'scene' && scene?.goal;
   const text = (goal ? TXT.fight[goal - 1] : scene?.name === 'intro' ? TXT.setOff : TXT.skip) + ' ›';
   if ($('skip').textContent !== text) $('skip').textContent = text;
   $('skip').className = goal ? 'set' : '';
-  $('skip').hidden = shore || mode !== 'scene' && mode !== 'demo' || goal && !filmOver();
+  $('skip').hidden = shore || mode !== 'scene' && mode !== 'demo' || goal && !canStart(goal) || scene?.name === 'intro' && !told;
   if ($('choose').hidden === fork) { $('choose').hidden = $('cross').hidden = !fork; $('by-bridge').textContent = TXT.fight[3]; $('by-swim').textContent = TXT.fight[2]; }
 }
 function skip() {
   if (demo) return endDemo();
   const { name, goal } = scene;
-  if (goal && !filmOver()) return;
+  if (goal && !canStart(goal) || name === 'intro' && !told) return;
   if (goal) { leaveScene(); startFloor(goal - 1); return setMode('play'); }
   if (name !== 'map') endScene(); // kıyıda seçim tuşlarından biri beklenir
 }
 function newGame() {
+  seen = [];
   easy = !conf.hard;
   begin(0, { ...START_KIT }, 0);
   trip.via = 4;
   save({ floor: 0, kit, score: 0 });
-  playScene('intro', () => showMap(0));
+  tellStory();
 }
 function testStage(n) { // GEÇİCİ: bölümün başındaki yürüyüşe ve filme atlar
   testing = true; easy = !conf.hard;
@@ -1039,6 +1062,7 @@ addEventListener('resize', layout);
 // iOS dönüşten hemen sonra eski ölçüyü verebiliyor
 addEventListener('orientationchange', () => { setTimeout(layout, 150); setTimeout(layout, 600); });
 
+wireCard();
 startFloor(0);
 layout();
 applyText();

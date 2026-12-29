@@ -10,6 +10,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ejderya">
+<meta property="og:title" content="Ejderya">
+<meta property="og:description" content="Mühendis Emrah, Doktor Prenses Pınar’ı ejderhanın kulesinden kurtarıyor.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shottwinapp.github.io/fitil-game/v4/">
+<meta property="og:image" content="https://shottwinapp.github.io/fitil-game/v4/icons/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -58,6 +63,11 @@
   #choose button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: #ffb84d; color: #2a1605; font: inherit; font-size: 18px; font-weight: 700; } #by-swim { background: #7fd6e8 !important; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .row:not(:has(> :not([hidden]))) { display: none; }
+  #card { z-index: 8; flex-direction: row; gap: 28px; background: rgba(18, 13, 38, .97); }
+  #card-img { height: min(92vh, 640px); height: min(92dvh, 640px); aspect-ratio: 4 / 5; border-radius: 12px; background: #2c2150; -webkit-touch-callout: default; }
+  #card div { display: flex; flex-direction: column; gap: 12px; width: min(38vw, 260px); }
+  #share, #card button { min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; background: #7fd6e8; color: #10243a; font: inherit; font-size: 17px; font-weight: 700; }
+  #card button { background: #ffb84d; color: #2a1605; } #card button:disabled { opacity: .5; } #card #card-close { background: #2c2150; color: #f4ecff; }
   #guide { z-index: 6; background: #120d26; overflow-y: auto; gap: 14px; }
   #guide h2 { margin: 0; font-size: 26px; color: #ffb84d; }
   #guide-close { background: #ffb84d; color: #2a1605; font-weight: 700; }
@@ -82,6 +92,7 @@
   #page h1 { flex: 1; font-size: clamp(22px, 7.4vh, 34px); line-height: 1.15; }
   .head { display: flex; align-items: center; gap: 10px; }
   #page button { flex: none; min-height: 44px; padding: 3px 16px; border: 0; border-radius: 13px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; text-align: left; }
+  #page button.small small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #cfc2ee; }
   #page button.main { background: #ffb84d; color: #2a1605; }
   #page button.small { font-size: 14px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 2px #7a68b0; }
   #page button small { display: block; font-size: 12px; font-weight: 500; }
@@ -90,7 +101,7 @@
   .line select { min-height: 44px; max-width: 60%; padding: 0 10px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; }
   .world { display: contents; } .world table { font-size: 13px; } .world th { font-size: 12px; } .world th, .world td { padding-inline: 4px; } .world td:nth-child(2) { max-width: 92px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
   @media (max-width: 720px) { .world table { font-size: 12px; } .world th { font-size: 10.5px; } .world th, .world td { padding-inline: 2px; } .world td:nth-child(2) { max-width: 78px; } }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; } #page h2 { margin: 6px 0 0; font-size: 16px; color: #ffc65c; }
+  .pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; flex: none; } #page h2 { margin: 6px 0 0; font-size: 16px; color: #ffc65c; }
   .two { display: flex; gap: 6px; } #page .two button { min-width: 78px; padding: 3px 9px; text-align: center; font-size: 15px; } #page .two button[aria-pressed=true] { background: #ffb84d; color: #2a1605; }
   .line input { appearance: none; -webkit-appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: radial-gradient(circle at 16px 50%, #f4ecff 11px, transparent 12px) #4a3d75; }
   .line input:checked { background: radial-gradient(circle at 38px 50%, #2a1605 11px, transparent 12px) #ffb84d; }
@@ -100,6 +111,10 @@
   td { border-top: 1px solid #4a3d75; } .mine td { background: #ffb84d; color: #2a1605; font-weight: 700; }
   @media (max-width: 700px) { table { font-size: 13px; } th { font-size: 12px; } th, td { padding-inline: 4px; } #page .two button { min-width: 70px; padding-inline: 7px; } }
   #rank.yes { color: #7df5e6; font-weight: 700; } #list { width: min(100%, 420px); }
+  @media (max-height: 375px) { #page { gap: 5px; padding-block: 0; } #page button.small { min-height: 38px; } #screen { gap: 8px; } #screen h1 { font-size: 30px; } }
+  @media (max-height: 345px) { #page button { min-height: 40px; } #page button.small { min-height: 36px; } #page { gap: 4px; } #home { padding-block: 4px; } }
+  @media (max-width: 760px) { #screen .row { flex-wrap: nowrap; gap: 8px; } #screen .row button { padding: 0 14px; font-size: 16px; } }
+  @media (orientation: portrait) { #screen .row { flex-wrap: wrap; } }
   @media (max-height: 330px) { #page { gap: 4px; padding: 0 4px; } #home { padding-top: 4px; padding-bottom: 4px; } #page button.small { min-height: 34px; } #screen { gap: 6px; } #screen h1 { font-size: 26px; } #list { display: none; } }
   @media (prefers-reduced-motion: no-preference) {
     .drop #photo { animation: fall 1.5s cubic-bezier(.3, .7, .4, 1) both, sway 7s 1.5s ease-in-out infinite; }
@@ -124,7 +139,7 @@
 <p id="cross" data-t="cross" hidden></p>
 <div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=13" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=14" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -135,6 +150,15 @@
   <div class="row">
     <button id="go"></button>
     <button id="alt"></button>
+    <button id="share" hidden></button>
+  </div>
+</div>
+<div id="card" class="screen" role="dialog" aria-modal="true" aria-labelledby="share" hidden>
+  <img id="card-img" alt="">
+  <div>
+    <button id="card-send"></button>
+    <button id="card-save"></button>
+    <button id="card-close"></button>
   </div>
 </div>
 <div id="rotate" class="screen">
@@ -151,35 +175,36 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=13"></script>
-<script src="art.js?v=13"></script>
-<script src="beasts.js?v=13"></script>
-<script src="back.js?v=13"></script>
-<script src="paint.js?v=13"></script>
-<script src="cast.js?v=13"></script>
-<script src="intro.js?v=13"></script>
-<script src="climb.js?v=13"></script>
-<script src="finale.js?v=13"></script>
-<script src="map.js?v=13"></script>
-<script src="stage1.js?v=13"></script>
-<script src="stage2.js?v=13"></script>
-<script src="stage3.js?v=13"></script>
-<script src="stage4.js?v=13"></script>
-<script src="films.js?v=13"></script>
-<script src="stage5.js?v=13"></script>
-<script src="stage6.js?v=13"></script>
-<script src="stage7.js?v=13"></script>
-<script src="stage8.js?v=13"></script>
-<script src="stage9.js?v=13"></script>
-<script src="stage10.js?v=13"></script>
-<script src="sounds.js?v=13"></script>
-<script src="story.js?v=13"></script>
-<script src="music.js?v=13"></script>
-<script src="menu.js?v=13"></script>
-<script src="demo.js?v=13"></script>
-<script src="arena.js?v=13"></script>
-<script src="game.js?v=13"></script>
-<script src="install.js?v=13"></script>
-<script src="oyuncu.js?v=13" data-surum="V4"></script>
+<script src="lang.js?v=14"></script>
+<script src="art.js?v=14"></script>
+<script src="beasts.js?v=14"></script>
+<script src="back.js?v=14"></script>
+<script src="paint.js?v=14"></script>
+<script src="cast.js?v=14"></script>
+<script src="intro.js?v=14"></script>
+<script src="climb.js?v=14"></script>
+<script src="finale.js?v=14"></script>
+<script src="map.js?v=14"></script>
+<script src="stage1.js?v=14"></script>
+<script src="stage2.js?v=14"></script>
+<script src="stage3.js?v=14"></script>
+<script src="stage4.js?v=14"></script>
+<script src="films.js?v=14"></script>
+<script src="stage5.js?v=14"></script>
+<script src="stage6.js?v=14"></script>
+<script src="stage7.js?v=14"></script>
+<script src="stage8.js?v=14"></script>
+<script src="stage9.js?v=14"></script>
+<script src="stage10.js?v=14"></script>
+<script src="sounds.js?v=14"></script>
+<script src="story.js?v=14"></script>
+<script src="music.js?v=14"></script>
+<script src="menu.js?v=14"></script>
+<script src="demo.js?v=14"></script>
+<script src="arena.js?v=14"></script>
+<script src="paylas.js?v=14"></script>
+<script src="game.js?v=14"></script>
+<script src="install.js?v=14"></script>
+<script src="oyuncu.js?v=14" data-surum="V4"></script>
 </body>
 </html>

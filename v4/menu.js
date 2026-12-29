@@ -103,7 +103,9 @@ function showPage(p) {
     const hardest = nav(TXT.arena[0], startArena), how = nav(TXT.howTo, startDemo), pair = add(box, 'div', 'pair');
     add(pair, 'button', '', TXT.best, () => showPage('best'));
     add(pair, 'button', '', TXT.settings, () => showPage('settings'));
-    nav('Bölüm seç (test)', () => showPage('test'), 'small'); // GEÇİCİ: yayın bitince kaldırılacak
+    const last = add(box, 'div', 'pair'), swap = add(last, 'button', 'small', TXT.swap, () => window.switchPlayer?.());
+    if (window.playerName?.()) add(swap, 'small', '', playerName()); // şu an kim oynuyor
+    add(last, 'button', 'small', 'Bölüm seç (test)', () => showPage('test')); // GEÇİCİ: yayın bitince kaldırılacak
     start.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
     return;
   }

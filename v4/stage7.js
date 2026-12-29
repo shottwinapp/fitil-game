@@ -47,16 +47,16 @@ function shoutHalt(b) { // herkes aynı anda bağırmasın
   lastShout = clock; shoutNow(FOES[b.type].captain ? .75 : .6, b.x - player.x, FOES[b.type].captain ? .86 : .96 + (b.skin % 4) * .05);
 }
 function guardStep(dt) {
-  for (const b of foes) {
+  for (const b of foes) facing(b, () => {
     b.lost = Math.max(0, (b.lost || 0) - dt); b.look = Math.max(0, (b.look || 0) - dt); b.shout = Math.max(0, (b.shout || 0) - dt);
     if (!b.dx && !b.dy) b.dx = 1;
     const seen = canSpot(b); b.near = seen ? trail() : Math.max(0, (b.near || 0) - dt); // köşeyi dönünce bir süre daha izini sürer
-    if (!seen && !(b.hunt && b.near > 0)) continue;
+    if (!seen && !(b.hunt && b.near > 0)) return;
     const at = { x: Math.round(player.x), y: Math.round(player.y) };
     if (b.hunt) Object.assign(b.hunt, at);
     else if (!(b.hiss > 0)) { b.hiss = FOES[b.type].hiss; b.mark = at; b.shout = 1.3; whistle(.05); shoutHalt(b); }
     else b.mark = at;
-  }
+  });
 }
 function stepGuard(b, kind, dt, free) {
   if (b.hiss > 0) {

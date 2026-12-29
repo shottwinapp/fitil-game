@@ -249,12 +249,12 @@ const MILD = Object.fromEntries(Object.entries(HARD).map(([t, v]) => [t, Object.
 const LAKE_SAND = LEVELS[2].sand, HARD_SCORE = 1.5;
 let tough = true; // bu bölüm Zor sayılarla mı oynanıyor; en zor oyun hep öyle
 function setHard(n) {
-  tough = conf.hard || n === ARENA; // seçilen seviye her bölüm başında ve kayıttan dönünce uygulanır
+  tough = !duel && (conf.hard || n === ARENA); // savaşta hayvanlar hep Normal; seçilen seviye her bölüm başında ve kayıttan dönünce uygulanır
   for (const t in HARD) Object.assign(FOES[t], (tough ? HARD : MILD)[t]);
-  if (n === ARENA) fierce();
+  if (duel) tame(); else if (n === ARENA) fierce();
   LEVELS[2].sand = tough ? LAKE_SAND.filter(k => k !== '12,9' && k !== '1,9') : LAKE_SAND;
 }
-const earn = n => { score += Math.round(n * (tough ? HARD_SCORE : 1)); };
+const earn = n => { if (duel) return; score += Math.round(n * (tough ? HARD_SCORE : 1)); };
 
 /* ---------- Durum ---------- */
 let mode = 'menu'; // menu | play | pause | scene | won | over
@@ -271,7 +271,7 @@ let saved = store.get('save');
 if (!(saved && LEVELS[saved.floor] && saved.kit?.maxOrbs)) saved = null;
 let testing = false; // GEÇİCİ: bölüm seç (test) ile oynanırken kayıt ve rekorlar değişmez
 const inArena = () => floor === ARENA; // tek bölümlük oyun asıl oyunun kaydına dokunmaz
-function save(v) { if (inArena()) return; saved = v && { via: trip.via, easy, ...v }; if (!testing) store.set('save', saved); }
+function save(v) { if (inArena() || duel) return; saved = v && { via: trip.via, easy, ...v }; if (!testing) store.set('save', saved); }
 function saveRun() {
   if (mode !== 'play' && mode !== 'pause' || scene || lives < 1) return;
   save({ floor, kit, score: floorScore, run: { map: level.map.join(''), crystals: [...crystals], hidden: [...hidden], items: [...items], orbs, foes, exit, player, lives, score, timeLeft } });
@@ -318,11 +318,12 @@ function startFloor(n) {
   const vents = (level.vents || []).map(v => key(...v)), open = [];
   for (let y = 1; y < ROWS - 1; y++)
     for (let x = 1; x < COLS - 1; x++)
-      if (!isWall(x, y) && !START_FREE.includes(key(x, y)) && !level.grass?.includes(key(x, y)) && !level.meat?.includes(key(x, y)) && !vents.includes(key(x, y))) open.push([x, y]);
+      if (!isWall(x, y) && !(duel ? WAR_FREE : START_FREE).includes(key(x, y)) && !level.grass?.includes(key(x, y)) && !level.meat?.includes(key(x, y)) && !vents.includes(key(x, y))) open.push([x, y]);
   shuffle(open);
 
   // Düşmanlar başlangıçtan uzakta doğar
-  if (level.at) for (const [type, [x, y]] of Object.entries(level.at)) foes.push(newFoe(type, x, y));
+  if (duel) warFoes(open);
+  else if (level.at) for (const [type, [x, y]] of Object.entries(level.at)) foes.push(newFoe(type, x, y));
   else for (const type of tough ? [...level.foes, ...level.more || []] : level.foes) {
     const place = gap => open.find(([x, y]) => x + y > 9 && !isSand(x, y) && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > gap)), spot = place(3) || place(1);
     if (!spot) continue;
@@ -331,15 +332,15 @@ function startFloor(n) {
   }
   const free = open.filter(([x, y]) => !(inArena() && POND(x, y)) && foes.every(b => Math.abs(b.x - x) + Math.abs(b.y - y) > 1));
   for (const [x, y] of free.slice(0, level.crystals)) crystals.add(key(x, y));
-  crystals.add('3,1');
+  if (!duel) crystals.add('3,1');
 
   const spots = shuffle([...crystals]);
   // Kapı başlangıca çok yakın olmasın
   const door = spots.findIndex(k => { const [x, y] = k.split(',').map(Number); return x + y > 8; });
-  hidden.set(spots.splice(door, 1)[0], 'exit');
-  level.items.forEach((it, i) => hidden.set(spots[i], it));
+  if (!duel) hidden.set(spots.splice(door, 1)[0], 'exit');
+  (duel ? WAR_ITEMS : level.items).forEach((it, i) => hidden.set(spots[i], it));
 
-  player = { x: 1, y: 1, dx: 0, dy: 1, moving: false, slide: 0, safe: 2, ...kit };
+  player = duel ? duel.men[0] : { x: 1, y: 1, dx: 0, dy: 1, moving: false, slide: 0, safe: 2, ...kit };
   LANDS[level.land].reset?.();
   if (view.t) bakeArt();
 }
@@ -370,7 +371,7 @@ const buzz = ms => { if (navigator.vibrate) navigator.vibrate(ms); };
 function blockedForPlayer(x, y) {
   if (isWall(x, y) || crystals.has(key(x, y))) return true;
   const o = orbAt(x, y);
-  return !!o && o.solid;
+  return !!o && (duel ? Math.max(Math.abs(player.x - x), Math.abs(player.y - y)) >= .75 : o.solid); // savaşta herkes yalnızca üstünde durduğu bombadan çıkabilir
 }
 
 const toward = (v, target, d) => (Math.abs(target - v) <= d ? target : v + Math.sign(target - v) * d);
@@ -395,8 +396,9 @@ function movePlayer(dx, dy, dist) {
 function dropOrb() {
   if (mode !== 'play' && mode !== 'demo') return;
   const x = Math.round(player.x), y = Math.round(player.y);
-  if (orbs.length >= player.maxOrbs || orbAt(x, y) || (exit && exit.x === x && exit.y === y)) return;
-  orbs.push({ x, y, t: FUSE, solid: false });
+  if (player.out || (duel ? orbs.filter(o => o.by === player.n).length : orbs.length) >= player.maxOrbs || orbAt(x, y) || (exit && exit.x === x && exit.y === y)) return;
+  orbs.push({ x, y, t: FUSE, solid: false, ...(duel && { by: player.n, seen: duel.men.map(() => (conf.hard ? .1 : .3) + Math.random() * (conf.hard ? .35 : .8)) }) }); // seen: rakibin bombayı fark etme süresi
+  if (duel) player.bombs++;
   sfx.drop();
 }
 
@@ -408,21 +410,22 @@ function burst(x, y, color, n) {
 }
 
 function explode(orb) {
-  const queue = [orb];
+  const queue = [orb], me = player;
   orbs = orbs.filter(o => o !== orb);
   while (queue.length) {
     const o = queue.pop();
-    flames.set(key(o.x, o.y), { x: o.x, y: o.y, t: FLAME });
+    if (duel) player = duel.men[o.by]; // kutu ve hayvan bombanın sahibine yazılır
+    flames.set(key(o.x, o.y), { x: o.x, y: o.y, t: FLAME, by: o.by });
     if (level.bears) provoke(o.x, o.y);
     for (const [dx, dy] of DIRS) {
       for (let i = 1; i <= player.range; i++) {
         const x = o.x + dx * i, y = o.y + dy * i, k = key(x, y);
         if (isWall(x, y)) break;
-        flames.set(k, { x, y, t: FLAME, dx, dy });
+        flames.set(k, { x, y, t: FLAME, dx, dy, by: o.by });
         const other = orbAt(x, y);
         if (other) { orbs = orbs.filter(q => q !== other); queue.push(other); break; }
         if (crystals.delete(k)) {
-          earn(10);
+          earn(10); if (duel) player.boxes++;
           burst(x, y, LANDS[level.land]?.dust || '#ff8fcf', 6);
           const h = hidden.get(k);
           hidden.delete(k);
@@ -433,6 +436,7 @@ function explode(orb) {
       }
     }
   }
+  player = me;
   sfx.boom();
   buzz(35);
 }
@@ -443,16 +447,17 @@ function takeItem(type) {
   if (type === 'speed') player.speed = Math.min(5.4, player.speed + 0.7);
   if (type === 'life') lives++;
   if (type === 'shield') player.shield = true;
-  earn(50);
+  earn(50); if (duel) player.items++;
   sfx.item();
 }
 
-function hurt() {
+function hurt(cause) {
   if (player.safe > 0 || demo) return;
-  buzz(120);
+  if (!player.bot) buzz(120);
   sfx.hit();
   burst(player.x, player.y, '#ffb84d', 16);
-  if (player.shield) { player.shield = false; player.safe = 2; return; }
+  if (player.shield) { player.shield = player.spare > 0; player.spare--; player.safe = 2; return; }
+  if (duel) return fallMan(cause);
   loseLife();
 }
 
@@ -541,18 +546,9 @@ function stepFoe(b, dt) {
   b.tx = b.fx + b.dx; b.ty = b.fy + b.dy;
 }
 
-function update(dt) {
-  clock += dt;
-  timeLeft -= dt;
-  banner = Math.max(0, banner - dt);
-  if (timeLeft <= 0) {
-    timeLeft = level.time;
-    sfx.hit();
-    loseLife();
-    if (mode !== 'play') return;
-  }
+function walk(dt) { // kahramanın adımı; savaşta rakipleri stepBot yürütür
   player.safe = Math.max(0, player.safe - dt);
-
+  if (duel && player.bot) return stepBot(player, dt);
   const [dx, dy] = direction();
   player.moving = !!(dx || dy);
   if (player.moving) {
@@ -564,6 +560,28 @@ function update(dt) {
     movePlayer(player.dx, player.dy, player.speed * player.slide * .8 * dt);
     player.slide = Math.max(0, player.slide - dt * 2.6);
   }
+}
+function touch1() { // aldığı güç, kapı ve onu yakanlar
+  const pk = key(Math.round(player.x), Math.round(player.y));
+  const it = items.get(pk);
+  if (it) { items.delete(pk); takeItem(it.type); }
+  if (exit && !foes.length && Math.hypot(player.x - exit.x, player.y - exit.y) < 0.35) return finish('won');
+  const vents = level.vents || [], fire = flames.get(pk);
+  if (fire) hurt({ by: fire.by });
+  else if (foes.some(b => FOES[b.type].hits ? FOES[b.type].hits(b, player.x, player.y) : (!FOES[b.type].high || eagleHurts(b)) && Math.hypot(b.x - player.x, b.y - player.y) < FOES[b.type].reach)) hurt('beast');
+  else if (spores.some(q => q.t < SPORE_LIVE && key(q.x, q.y) === pk) || vents.some(v => key(...v) === pk && ventHot(v))) hurt('fire');
+}
+function update(dt) {
+  clock += dt;
+  timeLeft -= dt;
+  banner = Math.max(0, banner - dt);
+  if (timeLeft <= 0 && !duel) {
+    timeLeft = level.time;
+    sfx.hit();
+    loseLife();
+    if (mode !== 'play') return;
+  }
+  eachMan(() => walk(dt));
 
   const vents = level.vents || [];
   for (const o of orbs) {
@@ -580,7 +598,7 @@ function update(dt) {
 
   const before = foes.length;
   foes = foes.filter(b => {
-    stepFoe(b, dt);
+    facing(b, () => stepFoe(b, dt));
     if (FOES[b.type].dash) crawl(b);
     const mid = FOES[b.type].dash && midBody(b);
     const kind = FOES[b.type], hot = flames.get(key(Math.round(b.x), Math.round(b.y))) || mid && flames.get(key(Math.round(mid[0]), Math.round(mid[1])));
@@ -588,23 +606,19 @@ function update(dt) {
     b.safe = 1.6;
     burst(b.x, b.y, FOES[b.type].boss ? '#7fe6b4' : '#ffd9a0', 12);
     if (--b.hp > 0) { sfx.sting(); return true; }
-    earn(kind.score);
+    earn(kind.score); if (duel && duel.men[hot.by]) duel.men[hot.by].beasts++;
     kind.fall?.(b);
     return false;
   });
-  if (before && !foes.length) { spores = []; sfx.door(); }
+  if (before && !foes.length && !duel) { spores = []; sfx.door(); }
   if (level.sand) lakeStep(dt);
   if (level.bears) bearStep(dt);
   if (level.grass) prideStep(dt);
   LANDS[level.land].step?.(dt);
   if (!demo) { hissNear(dt); cryFar(dt); }
 
-  const pk = key(Math.round(player.x), Math.round(player.y));
-  const it = items.get(pk);
-  if (it) { items.delete(pk); takeItem(it.type); }
-  if (exit && !foes.length && Math.hypot(player.x - exit.x, player.y - exit.y) < 0.35) return finish('won');
-  if (flames.has(pk) || foes.some(b => FOES[b.type].hits ? FOES[b.type].hits(b, player.x, player.y) : (!FOES[b.type].high || eagleHurts(b)) && Math.hypot(b.x - player.x, b.y - player.y) < FOES[b.type].reach)
-    || spores.some(q => q.t < SPORE_LIVE && key(q.x, q.y) === pk) || vents.some(v => key(...v) === pk && ventHot(v))) hurt();
+  eachMan(touch1);
+  if (duel) warStep(dt);
 }
 
 /* ---------- Girdi ---------- */
@@ -698,6 +712,7 @@ function setMode(m) {
   mode = m;
   document.body.dataset.mode = m;
   if (m === 'pause') { audio?.suspend(); saveRun(); }
+  if (m === 'menu') duel = null;
   if (m !== 'play' && m !== 'pause') bandStop();
   if (m !== 'play') { stick = null; firePointer = null; held.length = 0; }
   $('home').hidden = m !== 'menu';
@@ -716,7 +731,7 @@ function setMode(m) {
   $('share').hidden = !end; $('share').textContent = TXT.share[0];
   if (end) makeCard(m === 'won'); else dropCard();
   $('title').textContent = title; $('go').textContent = go; $('alt').textContent = TXT.menu;
-  $('text').textContent = `${inArena() ? TXT.arena[1] : fill(TXT.stage, floor + 1)} · ${TXT.score} ${score}`;
+  $('text').textContent = duel ? `${duel.men.map(p => fighterName(p.id)).join(' – ')} · ${placeName(floor)}` : `${inArena() ? TXT.arena[1] : fill(TXT.stage, floor + 1)} · ${TXT.score} ${score}`;
   $('rank').hidden = $('list').hidden = !end;
   $('rank').textContent = myRank ? fill(TXT.rank, myRank) : TXT.noRank;
   $('rank').className = myRank ? 'yes' : '';
@@ -939,8 +954,8 @@ function drawFlame(g, f) {
 function drawPlayer(g) {
   const p = player;
   if (p.safe > 0 && Math.floor(clock * 10) % 2) g.globalAlpha = .4;
-  if (swims()) drawSwimmer(g);
-  else { disc(g, .5, .92, .28, .06, 'rgba(10,6,28,.5)'); hero(g, { dx: p.dx, dy: p.dy, step: p.moving ? Math.sin(clock * 16) : 0, t: clock }); }
+  if (swims()) duel ? fighterSwim(g, p.id) : drawSwimmer(g);
+  else { disc(g, .5, .92, .28, .06, 'rgba(10,6,28,.5)'); (duel ? (q, o) => fighterMini(q, p.id, o) : hero)(g, { dx: p.dx, dy: p.dy, step: p.moving ? Math.sin(clock * 16) : 0, t: clock }); }
   if (p.shield) {
     g.strokeStyle = '#9db0ff'; g.lineWidth = .05;
     g.beginPath(); g.arc(.5, .45, .58, 0, 6.2832); g.stroke();
@@ -981,25 +996,26 @@ function label(text, x, y, size, color, align, max) {
 function drawHud() {
   const lx = Math.max(12, view.l + 4), rx = view.w - Math.max(12, view.r), y = Math.max(28, view.oy + 28);
   const ly = Math.max(y, 82); // geri tuşunun altı
-  for (let i = 0; i < lives; i++) {
+  if (duel) warHud(lx, ly - 14);
+  for (let i = 0; i < (duel ? 0 : lives); i++) {
     heart(ctx, lx + 8 + i * 20, ly - 6, 8, '#ff5f80');
   }
-  label(String(score), lx, ly + 32, 20, '#f4ecff', 'left');
+  if (!duel) label(String(score), lx, ly + 32, 20, '#f4ecff', 'left');
   const side = view.ox - Math.max(12, view.l, view.r) - 6; // tahtanın yanında kalan yer
   const s = Math.max(0, Math.ceil(timeLeft));
   label(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rx, y + 52, 20, s <= 30 ? '#ff8a7a' : '#f4ecff', 'right');
-  label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
+  if (!duel) label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
   if (!demo && !(banner > 0 && mode === 'play')) { // en altta, kenar sırasının üstünde bölümün numarası ve adı
-    const t = view.t, size = Math.min(15, t * .42), cx = view.ox + t * COLS / 2, cy = Math.min(view.oy + t * (ROWS - .5), view.h - view.b - size * .8), name = inArena() ? TXT.arena[1] : `${fill(TXT.stage, floor + 1)}: ${TXT.levels[floor][0]}`;
+    const t = view.t, size = Math.min(15, t * .42), cx = view.ox + t * COLS / 2, cy = Math.min(view.oy + t * (ROWS - .5), view.h - view.b - size * .8), name = duel ? placeName(floor) : inArena() ? TXT.arena[1] : `${fill(TXT.stage, floor + 1)}: ${TXT.levels[floor][0]}`;
     ctx.font = `700 ${size}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
     const w = Math.min(ctx.measureText(name).width, t * (COLS - 3));
     box(ctx, cx - w / 2 - 12, cy - size * .8, w + 24, size * 1.6, size * .8, 'rgba(18,13,38,.85)');
     label(name, cx, cy + size * .35, size, '#ffd98a', 'center', w);
   }
   const boss = foes.find(b => FOES[b.type].boss);
-  if (boss) for (let i = 0; i < FOES[boss.type].hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
+  if (boss && !duel) for (let i = 0; i < FOES[boss.type].hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
   if (banner > 0 && mode === 'play') { // bölüm başında adı ve ipucu: en altta, Emrah'ın ve hayvanların önünü kapatmaz
-    const mid = view.ox + view.t * COLS / 2, wide = view.t * (COLS - 3), [name, hint] = inArena() ? TXT.arena.slice(1) : TXT.levels[floor], title = inArena() ? name : `${floor + 1}. ${name}`;
+    const mid = view.ox + view.t * COLS / 2, wide = view.t * (COLS - 3), [name, hint] = duel ? [placeName(floor), WAR().hint] : inArena() ? TXT.arena.slice(1) : TXT.levels[floor], title = duel || inArena() ? name : `${floor + 1}. ${name}`;
     const font = (n, s) => { ctx.font = `700 ${s}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; return ctx.measureText(n).width; };
     const w = Math.min(wide, Math.max(font(title, 18), font(hint, 14))) + 32, y = view.h - Math.max(4, view.b * .4) - 50;
     ctx.globalAlpha = Math.min(1, banner * 2.5);
@@ -1043,8 +1059,8 @@ function render() {
   for (const f of flames.values()) at(f.x, f.y, g => drawFlame(g, f));
   for (const q of spores) at(q.x, q.y, g => drawSpore(g, q));
   for (const b of foes) at(b.x, b.y, g => FOES[b.type].draw(g, b));
-  ctx.drawImage(glowArt, ox + (player.x - 1) * t, oy + (player.y - 1.1) * t, 3 * t, 3 * t);
-  at(player.x, player.y, drawPlayer);
+  if (!player.out) ctx.drawImage(glowArt, ox + (player.x - 1) * t, oy + (player.y - 1.1) * t, 3 * t, 3 * t);
+  if (duel) drawMen(); else at(player.x, player.y, drawPlayer);
   if (level.bears) at(player.x, player.y, sayDayi);
   for (const b of foes) if (FOES[b.type].over) at(b.x, b.y, g => FOES[b.type].over(g, b));
   if (LANDS[level.land]?.over) { ctx.save(); ctx.translate(ox, oy); ctx.scale(t, t); LANDS[level.land].over(ctx); ctx.restore(); }
@@ -1069,7 +1085,7 @@ function frame(now) {
     else skipText();
   }
   last = now;
-  while (acc >= STEP) { if (demo) demoStep(STEP); if (mode === 'play' || demo) update(STEP); acc -= STEP; }
+  while (acc >= STEP) { if (demo) demoStep(STEP); for (let i = duel ? duel.fast : 1; i-- && (mode === 'play' || demo);) update(STEP); acc -= STEP; }
   if (mode === 'play' && now - kept > 5000) { kept = now; saveRun(); } // uygulama birden kapansa da kaldığı yer durur
   bandStep();
   if (mode !== 'menu') render();

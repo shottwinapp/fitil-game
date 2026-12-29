@@ -100,7 +100,7 @@
   #page button.main { background: #ffb84d; color: #2a1605; }
   #page button.small { font-size: 14px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 2px #7a68b0; }
   #page button small { display: block; font-size: 12px; font-weight: 500; }
-  #page button.icon { display: grid; place-items: center; min-width: 44px; padding: 0 9px; font-size: 14px; } #page button.share { background: #24606e; } #page .head { gap: 8px; } #page .head .small { flex: 0 1 auto; padding: 0 10px; line-height: 1.15; text-align: center; }
+  #page button.icon { display: grid; place-items: center; min-width: 44px; padding: 0 9px; font-size: 14px; } #page button.war { background: #b3303f; } #page button.share { background: #24606e; } #page .head { gap: 8px; } #page .head .small { flex: 0 1 auto; padding: 0 10px; line-height: 1.15; text-align: center; }
   #page button:disabled { color: #a99bcb; background: #211840; }
   .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 16px; }
   .line select { min-height: 44px; max-width: 60%; padding: 0 10px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; }
@@ -121,7 +121,7 @@
   @media (max-height: 345px) { #page button { min-height: 40px; } #page button.small { min-height: 36px; } #page { gap: 4px; } #home { padding-block: 4px; } }
   @media (max-width: 760px) { #screen .row { flex-wrap: nowrap; gap: 8px; } #screen .row button { padding: 0 14px; font-size: 16px; } }
   @media (orientation: portrait) { #screen .row { flex-wrap: wrap; } }
-  @media (max-height: 330px) { #page { gap: 4px; padding: 0 4px; } #home { padding-top: 4px; padding-bottom: 4px; } #page button.small { min-height: 34px; } #screen { gap: 6px; } #screen h1 { font-size: 26px; } #list { display: none; } }
+  @media (max-height: 330px) { #page { gap: 4px; padding: 0 4px; } #page .pair button { min-height: 38px; padding-block: 0; font-size: 13.5px; line-height: 1.1; } #home { padding-top: 4px; padding-bottom: 4px; } #page button.small { min-height: 34px; } #screen { gap: 6px; } #screen h1 { font-size: 26px; } #list { display: none; } }
   @media (prefers-reduced-motion: no-preference) {
     .drop #photo { animation: fall 1.5s cubic-bezier(.3, .7, .4, 1) both, sway 7s 1.5s ease-in-out infinite; }
     .drop #page { animation: rise .5s .55s ease-out both; }
@@ -131,6 +131,26 @@
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
   button:active { transform: scale(.96); }
   button:focus-visible { outline: 3px solid #5fe3d6; outline-offset: 3px; }
+  #war { z-index: 6; justify-content: flex-start; gap: clamp(6px, 2vh, 14px); overflow: hidden; background: radial-gradient(circle at 50% 0, #6b3a6e, #2a1c4e 60%, #120d26);
+    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  @media (orientation: portrait) { #war { display: none; } }
+  .war-head { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; } .war-head h1 { flex: 1; min-width: 0; font-size: clamp(20px, 6.6vh, 32px); line-height: 1.1; text-align: left; }
+  #war button { border: 0; color: #f4ecff; font: inherit; } .war-back { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #2c2150; } .war-back svg { display: block; margin: auto; }
+  #war .war-go { flex: none; min-height: 44px; padding: 0 22px; border-radius: 13px; background: #ffb84d; color: #2a1605; font-size: 18px; font-weight: 700; } #war .war-go.plain { background: #2c2150; color: #f4ecff; font-size: 15px; padding: 0 14px; }
+  .war-body { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2.4vw, 24px); }
+  .war-card { flex: 1 1 0; max-width: 270px; max-height: 100%; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 18px; background: #2c2150; box-shadow: 0 10px 26px rgba(0, 0, 0, .4), inset 0 0 0 2px #7a68b0; }
+  .war-card canvas { display: block; width: 100%; min-height: 0; flex: 1 1 auto; aspect-ratio: 22 / 15; object-fit: cover; } .war-card b { flex: none; display: grid; place-items: center; min-height: 52px; padding: 6px 10px; font-size: 17px; line-height: 1.2; }
+  #war[data-page=duel] .war-body { flex-direction: column; align-items: stretch; gap: clamp(3px, 1.2vh, 8px); } #war h2 { flex: none; margin: 0; font-size: 15px; line-height: 1.2; color: #ffc65c; text-align: left; }
+  .strip { flex: 1 1 0; min-height: 0; max-height: 150px; display: flex; gap: 8px; overflow-x: auto; touch-action: pan-x; overscroll-behavior: contain; scrollbar-width: none; padding: 3px; } .strip::-webkit-scrollbar { display: none; }
+  .strip button { flex: 0 0 clamp(92px, 14vw, 128px); min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 12px; background: #2c2150; } .strip canvas { display: block; width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; object-position: 50% 30%; }
+  .strip span { flex: none; display: grid; place-items: center; min-height: 30px; padding: 1px 4px; font-size: 12px; font-weight: 600; line-height: 1.1; } .strip button[aria-pressed=true] { box-shadow: 0 0 0 3px #ffb84d; } #war .strip button[aria-pressed=true] span { background: #ffb84d; color: #2a1605; }
+  #war[data-page=cup] .war-body { align-items: stretch; gap: clamp(8px, 1.8vw, 20px); } .round { flex: 1 1 0; min-width: 0; max-width: 118px; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; } .round.mid { flex-grow: 1.25; justify-content: center; align-items: center; gap: 4px; } .mid small { font-size: 12px; line-height: 1.15; color: #ffd98a; }
+  .match { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-around; align-items: center; gap: 3px; } .match.tied { padding-right: 6px; border-right: 3px solid #a07ad0; border-radius: 0 12px 12px 0; } .match.tied.right { padding: 0 0 0 6px; border-right: 0; border-left: 3px solid #a07ad0; border-radius: 12px 0 0 12px; }
+  .slot { flex: 0 1 78px; min-height: 0; width: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; background: #2c2150; box-shadow: inset 0 0 0 1px #7a68b0; } .slot.top { width: 100%; flex-basis: 104px; box-shadow: 0 0 0 3px #ffb84d; } .slot canvas { display: block; width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; object-position: 50% 30%; }
+  .slot span { flex: none; font-size: 11.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; } .slot.me span { background: #ffb84d; color: #2a1605; } .slot.lost { opacity: .38; } .gold { width: 38px; height: 42px; flex: none; }
+  .happy { flex: 0 1 auto; height: 100%; max-height: 330px; max-width: 34%; border-radius: 18px; object-fit: cover; } .stats { flex: 1 1 0; min-width: 0; max-width: 560px; max-height: 100%; overflow-y: auto; touch-action: pan-y; } .stats p { margin-bottom: 4px; color: #ffd98a; font-size: 14px; text-align: left; }
+  .stats table { font-size: 15px; } .stats th { font-size: 12px; text-align: center; padding-inline: 3px; } .stats td { text-align: center; padding: clamp(4px, 1.6vh, 9px) 3px; } .stats td:first-child { display: flex; align-items: center; gap: 7px; text-align: left; white-space: normal; line-height: 1.15; } .stats td canvas { flex: none; width: 34px; height: 34px; border-radius: 9px; } .stats td b { display: block; } .stats td small { font-size: 11px; font-weight: 500; } .stats .lost td { color: #cfc2ee; }
+  @media (max-width: 640px) { .war-head h1 { font-size: 17px; } .happy { max-width: 27%; } .stats table { font-size: 13px; } .stats th { font-size: 9.5px; letter-spacing: -.03em; padding-inline: 1px; } .stats td { padding: 3px 1px; } .stats td canvas { width: 26px; height: 26px; } .stats td small { font-size: 9.5px; } .stats td:first-child { gap: 4px; } .stats p { margin-bottom: 0; font-size: 12px; } .slot span { font-size: 10.5px; letter-spacing: -.02em; padding: 0 1px; } }
   #rotate { display: none; background: #120d26; z-index: 5; }
   @media (orientation: portrait) { #rotate { display: flex; } }
 </style>
@@ -147,7 +167,7 @@
   <div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
 </div>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=18" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=19" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -183,36 +203,39 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=18"></script>
-<script src="art.js?v=18"></script>
-<script src="beasts.js?v=18"></script>
-<script src="back.js?v=18"></script>
-<script src="paint.js?v=18"></script>
-<script src="cast.js?v=18"></script>
-<script src="intro.js?v=18"></script>
-<script src="climb.js?v=18"></script>
-<script src="finale.js?v=18"></script>
-<script src="map.js?v=18"></script>
-<script src="stage1.js?v=18"></script>
-<script src="stage2.js?v=18"></script>
-<script src="stage3.js?v=18"></script>
-<script src="stage4.js?v=18"></script>
-<script src="films.js?v=18"></script>
-<script src="stage5.js?v=18"></script>
-<script src="stage6.js?v=18"></script>
-<script src="stage7.js?v=18"></script>
-<script src="stage8.js?v=18"></script>
-<script src="stage9.js?v=18"></script>
-<script src="stage10.js?v=18"></script>
-<script src="sounds.js?v=18"></script>
-<script src="story.js?v=18"></script>
-<script src="music.js?v=18"></script>
-<script src="menu.js?v=18"></script>
-<script src="demo.js?v=18"></script>
-<script src="arena.js?v=18"></script>
-<script src="paylas.js?v=18"></script>
-<script src="game.js?v=18"></script>
-<script src="install.js?v=18"></script>
-<script src="oyuncu.js?v=18" data-surum="V4"></script>
+<script src="lang.js?v=19"></script>
+<script src="art.js?v=19"></script>
+<script src="beasts.js?v=19"></script>
+<script src="back.js?v=19"></script>
+<script src="paint.js?v=19"></script>
+<script src="cast.js?v=19"></script>
+<script src="intro.js?v=19"></script>
+<script src="climb.js?v=19"></script>
+<script src="finale.js?v=19"></script>
+<script src="map.js?v=19"></script>
+<script src="stage1.js?v=19"></script>
+<script src="stage2.js?v=19"></script>
+<script src="stage3.js?v=19"></script>
+<script src="stage4.js?v=19"></script>
+<script src="films.js?v=19"></script>
+<script src="stage5.js?v=19"></script>
+<script src="stage6.js?v=19"></script>
+<script src="stage7.js?v=19"></script>
+<script src="stage8.js?v=19"></script>
+<script src="stage9.js?v=19"></script>
+<script src="stage10.js?v=19"></script>
+<script src="sounds.js?v=19"></script>
+<script src="story.js?v=19"></script>
+<script src="music.js?v=19"></script>
+<script src="menu.js?v=19"></script>
+<script src="demo.js?v=19"></script>
+<script src="arena.js?v=19"></script>
+<script src="paylas.js?v=19"></script>
+<script src="rakipler.js?v=19"></script>
+<script src="savas.js?v=19"></script>
+<script src="turnuva.js?v=19"></script>
+<script src="game.js?v=19"></script>
+<script src="install.js?v=19"></script>
+<script src="oyuncu.js?v=19" data-surum="V4"></script>
 </body>
 </html>

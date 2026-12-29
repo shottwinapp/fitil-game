@@ -130,14 +130,15 @@ function showPage(p) {
     const row = () => add(box, 'div', 'pair'), put = (r, text, click, cls = '') => add(r, 'button', cls, text, click);
     iconButton(head, GEAR, TXT.settings, () => showPage('settings')); iconButton(head, NODES, tell()[0], shareGame, 'share');
     let r = row();
-    const hardest = put(r, TXT.arena[0], startArena), how = put(r, TXT.howTo, startDemo);
+    const war = put(r, WAR().war, () => openWar('war'), 'war'), hardest = put(r, TXT.arena[0], startArena);
     r = row();
+    const how = put(r, TXT.howTo, startDemo);
     put(r, TXT.best, () => showPage('best'));
-    put(r, 'Test', () => showPage('test')); // GEÇİCİ: yayın bitince kaldırılacak
     r = row();
     const swap = put(r, TXT.swap, () => window.switchPlayer?.(), 'small');
     if (window.playerName?.()) add(swap, 'small', '', playerName()); // şu an kim oynuyor
-    start.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
+    put(r, 'Test', () => showPage('test'), 'small'); // GEÇİCİ: yayın bitince kaldırılacak
+    start.disabled = war.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
     return;
   }
   if (p === 'best') {

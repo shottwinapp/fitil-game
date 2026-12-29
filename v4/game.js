@@ -795,6 +795,12 @@ function newGame() {
   save({ floor: 0, kit, score: 0 });
   tellStory();
 }
+function retry() { // bölümün filmi yeniden açılır, başlama tuşu beklemeden çıkar
+  const n = floor + 1;
+  if (!seen.includes(n)) seen.push(n); // kayıttan dönen oyuncu bu filmi görmüştü
+  save({ floor, kit, score: floorScore }); // filmdeyken menüye dönerse bölüm kaybolmasın
+  stageFilm(n);
+}
 function testStage(n) { // GEÇİCİ: bölümün başındaki yürüyüşe ve filme atlar
   testing = true; easy = !conf.hard;
   if (!n) return newGame();
@@ -804,8 +810,8 @@ function testStage(n) { // GEÇİCİ: bölümün başındaki yürüyüşe ve fil
 $('go').addEventListener('click', () => {
   $('go').blur();
   if (mode === 'pause') return resume();
-  if (mode === 'over') { unlockAudio(); startFloor(floor); return setMode('play'); }
-  inArena() ? startArena() : newGame();
+  if (inArena()) return startArena();
+  mode === 'over' ? retry() : newGame();
 });
 function toMenu() { // kaldığı yer kaydedilir, menüden devam edilir
   saveRun();

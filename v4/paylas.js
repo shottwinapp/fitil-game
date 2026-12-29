@@ -16,11 +16,11 @@ function drawCard(d) { // d: {won, f: bölüm, arena, s: skor, hard, n: isim, pl
   const back = g.createLinearGradient(0, CARD_TOP, 0, CARD_H);
   back.addColorStop(0, '#3b2566'); back.addColorStop(1, '#150e2c');
   g.fillStyle = back; g.fillRect(0, 0, CARD_W, CARD_H);
-  // Sahne: filmin sinema bantları ve alt yazısı dışarıda kalır
-  const film = document.createElement('canvas'), h = Math.ceil(CARD_TOP / .79), [name, t] = d.won ? ['finale', 4.4] : [`stage${d.arena ? 10 : d.f}`, CARD_AT[d.arena ? 9 : d.f - 1]];
+  // Sahne: kişiler büyük görünsün diye resmin üstünden ve altından biraz kesilir
+  const film = document.createElement('canvas'), h = Math.ceil(CARD_TOP * SCENE_TALL / 7.1), [name, t] = d.won ? ['finale', 4.4] : [`stage${d.arena ? 10 : d.f}`, CARD_AT[d.arena ? 9 : d.f - 1]];
   film.width = CARD_W; film.height = h;
-  drawScene(film.getContext('2d'), CARD_W, h, name, t);
-  g.drawImage(film, 0, Math.ceil(h * .07) + 1, CARD_W, Math.floor(h * .79) - 2, 0, 0, CARD_W, CARD_TOP);
+  scenePic(film.getContext('2d'), CARD_W, h, name, t);
+  g.drawImage(film, 0, h * .7 / SCENE_TALL, CARD_W, CARD_TOP, 0, 0, CARD_W, CARD_TOP);
   g.fillStyle = '#ffb84d'; g.fillRect(0, CARD_TOP, CARD_W, 8);
   g.font = '800 46px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const w = g.measureText(GAME.name).width + 56;

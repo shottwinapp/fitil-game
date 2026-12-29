@@ -156,7 +156,7 @@ const BEAR_SHOTS = [
   (g, W, t) => { // selam verir, dayı sakin kalır
     const hi = settle(t, 2.8, 3.2), nod = Math.sin(Math.max(0, Math.min(1, (t - 3.6) / .8)) * 6.28) * .04;
     bridge(g, W, t, { z: 1.24, fx: 0, fy: 4.4, x: .2, y: -.35 }, () => { filmBear(g, 'dayi', 2.1, 3.6 * (1 + nod), { t, step: Math.sin(t * 2) * .4, dayi: true }); actorCel(g, 'emrah', -1.5, BEAR_AT, 2.8, emrahCel, { t, flow: -.2, head: -.06, pose: blend(EM.stand, { ...EM.cheer, rh: [54 + Math.sin(t * 9) * 8, -190] }, Math.min(1, hi)), face: { ...CALM, look: 1, up: .5, smile: .9, open: .3 } }, SUN, BEAR_AT);
-      g.save(); g.translate(-1.6, 1.9); g.scale(1.25, 1.25); balloon(g, TXT.uncle, ease(t, 3, 3.25)); g.restore(); });
+      g.save(); g.translate(-2.75, 2.75); g.scale(1.25, 1.25); balloon(g, TXT.uncle, ease(t, 3, 3.25)); g.restore(); });
   },
   (g, W, t) => { // yanında bomba patlayınca kızar
     const b = t - 5.5, mad = b > .25, jolt = b > 0 && b < .9 ? Math.sin(t * 65) * .06 : 0;

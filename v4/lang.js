@@ -27,7 +27,7 @@ const WORDS = {
     climb1: ['1. kat geçildi! Pınar’a 2 kat kaldı.'], climb2: ['2. kat geçildi! Pınar hemen yukarıda.'],
     finale: ['Ejderha yenildi, geriye son kilit kaldı.', 'Emrah kilidi çözdü!', 'Pınar: “Kalbin çok hızlı atıyor, Emrah.”', 'Ve Işık Ülkesi’ne yeniden sabah oldu. SON'],
     road: 'Pınar’a giden yol', stage: '{n}. bölüm', setOff: 'Yola çık',
-    fight: ['Yılanlarla dans', 'Kartallardan saklan', 'Balıklara yem olma', 'Ayıya dayı de', 'Aslanlarla savaş, tabi yapabilirsen!', 'Kurtlarla beraber ulu', 'Muhafızları atlat!', 'Şövalyelere boyun eğdir', 'Ejderha Terbiyecisine Dönüş', 'Gel bakalım Baba Ejderha!'],
+    fight: ['Yılanlarla dans', 'Kartallara meydan oku', 'Balıklarla mücadele et', 'Ayıya dayı de', 'Aslanlarla savaş, tabi yapabilirsen!', 'Kurtlara meydan oku', 'Muhafız dolu odaya dal', 'Şövalyelere meydan oku', 'Ejderhalardan korkma, gir içeri', 'Gel bakalım Baba Ejderha!'],
     cross: 'Nehri yüzerek mi, köprüden mi geçmek istersin?', fall: ['Ayı Emrah’ı köprüden attı!', 'Artık balıkların arasından yüzmek zorunda.'],
     uncle: 'Dayı!',
     stages: ['Yılanlarla dans', 'Kartallar yüksekten uçar', 'Büyük balık küçük balığı yutar', 'Ayıya dayı de', 'Ormanın kralı', 'Kurtlar sofrası', 'Muhafız alayı', 'Rodos şövalyeleri', 'Ateş bacayı sardı', 'Son nefes'],
@@ -62,7 +62,7 @@ const WORDS = {
     climb1: ['Floor 1 cleared! 2 floors left to Pınar.'], climb2: ['Floor 2 cleared! Pınar is just above.'],
     finale: ['The dragon is beaten, only the last lock is left.', 'Emrah opened the lock!', 'Pınar: “Your heart is beating so fast, Emrah.”', 'And morning came again to the Land of Light. THE END'],
     road: 'The road to Pınar', stage: 'Stage {n}', setOff: 'Set off',
-    fight: ['Dance with the snakes', 'Hide from the eagles', 'Don’t be fish food', 'Call the bear uncle', 'Fight the lions, if you can!', 'Howl with the wolves', 'Slip past the guards!', 'Make the knights bow', 'Return to the Dragon Tamer', 'Come on then, Papa Dragon!'],
+    fight: ['Dance with the snakes', 'Challenge the eagles', 'Battle the fish', 'Call the bear uncle', 'Fight the lions, if you can!', 'Challenge the wolves', 'Storm the room full of guards', 'Challenge the knights', 'Don’t fear the dragons, go in', 'Come on then, Papa Dragon!'],
     cross: 'Will you swim across or take the bridge?', fall: ['The bear threw Emrah off the bridge!', 'Now he has to swim among the fish.'],
     uncle: 'Uncle!',
     stages: ['Dance with snakes', 'Eagles fly high', 'Big fish eats small fish', 'Call the bear uncle', 'King of the forest', 'Wolves’ feast', 'Guard regiment', 'Knights of Rhodes', 'The chimney is on fire', 'Last breath'],
@@ -97,7 +97,7 @@ const WORDS = {
     climb1: ['Etage 1 geschafft! Noch 2 Etagen bis Pınar.'], climb2: ['Etage 2 geschafft! Pınar ist gleich oben.'],
     finale: ['Der Drache ist besiegt, nur ein Schloss bleibt noch.', 'Emrah hat das Schloss geöffnet!', 'Pınar: „Dein Herz schlägt so schnell, Emrah.“', 'Und im Land des Lichts wurde es wieder Morgen. ENDE'],
     road: 'Der Weg zu Pınar', stage: 'Etappe {n}', setOff: 'Aufbrechen',
-    fight: ['Tanz mit den Schlangen', 'Versteck dich vor den Adlern', 'Werd kein Fischfutter', 'Sag Onkel zum Bären', 'Kämpf mit den Löwen, wenn du kannst!', 'Heul mit den Wölfen', 'Trickse die Wachen aus!', 'Zwing die Ritter in die Knie', 'Rückkehr zum Drachenbändiger', 'Komm nur her, Papa Drache!'],
+    fight: ['Tanz mit den Schlangen', 'Fordere die Adler heraus', 'Kämpf mit den Fischen', 'Sag Onkel zum Bären', 'Kämpf mit den Löwen, wenn du kannst!', 'Fordere die Wölfe heraus', 'Stürm den Raum voller Wachen', 'Fordere die Ritter heraus', 'Keine Angst vor Drachen, geh rein', 'Komm nur her, Papa Drache!'],
     cross: 'Willst du schwimmen oder über die Brücke gehen?', fall: ['Der Bär hat Emrah von der Brücke geworfen!', 'Jetzt muss er durch die Fische schwimmen.'],
     uncle: 'Onkel!',
     stages: ['Tanz mit den Schlangen', 'Adler fliegen hoch', 'Große Fische fressen kleine', 'Sag Onkel zum Bären', 'König des Waldes', 'Festmahl der Wölfe', 'Wachregiment', 'Ritter von Rhodos', 'Feuer im Kamin', 'Letzter Atemzug'],
@@ -132,7 +132,7 @@ const WORDS = {
     climb1: ['Étage 1 terminé ! Encore 2 étages jusqu’à Pınar.'], climb2: ['Étage 2 terminé ! Pınar est juste au-dessus.'],
     finale: ['Le dragon est vaincu, il reste une dernière serrure.', 'Emrah a ouvert la serrure !', 'Pınar : « Ton cœur bat si vite, Emrah. »', 'Et le matin revint au Pays de la Lumière. FIN'],
     road: 'Le chemin vers Pınar', stage: 'Étape {n}', setOff: 'En route',
-    fight: ['Danse avec les serpents', 'Cache-toi des aigles', 'Ne nourris pas les poissons', 'Dis tonton à l’ours', 'Combats les lions, si tu peux !', 'Hurle avec les loups', 'Sème les gardes !', 'Fais plier les chevaliers', 'Retour au dompteur de dragons', 'Viens donc, Papa Dragon !'],
+    fight: ['Danse avec les serpents', 'Défie les aigles', 'Affronte les poissons', 'Dis tonton à l’ours', 'Combats les lions, si tu peux !', 'Défie les loups', 'Fonce dans la salle des gardes', 'Défie les chevaliers', 'N’aie pas peur des dragons, entre', 'Viens donc, Papa Dragon !'],
     cross: 'Tu traverses à la nage ou par le pont ?', fall: ['L’ours a jeté Emrah du pont !', 'Il doit maintenant nager parmi les poissons.'],
     uncle: 'Tonton !',
     stages: ['Danse avec les serpents', 'Les aigles volent haut', 'Le gros poisson mange le petit', 'Dis tonton à l’ours', 'Le roi de la forêt', 'Le festin des loups', 'Le régiment des gardes', 'Les chevaliers de Rhodes', 'Le feu à la cheminée', 'Dernier souffle'],
@@ -167,7 +167,7 @@ const WORDS = {
     climb1: ['¡Piso 1 superado! Quedan 2 pisos hasta Pınar.'], climb2: ['¡Piso 2 superado! Pınar está justo arriba.'],
     finale: ['El dragón ha caído, solo queda la última cerradura.', '¡Emrah abrió la cerradura!', 'Pınar: «Tu corazón late muy rápido, Emrah.»', 'Y volvió a amanecer en el País de la Luz. FIN'],
     road: 'El camino hacia Pınar', stage: 'Etapa {n}', setOff: 'En marcha',
-    fight: ['Baila con las serpientes', 'Escóndete de las águilas', 'No seas comida de peces', 'Llama tío al oso', 'Lucha con los leones, ¡si puedes!', 'Aúlla con los lobos', '¡Burla a los guardias!', 'Doblega a los caballeros', 'Regreso al domador de dragones', '¡Ven aquí, Papá Dragón!'],
+    fight: ['Baila con las serpientes', 'Desafía a las águilas', 'Lucha contra los peces', 'Llama tío al oso', 'Lucha con los leones, ¡si puedes!', 'Desafía a los lobos', 'Irrumpe en la sala de guardias', 'Desafía a los caballeros', 'No temas a los dragones, entra', '¡Ven aquí, Papá Dragón!'],
     cross: '¿Cruzas nadando o por el puente?', fall: ['¡El oso tiró a Emrah del puente!', 'Ahora tiene que nadar entre los peces.'],
     uncle: '¡Tío!',
     stages: ['Baile con serpientes', 'Las águilas vuelan alto', 'El pez grande se come al chico', 'Llama tío al oso', 'El rey del bosque', 'Banquete de lobos', 'Regimiento de guardias', 'Los caballeros de Rodas', 'Arde la chimenea', 'Último aliento'],
@@ -202,7 +202,7 @@ const WORDS = {
     climb1: ['Piso 1 concluído! Faltam 2 pisos até Pınar.'], climb2: ['Piso 2 concluído! Pınar está mesmo em cima.'],
     finale: ['O dragão foi vencido, falta a última fechadura.', 'Emrah abriu a fechadura!', 'Pınar: “O teu coração bate tão depressa, Emrah.”', 'E voltou a amanhecer no País da Luz. FIM'],
     road: 'O caminho até Pınar', stage: 'Etapa {n}', setOff: 'A caminho',
-    fight: ['Dança com as serpentes', 'Esconde-te das águias', 'Não sejas comida de peixe', 'Chama tio ao urso', 'Luta com os leões, se conseguires!', 'Uiva com os lobos', 'Engana os guardas!', 'Faz os cavaleiros ajoelhar', 'Regresso ao domador de dragões', 'Vem cá, Papá Dragão!'],
+    fight: ['Dança com as serpentes', 'Desafia as águias', 'Luta contra os peixes', 'Chama tio ao urso', 'Luta com os leões, se conseguires!', 'Desafia os lobos', 'Invade a sala cheia de guardas', 'Desafia os cavaleiros', 'Não temas os dragões, entra', 'Vem cá, Papá Dragão!'],
     cross: 'Atravessas a nado ou pela ponte?', fall: ['O urso atirou o Emrah da ponte!', 'Agora tem de nadar entre os peixes.'],
     uncle: 'Tio!',
     stages: ['Dança com serpentes', 'As águias voam alto', 'O peixe grande come o pequeno', 'Chama tio ao urso', 'O rei da floresta', 'Banquete dos lobos', 'Regimento da guarda', 'Os cavaleiros de Rodes', 'Fogo na chaminé', 'Último suspiro'],
@@ -237,7 +237,7 @@ const WORDS = {
     climb1: ['Piano 1 superato! Mancano 2 piani a Pınar.'], climb2: ['Piano 2 superato! Pınar è proprio di sopra.'],
     finale: ['Il drago è sconfitto, resta l’ultima serratura.', 'Emrah ha aperto la serratura!', 'Pınar: “Il tuo cuore batte così forte, Emrah.”', 'E tornò il mattino nella Terra della Luce. FINE'],
     road: 'La strada verso Pınar', stage: 'Tappa {n}', setOff: 'In cammino',
-    fight: ['Danza con i serpenti', 'Nasconditi dalle aquile', 'Non farti mangiare dai pesci', 'Chiama zio l’orso', 'Combatti i leoni, se ci riesci!', 'Ulula con i lupi', 'Semina le guardie!', 'Fa’ inchinare i cavalieri', 'Ritorno al domatore di draghi', 'Vieni qui, Papà Drago!'],
+    fight: ['Danza con i serpenti', 'Sfida le aquile', 'Combatti contro i pesci', 'Chiama zio l’orso', 'Combatti i leoni, se ci riesci!', 'Sfida i lupi', 'Irrompi nella sala delle guardie', 'Sfida i cavalieri', 'Non temere i draghi, entra', 'Vieni qui, Papà Drago!'],
     cross: 'Attraversi a nuoto o sul ponte?', fall: ['L’orso ha buttato Emrah giù dal ponte!', 'Ora deve nuotare tra i pesci.'],
     uncle: 'Zio!',
     stages: ['Danza con i serpenti', 'Le aquile volano alto', 'Il pesce grande mangia il piccolo', 'Chiama zio l’orso', 'Il re della foresta', 'Il banchetto dei lupi', 'Reggimento di guardia', 'I cavalieri di Rodi', 'Fuoco nel camino', 'Ultimo respiro'],
@@ -272,7 +272,7 @@ const WORDS = {
     climb1: ['Etage 1 gehaald! Nog 2 etages tot Pınar.'], climb2: ['Etage 2 gehaald! Pınar is vlak boven je.'],
     finale: ['De draak is verslagen, alleen het laatste slot nog.', 'Emrah heeft het slot geopend!', 'Pınar: “Je hart klopt zo snel, Emrah.”', 'En het werd weer ochtend in het Land van Licht. EINDE'],
     road: 'De weg naar Pınar', stage: 'Etappe {n}', setOff: 'Op pad',
-    fight: ['Dans met de slangen', 'Verstop je voor de adelaars', 'Word geen visvoer', 'Noem de beer oom', 'Vecht met de leeuwen, als je kunt!', 'Huil met de wolven', 'Glip langs de wachters!', 'Laat de ridders buigen', 'Terug naar de drakentemmer', 'Kom maar op, Papa Draak!'],
+    fight: ['Dans met de slangen', 'Daag de adelaars uit', 'Vecht met de vissen', 'Noem de beer oom', 'Vecht met de leeuwen, als je kunt!', 'Daag de wolven uit', 'Bestorm de kamer vol wachters', 'Daag de ridders uit', 'Wees niet bang voor draken, ga naar binnen', 'Kom maar op, Papa Draak!'],
     cross: 'Ga je zwemmen of over de brug?', fall: ['De beer gooide Emrah van de brug!', 'Nu moet hij tussen de vissen zwemmen.'],
     uncle: 'Oom!',
     stages: ['Dans met slangen', 'Adelaars vliegen hoog', 'Grote vis eet kleine vis', 'Noem de beer oom', 'Koning van het bos', 'Wolvenmaal', 'Garderegiment', 'Ridders van Rhodos', 'Brand in de schoorsteen', 'Laatste adem'],
@@ -307,7 +307,7 @@ const WORDS = {
     climb1: ['Этаж 1 пройден! До Пынар ещё 2 этажа.'], climb2: ['Этаж 2 пройден! Пынар совсем рядом, наверху.'],
     finale: ['Дракон побеждён, остался последний замок.', 'Эмрах открыл замок!', 'Пынар: «Твоё сердце так быстро бьётся, Эмрах».', 'И в Страну Света снова пришло утро. КОНЕЦ'],
     road: 'Дорога к Пынар', stage: 'Этап {n}', setOff: 'В путь',
-    fight: ['Танцуй со змеями', 'Спрячься от орлов', 'Не стань кормом для рыб', 'Зови медведя дядей', 'Бой со львами, если сможешь!', 'Вой с волками', 'Обхитри стражу!', 'Склони рыцарей', 'Возвращение к укротителю драконов', 'Ну давай, Папа Дракон!'],
+    fight: ['Танцуй со змеями', 'Брось вызов орлам', 'Сразись с рыбами', 'Зови медведя дядей', 'Бой со львами, если сможешь!', 'Брось вызов волкам', 'Ворвись в зал, полный стражи', 'Брось вызов рыцарям', 'Не бойся драконов, входи', 'Ну давай, Папа Дракон!'],
     cross: 'Переплывёшь реку или пойдёшь по мосту?', fall: ['Медведь сбросил Эмраха с моста!', 'Теперь ему придётся плыть среди рыб.'],
     uncle: 'Дядя!',
     stages: ['Танец со змеями', 'Орлы летают высоко', 'Большая рыба ест малую', 'Зови медведя дядей', 'Король леса', 'Волчий пир', 'Полк стражи', 'Рыцари Родоса', 'Огонь в дымоходе', 'Последний вздох'],
@@ -334,12 +334,28 @@ function pickLang() {
 }
 pickLang();
 const fill = (s, n) => s.replace('{n}', n);
-// Uzun cümle dar ekrana sığmazsa yazı küçülür
-function caption(g, text, w, h) {
-  const font = s => `600 ${s}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
-  let size = Math.round(Math.min(h * .058, w * .036));
-  g.font = font(size);
-  const long = g.measureText(text).width / (w * .92);
-  if (long > 1) g.font = font(size / long);
-  g.textAlign = 'center'; g.fillStyle = '#fff4dc'; g.fillText(text, w / 2, h * .94);
+// Film yazısı resmin üstünde, koyu bir zeminde durur. Uzun cümle iki satıra bölünür, yine sığmazsa küçülür.
+// pad: {top, bottom: güvenli kenarlar, side: iki yanda tuşlara kalan yer, low: altta dursun}. Yazının alt kenarını döndürür
+function caption(g, text, w, h, { top = 0, bottom = 0, side = 66, low = false } = {}) {
+  if (!text) return Math.max(12, top);
+  let size = Math.round(Math.max(15, Math.min(h * .05, w * .034))), rows;
+  const room = w - side * 2 - 32;
+  for (;; size--) {
+    g.font = `600 ${size}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    rows = [text];
+    if (g.measureText(text).width > room) { // en dengeli bölünme
+      const words = text.split(' '), wide = s => g.measureText(s).width;
+      let best = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')], m = Math.max(...two.map(wide));
+        if (m < best) { best = m; rows = two; }
+      }
+    }
+    if (size <= 11 || rows.every(r => g.measureText(r).width <= room)) break;
+  }
+  const line = size * 1.25, bw = Math.max(...rows.map(r => g.measureText(r).width)) + 32, bh = rows.length * line + 14, y = low ? h - Math.max(4, bottom) - bh : Math.max(12, top);
+  box(g, w / 2 - bw / 2, y, bw, bh, 12, 'rgba(20,12,40,.78)');
+  g.textAlign = 'center'; g.fillStyle = '#fff4dc';
+  rows.forEach((r, i) => g.fillText(r, w / 2, y + 7 + line * (i + .78)));
+  return y + bh;
 }

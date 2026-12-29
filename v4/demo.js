@@ -121,7 +121,7 @@ function powerIcon(g, type) {
   else poly(g, Array.from({ length: 10 }, (_, i) => { const a = i * .6283 - 1.5708, q = i % 2 ? .13 : .31; return [Math.cos(a) * q, Math.sin(a) * q]; }), '#ffd98a');
 }
 function drawPowers(g, w, h) { // altı güç yan yana; anlatılan büyür
-  const now = demo.part - FIRST_POWER, gap = Math.min(62, w * .075), y = h * .86 - 42;
+  const now = demo.part - FIRST_POWER, gap = Math.min(62, w * .075), y = h - Math.max(4, view.b * .4) - Math.max(64, h * .13) - 46;
   if (now < 0 || now >= POWERS.length) return;
   g.fillStyle = 'rgba(7,4,15,.88)'; g.fillRect(w / 2 - gap * 3.2, y - 36, gap * 6.4, 79);
   POWERS.forEach((type, i) => {
@@ -130,12 +130,11 @@ function drawPowers(g, w, h) { // altı güç yan yana; anlatılan büyür
   });
 }
 function drawDemo(g, w, h) {
-  if (demo.part === DEMO.length - 1) typeof FILMS === 'undefined' ? drawScene(g, w, h, 'map', demo.t) : FILMS.map.draw(g, w, h, demo.t);
+  if (demo.part === DEMO.length - 1) scenePic(g, w, h, 'map', demo.t);
   else if (touch) { // parmak izi: nereye dokunulacağını gösterir
     const f = (x, y, on) => { g.globalAlpha = on ? .95 : .4; g.fillStyle = '#fff4dc'; g.strokeStyle = '#2a1605'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 13, 13, 19, 0, 0, 6.2832); g.fill(); g.stroke(); g.globalAlpha = 1; };
     f(stick.x, stick.y, demo.dir); f(w - Math.max(view.r + 50, 72), h * .68 + (demo.tap > 0 ? 0 : 12), demo.tap > 0);
   }
   drawPowers(g, w, h);
-  g.fillStyle = demo.part === DEMO.length - 1 ? '#07040f' : 'rgba(7,4,15,.88)'; g.fillRect(0, h * .86, w, h * .14 + 1);
-  caption(g, demoLine(), w, h);
+  caption(g, demoLine(), w, h, { ...capPad(), low: demo.part !== DEMO.length - 1 }); // oyun alanı görünürken yazı alttaki duvarın üstünde
 }

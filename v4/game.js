@@ -313,7 +313,7 @@ function startFloor(n) {
   floor = n; level = LEVELS[n];
   crystals = new Set(); hidden = new Map(); items = new Map(); flames = new Map();
   orbs = []; foes = []; sparks = []; spores = [];
-  lives = 3; score = floorScore; timeLeft = level.time; exit = null; banner = 3;
+  lives = 3; score = floorScore; timeLeft = level.time; exit = null; banner = 2.2;
 
   const vents = (level.vents || []).map(v => key(...v)), open = [];
   for (let y = 1; y < ROWS - 1; y++)
@@ -760,6 +760,17 @@ function noteFilm() {
   const n = scene?.goal;
   if (n && filmOver() && !seen.includes(n)) seen.push(n);
 }
+// Film yazısı geri ve geç tuşlarının arasına sığar; başlama tuşu ve seçim yazının hemen altındadır
+const capPad = () => { measureSkip(); return { top: view.top, bottom: view.b * .4, side: Math.max(66 + Math.max(view.l, view.r), skipRoom) }; };
+let skipRoom = 0, skipLook = '', capY = 0;
+function measureSkip() {
+  const b = $('skip'), look = b.hidden || b.className ? '' : b.textContent + view.w;
+  if (look !== skipLook) { skipLook = look; skipRoom = look ? view.w - b.getBoundingClientRect().left + 10 : 0; }
+}
+function drawFilm() {
+  const y = Math.round(drawScene(ctx, view.w, view.h, scene.name, scene.t, capPad()));
+  if (y !== capY) { capY = y; document.documentElement.style.setProperty('--cap', y + 'px'); }
+}
 function skipText() { // bölüm filmlerinde geç yok, o bölümü başlatan tek tuş çıkar; nehir kıyısında seçim tuşları
   if (mode === 'scene') noteFilm();
   const shore = mode === 'scene' && scene?.name === 'map' && trip.to === FORK, fork = shore && canCross(scene.t), goal = mode === 'scene' && scene?.goal;
@@ -837,7 +848,7 @@ function layout() {
   const s = getComputedStyle($('safe'));
   const l = parseFloat(s.paddingLeft) || 0, r = parseFloat(s.paddingRight) || 0, top = parseFloat(s.paddingTop) || 0, b = parseFloat(s.paddingBottom) || 0;
   const w = innerWidth, h = innerHeight;
-  Object.assign(view, { w, h, l, r, b, dpr: Math.min(devicePixelRatio || 1, 2) });
+  Object.assign(view, { w, h, l, r, b, top, dpr: Math.min(devicePixelRatio || 1, 2) });
   // Yanlarda HUD ve parmaklar için yer kalır
   view.t = Math.max(12, Math.floor(Math.min((h - top) / ROWS, (w - 2 * Math.max(l, r) - 176) / COLS)));
   view.ox = Math.round((w - view.t * COLS) / 2);
@@ -972,7 +983,7 @@ function drawHud() {
   const s = Math.max(0, Math.ceil(timeLeft));
   label(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rx, y + 52, 20, s <= 30 ? '#ff8a7a' : '#f4ecff', 'right');
   label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
-  if (!demo) { // en altta, kenar sırasının üstünde bölümün numarası ve adı
+  if (!demo && !(banner > 0 && mode === 'play')) { // en altta, kenar sırasının üstünde bölümün numarası ve adı
     const t = view.t, size = Math.min(15, t * .42), cx = view.ox + t * COLS / 2, cy = Math.min(view.oy + t * (ROWS - .5), view.h - view.b - size * .8), name = inArena() ? TXT.arena[1] : `${fill(TXT.stage, floor + 1)}: ${TXT.levels[floor][0]}`;
     ctx.font = `700 ${size}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
     const w = Math.min(ctx.measureText(name).width, t * (COLS - 3));
@@ -981,13 +992,14 @@ function drawHud() {
   }
   const boss = foes.find(b => FOES[b.type].boss);
   if (boss) for (let i = 0; i < FOES[boss.type].hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
-  if (banner > 0 && mode === 'play') {
-    const mid = view.ox + view.t * COLS / 2, cy = view.oy + view.t * 5.5;
-    ctx.globalAlpha = Math.min(1, banner * 1.5);
-    box(ctx, view.ox + view.t, cy - 40, view.t * (COLS - 2), 80, 14, 'rgba(12,8,26,.88)');
-    const [name, hint] = inArena() ? TXT.arena.slice(1) : TXT.levels[floor], wide = view.t * (COLS - 3);
-    label(inArena() ? name : `${floor + 1}. ${name}`, mid, cy - 4, 25, '#ffc65c', 'center', wide);
-    label(hint, mid, cy + 23, 14, '#f4ecff', 'center', wide);
+  if (banner > 0 && mode === 'play') { // bölüm başında adı ve ipucu: en altta, Emrah'ın ve hayvanların önünü kapatmaz
+    const mid = view.ox + view.t * COLS / 2, wide = view.t * (COLS - 3), [name, hint] = inArena() ? TXT.arena.slice(1) : TXT.levels[floor], title = inArena() ? name : `${floor + 1}. ${name}`;
+    const font = (n, s) => { ctx.font = `700 ${s}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; return ctx.measureText(n).width; };
+    const w = Math.min(wide, Math.max(font(title, 18), font(hint, 14))) + 32, y = view.h - Math.max(4, view.b * .4) - 50;
+    ctx.globalAlpha = Math.min(1, banner * 2.5);
+    box(ctx, mid - w / 2, y, w, 50, 12, 'rgba(12,8,26,.88)');
+    label(title, mid, y + 21, 18, '#ffc65c', 'center', wide);
+    label(hint, mid, y + 40, 14, '#f4ecff', 'center', wide);
     ctx.globalAlpha = 1;
   }
 }
@@ -1010,7 +1022,7 @@ function render() {
   const { t, ox, oy } = view;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.fillStyle = '#120d26'; ctx.fillRect(0, 0, view.w, view.h);
-  if (scene) return drawScene(ctx, view.w, view.h, scene.name, scene.t);
+  if (scene) return drawFilm();
   if (backArt) ctx.drawImage(backArt, 0, 0, view.w, view.h);
   ctx.drawImage(ground, ox, oy, t * COLS, t * ROWS);
   if (LANDS[level.land]?.live) { ctx.save(); ctx.translate(ox, oy); ctx.scale(t, t); LANDS[level.land].live(ctx); ctx.restore(); }

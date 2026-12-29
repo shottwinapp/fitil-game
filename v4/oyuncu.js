@@ -20,7 +20,7 @@
   let phone = read('oyuncu-telefon');
   if (!phone) write('oyuncu-telefon', phone = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('')); // rastgele numara, telefonun kendisi hakkında bilgi taşımaz
   let left = false; // oyuncu değişti, sayfa yenileniyor
-  const wait = { giris: 0, skor: 0, arena: 0, sentSkor: 0, sentArena: 0, ...read(MINE) }; // giris: tabloya henüz yazılmamış girişler
+  const wait = { giris: 0, skor: 0, arena: 0, sentSkor: 0, sentArena: 0, sentDil: '', ...read(MINE) }; // giris: tabloya henüz yazılmamış girişler
 
   // Bu ekrandan önce yapılmış rekorlar da sayılır
   const keep = (score, e = {}) => { if (score > wait.skor) Object.assign(wait, { skor: score, bolum: e.f || 0, zor: !!e.hard, tarih: e.d || 0 }); };
@@ -55,14 +55,14 @@
 
   function send() {
     if (left || taken || checking) return;
-    if (!TABLO || !name || !city || busy || !(wait.giris || wait.skor > wait.sentSkor || wait.arena > wait.sentArena)) return;
+    if (!TABLO || !name || !city || busy || !(wait.giris || wait.skor > wait.sentSkor || wait.arena > wait.sentArena || document.documentElement.lang !== wait.sentDil)) return;
     busy = true;
     const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000); // yanıt gelmezse sonra yeniden denenir
-    const { giris, skor, arena, bolum, zor, tarih } = wait;
-    fetch(TABLO, { method: 'POST', mode: 'no-cors', keepalive: true, signal: stop.signal, body: JSON.stringify({ ad: name, sehir: city, tel: phone, surum: SURUM, giris, skor, arena, bolum, zor, tarih }) }).then(() => {
+    const { giris, skor, arena, bolum, zor, tarih } = wait, dil = document.documentElement.lang;
+    fetch(TABLO, { method: 'POST', mode: 'no-cors', keepalive: true, signal: stop.signal, body: JSON.stringify({ ad: name, sehir: city, tel: phone, surum: SURUM, giris, skor, arena, bolum, zor, tarih, dil }) }).then(() => {
       clearTimeout(late);
       if (left) return;
-      wait.giris -= giris; wait.sentSkor = skor; wait.sentArena = arena; write(MINE, wait);
+      wait.giris -= giris; wait.sentSkor = skor; wait.sentArena = arena; wait.sentDil = dil; write(MINE, wait);
       busy = false; send(); // bu arada yenisi geldiyse
     }, () => { clearTimeout(late); busy = false; });
   }
@@ -72,6 +72,7 @@
     if (arena) wait.arena = Math.max(wait.arena, score); else keep(score, entry);
     write(MINE, wait); send();
   };
+  window.sendLang = send; // ayarlardan dil değişince çağrılır
   window.worldTop = () => TABLO ? fetch(TABLO + '?ilk3=1', { cache: 'no-store' }).then(r => r.json()).then(l => Array.isArray(l) ? l.slice(0, 3) : []).catch(() => []) : Promise.resolve([]); // bütün oyuncuların ilk 3'ü
   window.worldRank = async s => { // bu skor bütün oyuncuların ilk 3'ünde mi: 1-3 ya da 0. Tablo skoru henüz yazmamış olabilir, o yüzden sıra burada hesaplanır
     if (!s || taken || s < wait.skor) return 0; // tabloda her oyuncunun yalnızca en yüksek skoru var
@@ -146,7 +147,7 @@
       }
       name = n; write(NAME, name); city = c; write(CITY, city);
       if (r === 'tamam') write(OK, id);
-      if (why === 'rename') { taken = false; Object.assign(wait, { giris: Math.max(1, wait.giris), sentSkor: 0, sentArena: 0 }); write(MINE, wait); }
+      if (why === 'rename') { taken = false; Object.assign(wait, { giris: Math.max(1, wait.giris), sentSkor: 0, sentArena: 0, sentDil: '' }); write(MINE, wait); }
       close();
       home();
       check();

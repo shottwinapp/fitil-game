@@ -128,7 +128,7 @@ function showPage(p) {
     s.add(new Option(TXT.auto, ''));
     for (const k in WORDS) s.add(new Option(WORDS[k].lang, k));
     s.value = conf.lang;
-    s.addEventListener('change', () => { conf.lang = s.value; store.set('conf', conf); pickLang(); applyText(); showPage('settings'); byId('page').querySelector('select').focus(); });
+    s.addEventListener('change', () => { conf.lang = s.value; store.set('conf', conf); pickLang(); applyText(); window.sendLang?.(); showPage('settings'); byId('page').querySelector('select').focus(); });
     const two = line(TXT.diff[0], 'div'), marks = () => [...two.children].forEach((b, i) => b.setAttribute('aria-pressed', conf.hard === !!i));
     two.className = 'two';
     [false, true].forEach(h => { const b = add(two, 'button', '', h ? TXT.hard : TXT.normal, () => { conf.hard = h; store.set('conf', conf); marks(); }); add(b, 'small', '', `${TXT.score} × ${h ? (1.5).toLocaleString(tongue) : 1}`); });

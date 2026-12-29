@@ -169,16 +169,20 @@ const SCENES = { // end: bölüm filminin bittiği, başlama tuşunun çıktığ
   },
 };
 
-function drawScene(g, w, h, name, t) {
-  const s = SCENES[name], u = h / 9;
+const SCENE_TOP = .35, SCENE_TALL = 8.5; // ekranda görünen dünya: çizimler bunun biraz dışına da taşar
+function scenePic(g, w, h, name, t) { // yalnızca resim, bütün ekranı doldurur
+  const u = h / SCENE_TALL;
   g.save();
   g.beginPath(); g.rect(0, 0, w, h); g.clip();
-  g.translate(w / 2, -h * .045); g.scale(u, u); // alt bant ayakları kesmesin
-  s.draw(g, w / u, t);
+  g.translate(w / 2, -SCENE_TOP * u); g.scale(u, u);
+  SCENES[name].draw(g, w / u, t);
   g.restore();
-  // Sinema bantları, yazı, açılış ve kapanış kararması
-  g.fillStyle = '#07040f'; g.fillRect(0, 0, w, h * .07); g.fillRect(0, h * .86, w, h * .14 + 1);
-  caption(g, s.line ? s.line(t) : TXT[name][s.at.filter(a => a <= t).length - 1], w, h);
+}
+function drawScene(g, w, h, name, t, pad) { // resim, üstte yazı, açılış ve kapanış kararması. Yazının alt kenarını döndürür
+  const s = SCENES[name];
+  scenePic(g, w, h, name, t);
+  const y = caption(g, s.line ? s.line(t) : TXT[name][s.at.filter(a => a <= t).length - 1], w, h, pad);
   const fade = Math.max(1 - t / .4, (t - s.dur + .5) / .5, 0);
   if (fade) { g.globalAlpha = Math.min(1, fade); g.fillStyle = '#07040f'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+  return y;
 }

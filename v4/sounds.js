@@ -23,20 +23,30 @@ function evened(d, drive = 1) { // en yüksek yeri hep aynı olsun
   return d;
 }
 
-function makeRoar() { // kral: uzun kükreme, ardından iki kısa homurtu
-  const d = new Float32Array(VOX * 2.5), F = [resonator(), resonator(), resonator(), resonator()];
-  const pitch = [[0, 95], [.25, 185], [.6, 165], [1.35, 80], [1.5, 120], [1.75, 75], [1.95, 110], [2.4, 62]];
-  const loud = [[0, 0], [.1, .55], [.28, 1], [.75, .9], [1.3, .25], [1.42, .05], [1.52, .5], [1.75, .08], [1.95, .38], [2.3, .04], [2.5, 0]];
-  const mouth = [[0, 330], [.3, 720], [.7, 640], [1.35, 380], [1.52, 520], [1.8, 360], [1.97, 480], [2.4, 330]];
-  let p = 0, shake = 0, f0 = 0, v = 0;
+function makeRoar() { // kral: kısa bir inilti kükremeye açılır, uzun uzun hırlar, ardından iki derin homurtu
+  const d = new Float32Array(VOX * 3.3), F = Array.from({ length: 6 }, resonator);
+  const pitch = [[0, 72], [.18, 118], [.42, 205], [.85, 188], [1.3, 128], [1.75, 74], [1.98, 62], [2.07, 118], [2.25, 84], [2.45, 60], [2.56, 104], [2.8, 70], [3.1, 52]];
+  const loud = [[0, 0], [.14, .3], [.36, 1], [.95, .95], [1.35, .6], [1.8, .12], [1.98, .02], [2.07, .6], [2.25, .3], [2.47, .02], [2.56, .45], [2.8, .16], [3.05, 0]];
+  const mouth = [[0, 300], [.2, 420], [.42, 680], [.95, 620], [1.4, 450], [1.8, 320], [2.08, 470], [2.4, 320], [2.58, 440], [3, 300]]; // ağız açılır ve kapanır
+  const wild = [[0, .2], [.3, .35], [.46, .9], [1.2, .75], [1.8, .5], [3, .6]]; // ses tellerinin düzensizliği: gerçek kükreme hiç temiz titreşmez
+  let p = 0, odd = 0, slip = 1, power = 1, open = .5, was = 0, f0 = 0, v = 0, c = 0, rattle = 0, pace = 27;
   for (let i = 0; i < d.length; i++) {
     const t = i / VOX;
-    if (i % VOX_STEP === 0) { const m = along(mouth, t); shake = shake * .8 + hush() * .06; f0 = along(pitch, t) * (1 + shake); v = along(loud, t); F[0].set(m, 160); F[1].set(m * 1.9 + 180, 260); F[2].set(2450, 420); F[3].set(150, 120); }
-    p += f0 / VOX;
-    const q = p % 1, rough = .62 + .38 * Math.sin(p * Math.PI) * Math.sin(t * 176), s = (q < .5 ? 1 - 4 * q : 2 * q - 2) * rough + hush() * (.34 + .3 * (1 - q)); // hırıltı: her ikinci titreşim zayıf
-    d[i] = (F[0].run(s) * 1.5 + F[1].run(s) + F[2].run(s) * .5 + F[3].run(s) * .8) * v;
+    if (i % VOX_STEP === 0) {
+      const m = along(mouth, t);
+      f0 = along(pitch, t); v = along(loud, t); c = along(wild, t); pace += (27 - pace) * .02 + hush() * 1.1;
+      F[0].set(m, 150); F[1].set(m * 1.75 + 120, 240); F[2].set(m * 1.6 + 950, 380); F[3].set(2750, 550); F[4].set(3900, 900); F[5].set(130, 110);
+    }
+    p += f0 * slip / VOX; rattle += pace / VOX;
+    if (p >= 1) { p -= 1; odd ^= 1; slip = 1 + hush() * .2 * c; power = (1 - Math.random() * .55 * c) * (odd ? 1 - .5 * c : 1); open = .4 + Math.random() * .22; } // her titreşim başka uzunlukta ve güçte
+    const q = p / open, flow = q < 1 ? q * q * (1 - q) * 6.75 * power : 0, s = (flow - was) * 9 + hush() * (.05 + flow * .8) * (.35 + c * .55); // tellerin sert kapanışı ve arasından kaçan soluk
+    was = flow;
+    const throat = 1 - .45 * c * (.5 + .5 * Math.sin(rattle * 6.2832)); // boğazın hırıltısı
+    d[i] = (F[0].run(s) * 1.6 + F[1].run(s) * 1.3 + F[2].run(s) * .9 + F[3].run(s) * .55 + F[4].run(s) * .3 + F[5].run(s) * .9) * v * throat;
   }
-  return evened(d, 2.2);
+  evened(d, 2.6);
+  for (const [s, k] of [[.09, .2], [.21, .14], [.38, .08]]) for (let n = Math.floor(s * VOX), i = d.length - 1; i >= n; i--) d[i] += d[i - n] * k; // açık alanda yankı
+  return evened(d);
 }
 
 function makeHowl() { // reis başlar, iki kurt ona katılır; bahçede yankılanır

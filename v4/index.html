@@ -57,9 +57,10 @@
   #alt, #skip, .install, #copy, #guide-close { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 16px; }
   #skip { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); background: rgba(20, 12, 40, .75); }
   #skip { box-shadow: inset 0 0 0 2px rgba(255, 184, 77, .75); font-weight: 600; }
-  #skip.set { max-width: 56%; min-height: 48px; padding: 0 22px; background: #ffb84d; color: #2a1605; font-size: 18px; font-weight: 700; }
-  #cross { position: fixed; top: max(12px, env(safe-area-inset-top)); left: calc(66px + env(safe-area-inset-left)); right: calc(66px + env(safe-area-inset-right)); width: fit-content; margin-inline: auto; padding: 8px 16px; border-radius: 12px; background: rgba(20, 12, 40, .85); font-size: 17px; font-weight: 700; line-height: 1.25; text-align: center; }
-  #choose { position: fixed; left: 0; right: 0; bottom: max(6px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 14px; padding: 0 max(14px, env(safe-area-inset-left)); }
+  #skip.set { top: calc(var(--cap, 56px) + 8px); right: 0; left: 0; width: fit-content; margin-inline: auto; max-width: calc(100% - 28px); min-height: 48px; padding: 0 22px; background: #ffb84d; color: #2a1605; font-size: 18px; font-weight: 700; }
+  #shore { position: fixed; top: max(12px, env(safe-area-inset-top)); left: calc(66px + env(safe-area-inset-left)); right: calc(66px + env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+  #cross { padding: 8px 16px; border-radius: 12px; background: rgba(20, 12, 40, .85); font-size: 17px; font-weight: 700; line-height: 1.25; text-align: center; }
+  #choose { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; pointer-events: auto; }
   #choose button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: #ffb84d; color: #2a1605; font: inherit; font-size: 18px; font-weight: 700; } #by-swim { background: #7fd6e8 !important; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .row:not(:has(> :not([hidden]))) { display: none; }
@@ -136,10 +137,12 @@
 <button id="pause" aria-label="Duraklat" hidden>❚❚</button>
 <button id="voice" aria-pressed="false" hidden><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7v6h4l5 4V3L6 7z" fill="currentColor"/><path class="wave" d="M14.5 7a4.5 4.5 0 0 1 0 6M17 4a8.500 8.500 0 0 1 0 12"/><path class="cross" d="M15 7.500l5 5M20 7.500l-5 5"/></svg><span></span></button>
 <button id="skip" hidden></button>
-<p id="cross" data-t="cross" hidden></p>
-<div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
+<div id="shore">
+  <p id="cross" data-t="cross" hidden></p>
+  <div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
+</div>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=14" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=15" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -175,36 +178,36 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=14"></script>
-<script src="art.js?v=14"></script>
-<script src="beasts.js?v=14"></script>
-<script src="back.js?v=14"></script>
-<script src="paint.js?v=14"></script>
-<script src="cast.js?v=14"></script>
-<script src="intro.js?v=14"></script>
-<script src="climb.js?v=14"></script>
-<script src="finale.js?v=14"></script>
-<script src="map.js?v=14"></script>
-<script src="stage1.js?v=14"></script>
-<script src="stage2.js?v=14"></script>
-<script src="stage3.js?v=14"></script>
-<script src="stage4.js?v=14"></script>
-<script src="films.js?v=14"></script>
-<script src="stage5.js?v=14"></script>
-<script src="stage6.js?v=14"></script>
-<script src="stage7.js?v=14"></script>
-<script src="stage8.js?v=14"></script>
-<script src="stage9.js?v=14"></script>
-<script src="stage10.js?v=14"></script>
-<script src="sounds.js?v=14"></script>
-<script src="story.js?v=14"></script>
-<script src="music.js?v=14"></script>
-<script src="menu.js?v=14"></script>
-<script src="demo.js?v=14"></script>
-<script src="arena.js?v=14"></script>
-<script src="paylas.js?v=14"></script>
-<script src="game.js?v=14"></script>
-<script src="install.js?v=14"></script>
-<script src="oyuncu.js?v=14" data-surum="V4"></script>
+<script src="lang.js?v=15"></script>
+<script src="art.js?v=15"></script>
+<script src="beasts.js?v=15"></script>
+<script src="back.js?v=15"></script>
+<script src="paint.js?v=15"></script>
+<script src="cast.js?v=15"></script>
+<script src="intro.js?v=15"></script>
+<script src="climb.js?v=15"></script>
+<script src="finale.js?v=15"></script>
+<script src="map.js?v=15"></script>
+<script src="stage1.js?v=15"></script>
+<script src="stage2.js?v=15"></script>
+<script src="stage3.js?v=15"></script>
+<script src="stage4.js?v=15"></script>
+<script src="films.js?v=15"></script>
+<script src="stage5.js?v=15"></script>
+<script src="stage6.js?v=15"></script>
+<script src="stage7.js?v=15"></script>
+<script src="stage8.js?v=15"></script>
+<script src="stage9.js?v=15"></script>
+<script src="stage10.js?v=15"></script>
+<script src="sounds.js?v=15"></script>
+<script src="story.js?v=15"></script>
+<script src="music.js?v=15"></script>
+<script src="menu.js?v=15"></script>
+<script src="demo.js?v=15"></script>
+<script src="arena.js?v=15"></script>
+<script src="paylas.js?v=15"></script>
+<script src="game.js?v=15"></script>
+<script src="install.js?v=15"></script>
+<script src="oyuncu.js?v=15" data-surum="V4"></script>
 </body>
 </html>

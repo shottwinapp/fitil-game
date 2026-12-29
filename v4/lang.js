@@ -4,7 +4,7 @@
 const GAME = document.documentElement.dataset; // key: kayıt adı, name: oyunun adı
 const WORDS = {
   tr: {
-    lang: 'Türkçe', start: 'Oyuna başla', cont: 'Kaldığım yerden devam et', contNone: 'Kayıtlı oyun yok', howTo: 'Oyun nasıl oynanır', best: 'En yüksek skor', settings: 'Ayarlar', back: 'Geri', menu: 'Ana menü',
+    lang: 'Türkçe', start: 'Oyuna başla', cont: 'Kaldığım yerden devam et', contNone: 'Kayıtlı oyun yok', howTo: 'Oyun nasıl oynanır', best: 'Rekor Tabelası', settings: 'Ayarlar', back: 'Geri', menu: 'Ana menü',
     language: 'Dil', auto: 'Telefonun dili', sound: 'Oyun sesleri', voice: 'Sesli anlatım', noVoice: 'Bu dilde ses yok', music: 'Müzik', on: 'Açık', off: 'Kapalı',
     fresh: 'Yeni oyuna başlarsan kayıtlı oyunun silinir.', yes: 'Yeni oyuna başla',
     level: 'Bölüm', date: 'Tarih', score: 'Skor', none: 'Henüz skor yok. İlk rekor senin olsun!', rank: 'En iyi 5 skor arasında {n}. sıradasın!', noRank: 'Şimdiye kadarki en iyi 5 skora giremedin.',
@@ -39,7 +39,7 @@ const WORDS = {
     android: ['Tarayıcının <b>menüsünü</b> aç. Chrome’da sağ üstteki üç noktadır.', '<b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b>’yi seç.'], open: 'Ana ekrandaki <b>{n}</b> ikonunu aç, telefonu yan çevir.',
   },
   en: {
-    lang: 'English', start: 'Start game', cont: 'Continue where I left off', contNone: 'No saved game', howTo: 'How to play', best: 'High scores', settings: 'Settings', back: 'Back', menu: 'Main menu',
+    lang: 'English', start: 'Start game', cont: 'Continue where I left off', contNone: 'No saved game', howTo: 'How to play', best: 'Record Board', settings: 'Settings', back: 'Back', menu: 'Main menu',
     language: 'Language', auto: 'Phone language', sound: 'Game sounds', voice: 'Narration', noVoice: 'No voice for this language', music: 'Music', on: 'On', off: 'Off',
     fresh: 'Starting a new game deletes your saved game.', yes: 'Start new game',
     level: 'Stage', date: 'Date', score: 'Score', none: 'No scores yet. Set the first record!', rank: 'You are number {n} in the top 5!', noRank: 'You did not make the top 5 scores so far.',
@@ -74,7 +74,7 @@ const WORDS = {
     android: ['Open the browser <b>menu</b>. In Chrome it is the three dots at the top right.', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.'], open: 'Open the <b>{n}</b> icon on your home screen and turn the phone sideways.',
   },
   de: {
-    lang: 'Deutsch', start: 'Spiel starten', cont: 'Weiterspielen', contNone: 'Kein Spielstand', howTo: 'So wird gespielt', best: 'Bestenliste', settings: 'Einstellungen', back: 'Zurück', menu: 'Hauptmenü',
+    lang: 'Deutsch', start: 'Spiel starten', cont: 'Weiterspielen', contNone: 'Kein Spielstand', howTo: 'So wird gespielt', best: 'Rekordtafel', settings: 'Einstellungen', back: 'Zurück', menu: 'Hauptmenü',
     language: 'Sprache', auto: 'Sprache des Telefons', sound: 'Spielgeräusche', voice: 'Erzählstimme', noVoice: 'Keine Stimme für diese Sprache', music: 'Musik', on: 'An', off: 'Aus',
     fresh: 'Ein neues Spiel löscht deinen Spielstand.', yes: 'Neues Spiel starten',
     level: 'Etappe', date: 'Datum', score: 'Punkte', none: 'Noch keine Punkte. Hol dir den ersten Rekord!', rank: 'Du bist auf Platz {n} der besten 5!', noRank: 'Du hast es nicht unter die bisher besten 5 geschafft.',
@@ -109,7 +109,7 @@ const WORDS = {
     android: ['Öffne das <b>Menü</b> des Browsers. In Chrome sind es die drei Punkte oben rechts.', 'Wähle <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.'], open: 'Öffne das Symbol <b>{n}</b> auf dem Startbildschirm und dreh das Telefon quer.',
   },
   fr: {
-    lang: 'Français', start: 'Commencer', cont: 'Reprendre la partie', contNone: 'Aucune partie enregistrée', howTo: 'Comment jouer', best: 'Meilleurs scores', settings: 'Réglages', back: 'Retour', menu: 'Menu principal',
+    lang: 'Français', start: 'Commencer', cont: 'Reprendre la partie', contNone: 'Aucune partie enregistrée', howTo: 'Comment jouer', best: 'Tableau des records', settings: 'Réglages', back: 'Retour', menu: 'Menu principal',
     language: 'Langue', auto: 'Langue du téléphone', sound: 'Sons du jeu', voice: 'Narration', noVoice: 'Pas de voix dans cette langue', music: 'Musique', on: 'Oui', off: 'Non',
     fresh: 'Une nouvelle partie efface la partie enregistrée.', yes: 'Nouvelle partie',
     level: 'Étape', date: 'Date', score: 'Score', none: 'Aucun score. À toi le premier record !', rank: 'Tu es numéro {n} du top 5 !', noRank: 'Tu n’es pas entré dans le top 5 des scores.',
@@ -144,7 +144,7 @@ const WORDS = {
     android: ['Ouvre le <b>menu</b> du navigateur. Dans Chrome, ce sont les trois points en haut à droite.', 'Choisis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.'], open: 'Ouvre l’icône <b>{n}</b> sur l’écran d’accueil et tourne le téléphone.',
   },
   es: {
-    lang: 'Español', start: 'Empezar a jugar', cont: 'Seguir donde lo dejé', contNone: 'No hay partida guardada', howTo: 'Cómo se juega', best: 'Mejores puntuaciones', settings: 'Ajustes', back: 'Volver', menu: 'Menú principal',
+    lang: 'Español', start: 'Empezar a jugar', cont: 'Seguir donde lo dejé', contNone: 'No hay partida guardada', howTo: 'Cómo se juega', best: 'Tabla de récords', settings: 'Ajustes', back: 'Volver', menu: 'Menú principal',
     language: 'Idioma', auto: 'Idioma del teléfono', sound: 'Sonidos del juego', voice: 'Narración', noVoice: 'No hay voz en este idioma', music: 'Música', on: 'Sí', off: 'No',
     fresh: 'Si empiezas de nuevo se borra tu partida guardada.', yes: 'Empezar de nuevo',
     level: 'Etapa', date: 'Fecha', score: 'Puntos', none: 'Aún no hay puntos. ¡Consigue el primer récord!', rank: '¡Estás en el puesto {n} de los 5 mejores!', noRank: 'No has entrado en las 5 mejores puntuaciones.',
@@ -179,7 +179,7 @@ const WORDS = {
     android: ['Abre el <b>menú</b> del navegador. En Chrome son los tres puntos de arriba a la derecha.', 'Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.'], open: 'Abre el icono <b>{n}</b> en la pantalla de inicio y gira el teléfono.',
   },
   pt: {
-    lang: 'Português', start: 'Começar a jogar', cont: 'Continuar onde parei', contNone: 'Sem jogo guardado', howTo: 'Como se joga', best: 'Melhores pontuações', settings: 'Definições', back: 'Voltar', menu: 'Menu principal',
+    lang: 'Português', start: 'Começar a jogar', cont: 'Continuar onde parei', contNone: 'Sem jogo guardado', howTo: 'Como se joga', best: 'Quadro de recordes', settings: 'Definições', back: 'Voltar', menu: 'Menu principal',
     language: 'Idioma', auto: 'Idioma do telemóvel', sound: 'Sons do jogo', voice: 'Narração', noVoice: 'Sem voz neste idioma', music: 'Música', on: 'Sim', off: 'Não',
     fresh: 'Um jogo novo apaga o jogo guardado.', yes: 'Começar jogo novo',
     level: 'Etapa', date: 'Data', score: 'Pontos', none: 'Ainda não há pontos. Faz o primeiro recorde!', rank: 'Estás em {n}.º lugar no top 5!', noRank: 'Não entraste nas 5 melhores pontuações.',
@@ -214,7 +214,7 @@ const WORDS = {
     android: ['Abre o <b>menu</b> do navegador. No Chrome são os três pontos em cima à direita.', 'Escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.'], open: 'Abre o ícone <b>{n}</b> no ecrã principal e roda o telemóvel.',
   },
   it: {
-    lang: 'Italiano', start: 'Inizia a giocare', cont: 'Riprendi la partita', contNone: 'Nessuna partita salvata', howTo: 'Come si gioca', best: 'Punteggi migliori', settings: 'Impostazioni', back: 'Indietro', menu: 'Menu principale',
+    lang: 'Italiano', start: 'Inizia a giocare', cont: 'Riprendi la partita', contNone: 'Nessuna partita salvata', howTo: 'Come si gioca', best: 'Tabella dei record', settings: 'Impostazioni', back: 'Indietro', menu: 'Menu principale',
     language: 'Lingua', auto: 'Lingua del telefono', sound: 'Suoni del gioco', voice: 'Narrazione', noVoice: 'Nessuna voce in questa lingua', music: 'Musica', on: 'Sì', off: 'No',
     fresh: 'Una nuova partita cancella quella salvata.', yes: 'Nuova partita',
     level: 'Tappa', date: 'Data', score: 'Punti', none: 'Ancora nessun punteggio. Fai il primo record!', rank: 'Sei al posto {n} tra i migliori 5!', noRank: 'Non sei tra i 5 punteggi migliori finora.',
@@ -249,7 +249,7 @@ const WORDS = {
     android: ['Apri il <b>menu</b> del browser. In Chrome sono i tre puntini in alto a destra.', 'Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.'], open: 'Apri l’icona <b>{n}</b> nella schermata Home e gira il telefono.',
   },
   nl: {
-    lang: 'Nederlands', start: 'Spel starten', cont: 'Verder waar ik was', contNone: 'Geen opgeslagen spel', howTo: 'Hoe speel je', best: 'Beste scores', settings: 'Instellingen', back: 'Terug', menu: 'Hoofdmenu',
+    lang: 'Nederlands', start: 'Spel starten', cont: 'Verder waar ik was', contNone: 'Geen opgeslagen spel', howTo: 'Hoe speel je', best: 'Recordbord', settings: 'Instellingen', back: 'Terug', menu: 'Hoofdmenu',
     language: 'Taal', auto: 'Taal van de telefoon', sound: 'Spelgeluiden', voice: 'Vertelstem', noVoice: 'Geen stem in deze taal', music: 'Muziek', on: 'Aan', off: 'Uit',
     fresh: 'Een nieuw spel wist je opgeslagen spel.', yes: 'Nieuw spel starten',
     level: 'Etappe', date: 'Datum', score: 'Score', none: 'Nog geen scores. Zet het eerste record!', rank: 'Je staat op plaats {n} in de top 5!', noRank: 'Je hebt de top 5 tot nu toe niet gehaald.',
@@ -284,7 +284,7 @@ const WORDS = {
     android: ['Open het <b>menu</b> van de browser. In Chrome zijn dat de drie puntjes rechtsboven.', 'Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.'], open: 'Open het pictogram <b>{n}</b> op je startscherm en draai de telefoon.',
   },
   ru: {
-    lang: 'Русский', start: 'Начать игру', cont: 'Продолжить игру', contNone: 'Нет сохранённой игры', howTo: 'Как играть', best: 'Лучшие результаты', settings: 'Настройки', back: 'Назад', menu: 'Главное меню',
+    lang: 'Русский', start: 'Начать игру', cont: 'Продолжить игру', contNone: 'Нет сохранённой игры', howTo: 'Как играть', best: 'Таблица рекордов', settings: 'Настройки', back: 'Назад', menu: 'Главное меню',
     language: 'Язык', auto: 'Язык телефона', sound: 'Звуки игры', voice: 'Рассказчик', noVoice: 'Нет голоса для этого языка', music: 'Музыка', on: 'Вкл.', off: 'Выкл.',
     fresh: 'Новая игра удалит сохранённую.', yes: 'Начать новую игру',
     level: 'Этап', date: 'Дата', score: 'Очки', none: 'Пока нет результатов. Поставь первый рекорд!', rank: 'Твоё место в пятёрке лучших: {n}!', noRank: 'Этот результат не вошёл в пятёрку лучших.',

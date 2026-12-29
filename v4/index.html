@@ -57,10 +57,10 @@
   #alt, #skip, .install, #copy, #guide-close { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 16px; }
   #skip { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); background: rgba(20, 12, 40, .75); }
   #skip { box-shadow: inset 0 0 0 2px rgba(255, 184, 77, .75); font-weight: 600; }
-  #skip.set { top: calc(var(--cap, 56px) + 8px); right: 0; left: 0; width: fit-content; margin-inline: auto; max-width: calc(100% - 28px); min-height: 48px; padding: 0 22px; background: #ffb84d; color: #2a1605; font-size: 18px; font-weight: 700; }
+  #skip.set { top: calc(var(--cap, 56px) + 8px); max-width: min(48%, 420px); min-height: 48px; padding: 6px 20px; line-height: 1.2; background: #ffb84d; color: #2a1605; font-size: 18px; font-weight: 700; }
   #shore { position: fixed; top: max(12px, env(safe-area-inset-top)); left: calc(66px + env(safe-area-inset-left)); right: calc(66px + env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
   #cross { padding: 8px 16px; border-radius: 12px; background: rgba(20, 12, 40, .85); font-size: 17px; font-weight: 700; line-height: 1.25; text-align: center; }
-  #choose { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; pointer-events: auto; }
+  #choose { display: flex; flex-direction: column; align-self: flex-end; gap: 10px; margin-right: -52px; pointer-events: auto; }
   #choose button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 14px; background: #ffb84d; color: #2a1605; font: inherit; font-size: 18px; font-weight: 700; } #by-swim { background: #7fd6e8 !important; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .row:not(:has(> :not([hidden]))) { display: none; }
@@ -69,7 +69,10 @@
   #card div { display: flex; flex-direction: column; gap: 12px; width: min(38vw, 260px); }
   #share, #card button { min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; background: #7fd6e8; color: #10243a; font: inherit; font-size: 17px; font-weight: 700; }
   #card button { background: #ffb84d; color: #2a1605; } #card button:disabled { opacity: .5; } #card #card-close { background: #2c2150; color: #f4ecff; }
-  #guide { z-index: 6; background: #120d26; overflow-y: auto; gap: 14px; }
+  #oyuncu-ilk { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(10px, 3.4vh, 18px); overflow-y: auto; padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); text-align: center; background: radial-gradient(circle at 50% 0, #6b3a6e, #2a1c4e 60%, #120d26); }
+  #oyuncu-ilk h1 { font-size: clamp(24px, 8vmin, 38px); } #oyuncu-ilk button { width: min(100%, 340px); min-height: 54px; border: 0; border-radius: 14px; background: #ffb84d; color: #2a1605; font: inherit; font-size: 19px; font-weight: 700; } #oyuncu-ilk .vazgec { min-height: 46px; background: none; box-shadow: inset 0 0 0 2px #7a68b0; color: #f4ecff; font-size: 16px; font-weight: 600; }
+  #guide { z-index: 10; } #back.guide { z-index: 11; }
+  #guide { background: #120d26; overflow-y: auto; gap: 14px; }
   #guide h2 { margin: 0; font-size: 26px; color: #ffb84d; }
   #guide-close { background: #ffb84d; color: #2a1605; font-weight: 700; }
   #guide-note { font-size: 14px; color: #cfc2ee; }
@@ -97,6 +100,7 @@
   #page button.main { background: #ffb84d; color: #2a1605; }
   #page button.small { font-size: 14px; padding: 0 12px; background: none; box-shadow: inset 0 0 0 2px #7a68b0; }
   #page button small { display: block; font-size: 12px; font-weight: 500; }
+  #page button.share { background: #24606e; } #page .head .small { flex: none; } #bye { z-index: 12; gap: 18px; background: #120d26; } #bye button { min-height: 50px; padding: 0 28px; border: 0; border-radius: 14px; background: #ffb84d; color: #2a1605; font: inherit; font-size: 18px; font-weight: 700; }
   #page button:disabled { color: #a99bcb; background: #211840; }
   .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 16px; }
   .line select { min-height: 44px; max-width: 60%; padding: 0 10px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; }
@@ -142,7 +146,7 @@
   <div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
 </div>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=15" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=16" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -178,36 +182,36 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=15"></script>
-<script src="art.js?v=15"></script>
-<script src="beasts.js?v=15"></script>
-<script src="back.js?v=15"></script>
-<script src="paint.js?v=15"></script>
-<script src="cast.js?v=15"></script>
-<script src="intro.js?v=15"></script>
-<script src="climb.js?v=15"></script>
-<script src="finale.js?v=15"></script>
-<script src="map.js?v=15"></script>
-<script src="stage1.js?v=15"></script>
-<script src="stage2.js?v=15"></script>
-<script src="stage3.js?v=15"></script>
-<script src="stage4.js?v=15"></script>
-<script src="films.js?v=15"></script>
-<script src="stage5.js?v=15"></script>
-<script src="stage6.js?v=15"></script>
-<script src="stage7.js?v=15"></script>
-<script src="stage8.js?v=15"></script>
-<script src="stage9.js?v=15"></script>
-<script src="stage10.js?v=15"></script>
-<script src="sounds.js?v=15"></script>
-<script src="story.js?v=15"></script>
-<script src="music.js?v=15"></script>
-<script src="menu.js?v=15"></script>
-<script src="demo.js?v=15"></script>
-<script src="arena.js?v=15"></script>
-<script src="paylas.js?v=15"></script>
-<script src="game.js?v=15"></script>
-<script src="install.js?v=15"></script>
-<script src="oyuncu.js?v=15" data-surum="V4"></script>
+<script src="lang.js?v=16"></script>
+<script src="art.js?v=16"></script>
+<script src="beasts.js?v=16"></script>
+<script src="back.js?v=16"></script>
+<script src="paint.js?v=16"></script>
+<script src="cast.js?v=16"></script>
+<script src="intro.js?v=16"></script>
+<script src="climb.js?v=16"></script>
+<script src="finale.js?v=16"></script>
+<script src="map.js?v=16"></script>
+<script src="stage1.js?v=16"></script>
+<script src="stage2.js?v=16"></script>
+<script src="stage3.js?v=16"></script>
+<script src="stage4.js?v=16"></script>
+<script src="films.js?v=16"></script>
+<script src="stage5.js?v=16"></script>
+<script src="stage6.js?v=16"></script>
+<script src="stage7.js?v=16"></script>
+<script src="stage8.js?v=16"></script>
+<script src="stage9.js?v=16"></script>
+<script src="stage10.js?v=16"></script>
+<script src="sounds.js?v=16"></script>
+<script src="story.js?v=16"></script>
+<script src="music.js?v=16"></script>
+<script src="menu.js?v=16"></script>
+<script src="demo.js?v=16"></script>
+<script src="arena.js?v=16"></script>
+<script src="paylas.js?v=16"></script>
+<script src="game.js?v=16"></script>
+<script src="install.js?v=16"></script>
+<script src="oyuncu.js?v=16" data-surum="V4"></script>
 </body>
 </html>

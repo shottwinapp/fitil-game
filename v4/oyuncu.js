@@ -103,6 +103,29 @@
     location.reload();
   }
 
+  // Yüklenebilen telefonda isimden önce yükleme sorulur: iPhone'da ana ekrandaki uygulama tarayıcının kayıtlarını görmez, burada alınan isim orada "alınmış" çıkar
+  const FIRST = { // [başlık, açıklama, yüklemeden devam]
+    tr: ['Önce oyunu telefonuna yükle', 'Kullanıcı adını yüklediğin uygulamada bir kez girersin. Tarayıcıda girdiğin ad uygulamaya geçmeyebilir.', 'Yüklemeden tarayıcıda oyna'],
+    en: ['First, install the game', 'You enter your username once, in the installed app. A name entered in the browser may not carry over to the app.', 'Play in the browser instead'],
+    de: ['Installiere zuerst das Spiel', 'Deinen Benutzernamen gibst du einmal in der installierten App ein. Ein Name aus dem Browser wird eventuell nicht übernommen.', 'Ohne Installation im Browser spielen'],
+    fr: ['Installe d’abord le jeu', 'Tu écris ton nom de joueur une seule fois, dans l’application installée. Un nom saisi dans le navigateur peut ne pas y être repris.', 'Jouer dans le navigateur'],
+    es: ['Primero instala el juego', 'Escribes tu nombre de usuario una sola vez, en la aplicación instalada. Un nombre puesto en el navegador puede no pasar a la aplicación.', 'Jugar en el navegador'],
+    pt: ['Primeiro instala o jogo', 'Escreves o teu nome de utilizador uma só vez, na aplicação instalada. Um nome escrito no navegador pode não passar para a aplicação.', 'Jogar no navegador'],
+    it: ['Prima installa il gioco', 'Scrivi il tuo nome utente una sola volta, nell’app installata. Un nome scritto nel browser potrebbe non passare all’app.', 'Gioca nel browser'],
+    nl: ['Installeer eerst het spel', 'Je vult je gebruikersnaam één keer in, in de geïnstalleerde app. Een naam uit de browser gaat misschien niet mee naar de app.', 'In de browser spelen'],
+    ru: ['Сначала установи игру', 'Имя игрока вводится один раз, в установленном приложении. Имя из браузера может не перейти в приложение.', 'Играть в браузере'],
+  };
+  function first() {
+    const [title, note, stay] = FIRST[document.documentElement.lang] || FIRST.en, box = document.createElement('div'), put = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; box.append(e); return e; };
+    box.id = 'oyuncu-ilk';
+    put('h1', title); const p = put('p', note), go = put('button', TXT.install);
+    go.addEventListener('click', () => installNow());
+    const no = put('button', stay, 'vazgec'); no.addEventListener('click', () => { box.remove(); ask(); });
+    for (const t of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'contextmenu', 'dblclick']) box.addEventListener(t, e => e.stopPropagation());
+    addEventListener('appinstalled', () => { go.remove(); p.textContent = fill(TXT.open, GAME.name).replace(/<[^>]+>/g, ''); });
+    document.body.append(box); go.focus();
+  }
+
   // why: '' ilk giriş, 'switch' oyuncu değiştir, 'rename' ismi başkası almış: kayıtlar durur, yalnızca isim değişir
   function ask(why = '') {
     const [title, hint, go, note, where, busyName, cityNote] = WORDING[document.documentElement.lang] || WORDING.en, style = document.createElement('style'), form = document.createElement('form');
@@ -161,6 +184,6 @@
     if (why === 'rename') { place.value = city; warn(); } else (missing() || input).focus();
   }
   enter();
-  if (!name || !city) ask();
+  if (!name || !city) { if (window.installReady?.()) first(); else ask(); }
   else home();
 }

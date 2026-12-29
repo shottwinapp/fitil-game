@@ -65,10 +65,10 @@ let menuTurn = 0;
 function menuMusic() {
   clearTimeout(menuTurn);
   if (!TUNES[mode]) return;
-  if (!conf.music || document.hidden) return stopSong();
+  if (!conf.music || gone || document.hidden) return stopSong();
   unlockAudio().then(() => {
     clearTimeout(menuTurn);
-    if (!TUNES[mode] || !conf.music || document.hidden || audio?.state !== 'running') return;
+    if (!TUNES[mode] || !conf.music || gone || document.hidden || audio?.state !== 'running') return;
     playSong(TUNES[mode]());
     menuTurn = setTimeout(menuMusic, MENU_CHORDS.length * MENU_BAR * 1000);
   });
@@ -86,6 +86,37 @@ function add(parent, tag, cls, text, click) {
   parent.appendChild(e);
   return e;
 }
+/* ---------- Arkadaşınla paylaş ve oyundan çık ---------- */
+const TELL = { // [paylaş tuşu, gönderilen yazı, çık tuşu, kapanış başlığı, kapanış notu, oyuna dön]
+  tr: ['Arkadaşınla paylaş', '{n} oynuyorum, sen de dene!', 'Oyundan çık', 'Görüşmek üzere!', 'Oyunun kayıtlı. Uygulamayı kapatmak için ekranın altından yukarı kaydır, tarayıcıdaysan sekmeyi kapat.', 'Oyuna dön'],
+  en: ['Share with a friend', 'I am playing {n}, try it too!', 'Exit game', 'See you soon!', 'Your game is saved. To close the app, swipe up from the bottom of the screen; in a browser, close the tab.', 'Back to the game'],
+  de: ['Spiel teilen', 'Ich spiele {n}, probier es auch!', 'Spiel beenden', 'Bis bald!', 'Dein Spiel ist gespeichert. Wische zum Schließen der App vom unteren Rand nach oben; im Browser schließe den Tab.', 'Zurück zum Spiel'],
+  fr: ['Partager à un ami', 'Je joue à {n}, essaie aussi !', 'Quitter le jeu', 'À bientôt !', 'Ta partie est enregistrée. Pour fermer l’application, balaie l’écran du bas vers le haut ; dans un navigateur, ferme l’onglet.', 'Revenir au jeu'],
+  es: ['Compartir con amigos', 'Estoy jugando a {n}, ¡pruébalo tú también!', 'Salir del juego', '¡Hasta pronto!', 'Tu partida está guardada. Para cerrar la aplicación, desliza hacia arriba desde abajo; en el navegador, cierra la pestaña.', 'Volver al juego'],
+  pt: ['Partilhar com amigos', 'Estou a jogar {n}, experimenta também!', 'Sair do jogo', 'Até breve!', 'O teu jogo está guardado. Para fechar a aplicação, desliza de baixo para cima; no navegador, fecha o separador.', 'Voltar ao jogo'],
+  it: ['Condividi con amici', 'Sto giocando a {n}, provalo anche tu!', 'Esci dal gioco', 'A presto!', 'La partita è salvata. Per chiudere l’app scorri dal basso verso l’alto; nel browser chiudi la scheda.', 'Torna al gioco'],
+  nl: ['Delen met vrienden', 'Ik speel {n}, probeer het ook!', 'Spel verlaten', 'Tot snel!', 'Je spel is opgeslagen. Veeg vanaf de onderkant omhoog om de app te sluiten; sluit in een browser het tabblad.', 'Terug naar het spel'],
+  ru: ['Поделиться с другом', 'Я играю в {n}, попробуй и ты!', 'Выйти из игры', 'До встречи!', 'Игра сохранена. Чтобы закрыть приложение, проведи снизу вверх; в браузере закрой вкладку.', 'Вернуться в игру'],
+};
+const tell = () => TELL[tongue] || TELL.en;
+async function shareGame(e) { // telefonun paylaşma menüsü; yoksa link kopyalanır
+  const url = location.href.split(/[?#]/)[0].replace(/index\.html$/, ''), b = e.currentTarget;
+  if (navigator.share) return navigator.share({ title: GAME.name, text: fill(tell()[1], GAME.name), url }).catch(() => { /* vazgeçti */ });
+  try { await navigator.clipboard.writeText(url); b.textContent = TXT.copied; } catch { b.textContent = TXT.noCopy; }
+  setTimeout(() => { b.textContent = tell()[0]; }, 2000);
+}
+let gone = false; // çıkıldı: müzik susar, kapanış ekranı durur
+function exitGame() { // telefon izin verirse uygulama kapanır; iPhone izin vermez, nasıl kapatılacağı yazar
+  if (gone) return;
+  gone = true; menuMusic(); audio?.suspend();
+  const [, , , title, note, back] = tell(), bye = add(document.body, 'div', 'screen');
+  bye.id = 'bye';
+  add(bye, 'h1', '', title); add(bye, 'p', '', note); add(bye, 'button', '', back, comeBack).focus();
+  window.close();
+}
+function comeBack() { gone = false; byId('bye')?.remove(); menuMusic(); }
+document.addEventListener('visibilitychange', () => { if (gone && !document.hidden) comeBack(); }); // kapatmadan ayrılıp yeniden açan doğrudan menüyü görür
+
 let page = 'menu', ready = true; // ready: v5'te modeller inene kadar false
 function showPage(p) {
   page = p;
@@ -100,12 +131,17 @@ function showPage(p) {
     const cont = nav(TXT.cont, loadGame, saved ? 'main' : '');
     if (!saved) add(cont, 'small', '', TXT.contNone);
     else add(cont, 'small', '', `${fill(TXT.stage, saved.floor + 1)} · ${TXT.score} ${saved.run ? saved.run.score : saved.score}`);
-    const hardest = nav(TXT.arena[0], startArena), how = nav(TXT.howTo, startDemo), pair = add(box, 'div', 'pair');
-    add(pair, 'button', '', TXT.best, () => showPage('best'));
-    add(pair, 'button', '', TXT.settings, () => showPage('settings'));
-    const last = add(box, 'div', 'pair'), swap = add(last, 'button', 'small', TXT.swap, () => window.switchPlayer?.());
+    add(head, 'button', 'small', 'Test', () => showPage('test')); // GEÇİCİ: yayın bitince kaldırılacak
+    const row = () => add(box, 'div', 'pair'), put = (r, text, click, cls = '') => add(r, 'button', cls, text, click);
+    let r = row();
+    const hardest = put(r, TXT.arena[0], startArena), how = put(r, TXT.howTo, startDemo);
+    r = row();
+    put(r, TXT.best, () => showPage('best')); put(r, TXT.settings, () => showPage('settings'));
+    nav(tell()[0], shareGame, 'share');
+    r = row();
+    const swap = put(r, TXT.swap, () => window.switchPlayer?.(), 'small');
     if (window.playerName?.()) add(swap, 'small', '', playerName()); // şu an kim oynuyor
-    add(last, 'button', 'small', 'Bölüm seç (test)', () => showPage('test')); // GEÇİCİ: yayın bitince kaldırılacak
+    put(r, tell()[2], exitGame, 'small');
     start.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
     return;
   }

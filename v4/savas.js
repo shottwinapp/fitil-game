@@ -38,11 +38,11 @@ const TAME = { speed: .78, hunt: .72, lunge: .8, sees: .75, hiss: 1.25, seek: .5
 function tame() { for (const t in HARD) for (const k in HARD[t]) if (TAME[k]) FOES[t][k] = MILD[t][k] * TAME[k]; } // setHard her bölüm başında eski sayıları geri koyar
 const placeName = n => n === ARENA ? WAR().mix : TXT.stages[n];
 
-function startWar(ids, place, stage = null) { // ids[0] oyuncu, ötekileri oyun oynatır; stage turnuvada 0 ilk tur, 1 yarı final, 2 final
+function startWar(ids, place, stage = null, timed = false) { // ids[0] oyuncu, ötekileri oyun oynatır; stage turnuvada 0 ilk tur, 1 yarı final, 2 final; timed ligde: süre bitince berabere
   unlockAudio();
   testing = false;
   const brain = BRAINS[stage === null ? (conf.hard ? 3 : 2) : CUP_BRAINS[conf.hard ? 'hard' : 'normal'][stage]];
-  duel = { place, done: 0, fast: 1, rain: 0, wave: 0, men: ids.map((id, n) => {
+  duel = { place, timed, done: 0, fast: 1, rain: 0, wave: 0, men: ids.map((id, n) => {
     const [x, y] = WAR_CORNERS[n];
     return { n, id, x, y, dx: 0, dy: y === 1 ? 1 : -1, moving: false, slide: 0, safe: 2, ...WAR_KIT, ...(n ? brain.kit : null), brain, out: null, score: 0, bombs: 0, boxes: 0, beasts: 0, items: 0, cause: null,
       bot: n ? { tx: x, ty: y, fx: x, fy: y, wait: .4 + Math.random() * .6, look: 0 } : null };
@@ -84,11 +84,13 @@ function fallMan(cause) { // player o an yanan savaşçıdır
 }
 function warStep(dt) {
   const d = duel, left = d.men.filter(p => p.out === null);
-  if (d.done > 0) { if ((d.done -= dt) <= 0) endWar(left[0] || null); return; }
+  if (d.done > 0) { if ((d.done -= dt) <= 0) endWar(d.level ? null : left[0] || null); return; }
   if (left.length < 2) {
     for (const p of left) { p.safe = 9; p.moving = false; }
     d.done = 1.5; d.fast = 1; sfx.door(); return;
   }
+  if (d.timed && timeLeft <= 0) { d.level = true; for (const p of left) { p.safe = 9; p.moving = false; } d.done = 1.5; sfx.item(); return; }
+  if (d.men[0].out !== null && !d.skip && clock - d.men[0].out > .6) { d.skip = true; skipText(); } // izlemek istemeyen geçer
   if (d.men[0].out !== null && clock - d.men[0].out > 1) d.fast = 4; // oyuncu elendi: kalanların savaşı hızlı akar
   if (timeLeft > 0 || (d.rain -= dt) > 0) return;
   d.rain = 1.7; d.wave++;
@@ -97,12 +99,19 @@ function warStep(dt) {
   const drops = new Set([...left.map(p => key(Math.round(p.x), Math.round(p.y))), ...shuffle(free).slice(0, d.wave * 9).map(String)]);
   for (const k of drops) { const [x, y] = k.split(',').map(Number); spores.push({ x, y, t: SPORE_WARN + SPORE_LIVE - Math.random() * .6 }); } // hepsi aynı anda düşmez, berabere az olur
 }
+function skipWar() { // "Geç": kalanların savaşı ekrana gelmeden, sessizce sonuna kadar oynanır
+  const loud = conf.sound, t0 = performance.now(); conf.sound = false;
+  try {
+    while (duel && performance.now() - t0 < 700) for (let i = 0; i < 60 && duel; i++) update(STEP);
+    if (duel) { const left = duel.men.filter(p => p.out === null), lucky = pickOne(left); for (const p of left) if (p !== lucky) p.out = clock; endWar(lucky); } // yavaş telefon beklemesin
+  } finally { conf.sound = loud; }
+}
 function endWar(winner) {
-  const { men, place } = duel, stats = men.map(p => ({ id: p.id, n: p.n, bombs: p.bombs, boxes: p.boxes, beasts: p.beasts, items: p.items, time: WAR_TIME - timeLeft, cause: p.cause, out: p.out }));
+  const { men, place, timed } = duel, stats = men.map(p => ({ id: p.id, n: p.n, bombs: p.bombs, boxes: p.boxes, beasts: p.beasts, items: p.items, time: WAR_TIME - timeLeft, cause: p.cause, out: p.out }));
   for (const s of stats) if (s.out !== null) s.time = Math.max(0, s.time - (clock - s.out));
   stats.sort((a, b) => (b.out ?? Infinity) - (a.out ?? Infinity));
   setMode('menu');
-  warResult({ winner: winner && winner.id, stats, place });
+  warResult({ winner: winner && winner.id, stats, place, timed });
 }
 
 /* ---------- Rakiplerin aklı: tehlikeli kareleri ve zamanlarını bilir, güvenli yolu arar, bomba koymadan önce kaçışını hesaplar ---------- */
@@ -238,16 +247,17 @@ function drawMen() {
   player = me;
 }
 function warHud(x, y) { // solda savaşçılar: resmi, adı, kalan durumu
-  const wide = Math.max(60, view.ox - x - 8), men = duel.men, gap = men.length > 2 ? 27 : 34, s = gap - 3;
+  const wide = Math.max(60, view.ox - x - 8), men = duel.men, gap = Math.max(25, Math.min(34, (view.h * .68 - 50 - y) / men.length)), s = gap - 3; // altında yön halkası var
   men.forEach((p, i) => {
     const top = y + i * gap;
     ctx.save(); ctx.globalAlpha = p.out === null ? 1 : .35;
     box(ctx, x, top, s, s, 7, WAR_TINT[p.n]); box(ctx, x + 2, top + 2, s - 4, s - 4, 5, '#2c2150');
     ctx.beginPath(); ctx.rect(x + 2, top + 2, s - 4, s - 4); ctx.clip(); ctx.translate(x + s * .5, top + s * 1.02); ctx.scale(s * 1.35, s * 1.35); ctx.translate(-.5, -.62); fighterMini(ctx, p.id, { dy: 1, t: 0 }); ctx.restore();
     ctx.globalAlpha = p.out === null ? 1 : .45;
-    label(fighterName(p.id), x + s + 6, top + s * .66, 13, p.n ? '#f4ecff' : '#ffd98a', 'left', wide - s - 6);
+    label(fighterName(p.id), x + s + 6, top + s * .43, 12, p.n ? '#f4ecff' : '#ffd98a', 'left', wide - s - 6);
+    bombCount(p.bombs, x + s + 6, top + s * .76, 11, 'left', p.id);
     if (p.out !== null) line(ctx, [[x, top + s], [x + s, top]], '#ff5a4a', 3);
     ctx.globalAlpha = 1;
   });
-  if (timeLeft <= 0 || duel.fast > 1) { ctx.globalAlpha = .75 + Math.sin(clock * 8) * .25; label(timeLeft <= 0 ? WAR().rain : WAR().watch, view.ox + view.t * COLS / 2, view.oy + view.t * .7, Math.min(18, view.t * .55), '#ffd98a', 'center', view.t * 13); ctx.globalAlpha = 1; }
+  if (timeLeft <= 0 || duel.fast > 1) { ctx.globalAlpha = .75 + Math.sin(clock * 8) * .25; label(duel.level ? WAR().draw : timeLeft <= 0 ? WAR().rain : WAR().watch, view.ox + view.t * COLS / 2, view.oy + view.t * .7, Math.min(18, view.t * .55), '#ffd98a', 'center', view.t * 13); ctx.globalAlpha = 1; }
 }

@@ -57,6 +57,7 @@
   #alt, #skip, .install, #copy, #guide-close { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 16px; }
   #skip { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); background: rgba(20, 12, 40, .75); }
   #skip { box-shadow: inset 0 0 0 2px rgba(255, 184, 77, .75); font-weight: 600; }
+  #skip.war { top: calc(max(12px, env(safe-area-inset-top)) + 84px); background: #ffb84d; color: #2a1605; font-weight: 700; }
   #skip.set { top: calc(var(--cap, 56px) + 8px); max-width: min(48%, 420px); min-height: 48px; padding: 6px 20px; line-height: 1.2; background: #ffb84d; color: #2a1605; font-size: 18px; font-weight: 700; }
   #shore { position: fixed; top: max(12px, env(safe-area-inset-top)); left: calc(66px + env(safe-area-inset-left)); right: calc(66px + env(safe-area-inset-right)); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
   #cross { padding: 8px 16px; border-radius: 12px; background: rgba(20, 12, 40, .85); font-size: 17px; font-weight: 700; line-height: 1.25; text-align: center; }
@@ -138,6 +139,7 @@
   #war button { border: 0; color: #f4ecff; font: inherit; } .war-back { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #2c2150; } .war-back svg { display: block; margin: auto; }
   #war .war-go { flex: none; min-height: 44px; padding: 0 22px; border-radius: 13px; background: #ffb84d; color: #2a1605; font-size: 18px; font-weight: 700; } #war .war-go.plain { background: #2c2150; color: #f4ecff; font-size: 15px; padding: 0 14px; }
   .war-body { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2.4vw, 24px); }
+  .war-me { flex: none; display: flex; align-items: center; gap: 9px; font-size: 12px; line-height: 1.2; color: #ffd98a; text-align: right; } .war-me b { display: block; font-size: 17px; color: #fff4dc; } .war-me canvas:not(.flag) { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 0 0 2px #ffb84d; }
   .war-card { flex: 1 1 0; max-width: 270px; max-height: 100%; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 18px; background: #2c2150; box-shadow: 0 10px 26px rgba(0, 0, 0, .4), inset 0 0 0 2px #7a68b0; }
   .war-card canvas { display: block; width: 100%; min-height: 0; flex: 1 1 auto; aspect-ratio: 22 / 15; object-fit: cover; } .war-card b { flex: none; display: grid; place-items: center; min-height: 52px; padding: 6px 10px; font-size: 17px; line-height: 1.2; }
   #war[data-page=duel] .war-body { flex-direction: column; align-items: stretch; gap: clamp(3px, 1.2vh, 8px); } #war h2 { flex: none; margin: 0; font-size: 15px; line-height: 1.2; color: #ffc65c; text-align: left; }
@@ -150,6 +152,28 @@
   .slot span { flex: none; font-size: 11.5px; font-weight: 600; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; } .slot.me span { background: #ffb84d; color: #2a1605; } .slot.lost { opacity: .38; } .gold { width: 38px; height: 42px; flex: none; }
   .happy { flex: 0 1 auto; height: 100%; max-height: 330px; max-width: 34%; border-radius: 18px; object-fit: cover; } .stats { flex: 1 1 0; min-width: 0; max-width: 560px; max-height: 100%; overflow-y: auto; touch-action: pan-y; } .stats p { margin-bottom: 4px; color: #ffd98a; font-size: 14px; text-align: left; }
   .stats table { font-size: 15px; } .stats th { font-size: 12px; text-align: center; padding-inline: 3px; } .stats td { text-align: center; padding: clamp(4px, 1.6vh, 9px) 3px; } .stats td:first-child { display: flex; align-items: center; gap: 7px; text-align: left; white-space: normal; line-height: 1.15; } .stats td canvas { flex: none; width: 34px; height: 34px; border-radius: 9px; } .stats td b { display: block; } .stats td small { font-size: 11px; font-weight: 500; } .stats .lost td { color: #cfc2ee; }
+  .flag { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(20, 10, 40, .55); } #war .strip button, .slot { position: relative; } #war .strip .flag, .slot .flag { position: absolute; top: 5px; left: 5px; flex: none; } #page .wheel .flag { vertical-align: -3px; margin-right: 9px; }
+  .stats .flag { border-radius: 3px !important; } .next { flex: 0 1 270px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 100%; text-align: center; } .next > b { font-size: 17px; color: #ffc65c; } .next small { font-size: 13px; line-height: 1.2; color: #ffd98a; } .next .rule { font-size: 11.5px; color: #cfc2ee; }
+  .versus { flex: 0 1 150px; min-height: 0; display: flex; gap: 10px; } .versus .slot { flex: 1 1 0; height: 100%; min-width: 0; } .versus .slot span { font-size: 13px; padding-block: 3px; }
+  .ladder { flex: 1 1 0; min-width: 0; max-width: 470px; height: 100%; display: flex; align-items: center; } .ladder table { width: 100%; border-collapse: collapse; font-size: clamp(12px, 3.9vh, 16px); } .ladder th { font-size: 11px; text-align: center; padding: 0 2px; line-height: 1.3; } .ladder td { height: clamp(21px, 7.1vh, 32px); padding: 0 3px; text-align: center; line-height: 1; border-top: 1px solid rgba(160, 122, 208, .28); }
+  .ladder .who div { display: flex; align-items: center; gap: 7px; text-align: left; white-space: nowrap; } .ladder .who canvas:first-child { flex: none; width: clamp(19px, 6.4vh, 28px); height: clamp(19px, 6.4vh, 28px); border-radius: 7px; } .ladder .sum { font-weight: 800; color: #ffd98a; } .ladder .mine td { background: #ffb84d; color: #2a1605; font-weight: 700; border-color: transparent; } .ladder .mine td:first-child { border-radius: 9px 0 0 9px; } .ladder .mine td:last-child { border-radius: 0 9px 9px 0; }
+  #war .war-share { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 11px; border-radius: 13px; background: #24606e; font-size: 16px; font-weight: 600; } .war-share svg { flex: none; } #photo .flag { position: absolute; top: 5.5%; right: 4.6%; width: 11%; height: auto; aspect-ratio: 3 / 2; background: none; box-shadow: 0 0 0 1px rgba(20, 10, 40, .55), 0 2px 6px rgba(0, 0, 0, .35); }
+  @media (max-width: 720px) { #war[data-page=result] .war-head { gap: 6px; } #war[data-page=result] .war-go { font-size: 14.5px; padding: 0 11px; } #war[data-page=result] .war-go.plain { font-size: 12.5px; padding: 0 9px; max-width: 104px; line-height: 1.15; } #war[data-page=result] h1 { font-size: 16.5px; letter-spacing: -.02em; } }
+  #page button.big { min-height: clamp(48px, 15.5vh, 76px); font-size: clamp(17px, 5vh, 23px); font-weight: 700; } #page button.big small { margin-top: 3px; font-size: 14px; font-weight: 500; opacity: .92; }
+  #page button.soon { position: relative; overflow: hidden; padding-right: 118px; background: #3a3357; color: #b9aedb; opacity: 1; }
+  #page button.soon::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 2px), #ff3b4e calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 2px)), linear-gradient(to bottom right, transparent calc(50% - 2px), #ff3b4e calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 2px)); }
+  #page button.soon i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); padding: 4px 9px; border-radius: 9px; background: #ff3b4e; color: #fff; font-size: 14px; font-style: normal; font-weight: 700; }
+  @media (max-height: 345px) { #page button.big { min-height: 46px; padding-block: 2px; font-size: 15px; } #page button.big small { margin-top: 1px; font-size: 13px; } #page button.soon { padding-right: 96px; } #page button.soon i { font-size: 13px; padding: 4px 7px; } }
+  #page button.beasts { background: #23704f; color: #fff; }
+  /* İpucu tuşları: solda, puanın altında konuşma balonu */
+  #tips { position: fixed; z-index: 5; left: max(8px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 122px); width: var(--side, 110px); display: flex; flex-direction: column; gap: 14px; }
+  #tips button { position: relative; min-height: 46px; padding: 6px 7px; border: 0; border-radius: 14px; background: #fff6e0; color: #2a1605; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.15; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); touch-action: none; }
+  #tips button + button { background: #7fd6e8; color: #10243a; } #tips button::after { content: ''; position: absolute; left: 14px; top: 100%; border: 8px solid transparent; border-top-color: #fff6e0; border-bottom: 0; border-left-width: 0; } #tips button + button::after { border-top-color: #7fd6e8; }
+  @media (max-width: 700px) { #tips button { padding: 6px 5px; font-size: 12px; } #screen:has(~ #tips:not([hidden])) { padding-left: 96px; } }
+  #tip { z-index: 6; } #tip-bubble { max-width: min(560px, 82vw); max-height: 92vh; overflow-y: auto; padding: 18px 22px; border-radius: 22px; background: #fff6e0; color: #2a1605; }
+  #tip h2 { margin: 0 0 8px; font-size: 21px; color: #8a3a12; } #tip p { font-size: 17px; line-height: 1.4; } #tip .row { margin-top: 14px; }
+  #tip button { min-height: 46px; padding: 0 26px; border: 0; border-radius: 13px; background: #2c2150; color: #f4ecff; font: inherit; font-size: 17px; font-weight: 700; } #tip #tip-swap { background: #ffb84d; color: #2a1605; }
+  .podium { display: block; width: 100%; height: 100%; border-radius: 18px; object-fit: cover; } #war[data-page=war] .war-card b { font-size: clamp(13px, 2.2vw, 17px); padding-inline: 6px; }
   @media (max-width: 640px) { .war-head h1 { font-size: 17px; } .happy { max-width: 27%; } .stats table { font-size: 13px; } .stats th { font-size: 9.5px; letter-spacing: -.03em; padding-inline: 1px; } .stats td { padding: 3px 1px; } .stats td canvas { width: 26px; height: 26px; } .stats td small { font-size: 9.5px; } .stats td:first-child { gap: 4px; } .stats p { margin-bottom: 0; font-size: 12px; } .slot span { font-size: 10.5px; letter-spacing: -.02em; padding: 0 1px; } }
   #rotate { display: none; background: #120d26; z-index: 5; }
   @media (orientation: portrait) { #rotate { display: flex; } }
@@ -167,7 +191,7 @@
   <div id="choose" hidden><button id="by-bridge"></button><button id="by-swim"></button></div>
 </div>
 <main id="home">
-  <figure id="photo"><img src="foto.jpg?v=19" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption></figure>
+  <figure id="photo"><img src="foto.jpg?v=20" alt="Emrah, Pınar"><figcaption>Emrah <span>&amp;</span> Pınar</figcaption><canvas id="duo-flag" class="flag" width="72" height="48"></canvas></figure>
   <div id="page"></div>
 </main>
 <div id="screen" class="screen" hidden>
@@ -179,6 +203,14 @@
     <button id="go"></button>
     <button id="alt"></button>
     <button id="share" hidden></button>
+  </div>
+</div>
+<div id="tips" hidden><button></button><button></button></div>
+<div id="tip" class="screen" role="dialog" aria-modal="true" aria-labelledby="tip-name" hidden>
+  <div id="tip-bubble">
+    <h2 id="tip-name"></h2>
+    <p id="tip-text"></p>
+    <div class="row"><button id="tip-swap"></button><button id="tip-ok"></button></div>
   </div>
 </div>
 <div id="card" class="screen" role="dialog" aria-modal="true" aria-labelledby="share" hidden>
@@ -203,39 +235,44 @@
     <button id="guide-close" data-t="ok"></button>
   </div>
 </div>
-<script src="lang.js?v=19"></script>
-<script src="art.js?v=19"></script>
-<script src="beasts.js?v=19"></script>
-<script src="back.js?v=19"></script>
-<script src="paint.js?v=19"></script>
-<script src="cast.js?v=19"></script>
-<script src="intro.js?v=19"></script>
-<script src="climb.js?v=19"></script>
-<script src="finale.js?v=19"></script>
-<script src="map.js?v=19"></script>
-<script src="stage1.js?v=19"></script>
-<script src="stage2.js?v=19"></script>
-<script src="stage3.js?v=19"></script>
-<script src="stage4.js?v=19"></script>
-<script src="films.js?v=19"></script>
-<script src="stage5.js?v=19"></script>
-<script src="stage6.js?v=19"></script>
-<script src="stage7.js?v=19"></script>
-<script src="stage8.js?v=19"></script>
-<script src="stage9.js?v=19"></script>
-<script src="stage10.js?v=19"></script>
-<script src="sounds.js?v=19"></script>
-<script src="story.js?v=19"></script>
-<script src="music.js?v=19"></script>
-<script src="menu.js?v=19"></script>
-<script src="demo.js?v=19"></script>
-<script src="arena.js?v=19"></script>
-<script src="paylas.js?v=19"></script>
-<script src="rakipler.js?v=19"></script>
-<script src="savas.js?v=19"></script>
-<script src="turnuva.js?v=19"></script>
-<script src="game.js?v=19"></script>
-<script src="install.js?v=19"></script>
-<script src="oyuncu.js?v=19" data-surum="V4"></script>
+<script src="lang.js?v=20"></script>
+<script src="art.js?v=20"></script>
+<script src="beasts.js?v=20"></script>
+<script src="back.js?v=20"></script>
+<script src="paint.js?v=20"></script>
+<script src="cast.js?v=20"></script>
+<script src="bomba.js?v=20"></script>
+<script src="intro.js?v=20"></script>
+<script src="climb.js?v=20"></script>
+<script src="finale.js?v=20"></script>
+<script src="map.js?v=20"></script>
+<script src="stage1.js?v=20"></script>
+<script src="stage2.js?v=20"></script>
+<script src="stage3.js?v=20"></script>
+<script src="stage4.js?v=20"></script>
+<script src="films.js?v=20"></script>
+<script src="stage5.js?v=20"></script>
+<script src="stage6.js?v=20"></script>
+<script src="stage7.js?v=20"></script>
+<script src="stage8.js?v=20"></script>
+<script src="stage9.js?v=20"></script>
+<script src="stage10.js?v=20"></script>
+<script src="sounds.js?v=20"></script>
+<script src="story.js?v=20"></script>
+<script src="music.js?v=20"></script>
+<script src="menu.js?v=20"></script>
+<script src="demo.js?v=20"></script>
+<script src="arena.js?v=20"></script>
+<script src="paylas.js?v=20"></script>
+<script src="rakipler.js?v=20"></script>
+<script src="savas.js?v=20"></script>
+<script src="turnuva.js?v=20"></script>
+<script src="bayrak.js?v=20"></script>
+<script src="lig.js?v=20"></script>
+<script src="ipucu.js?v=20"></script>
+<script src="kart.js?v=20"></script>
+<script src="game.js?v=20"></script>
+<script src="install.js?v=20"></script>
+<script src="oyuncu.js?v=20" data-surum="V4"></script>
 </body>
 </html>

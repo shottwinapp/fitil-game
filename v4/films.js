@@ -24,9 +24,9 @@ function soundRings(g, x, y, t, from, to, a, b) { // ağızdan yayılan ses halk
   lit(g, () => { for (let i = 0; i < 3; i++) { const p = ((t - from) * 1.6 + i / 3) % 1; g.globalAlpha = (1 - p) * .55; g.beginPath(); g.arc(x, y, .5 + p * 4.4, a, b); g.strokeStyle = '#fff0c8'; g.lineWidth = .1; g.stroke(); } g.globalAlpha = 1; });
 }
 function filmBomb(g, x, y, r, left) { // oyundaki bomba; left: 1 yeni kondu, 0 patlıyor
-  disc(g, x, y + r * .95, r * .9, r * .2, 'rgba(30,16,46,.4)'); const s = r * (1 + Math.sin((1 - left) * 30) * .07);
-  disc(g, x, y, s * 1.08, s * 1.08, LINE); disc(g, x, y, s, s, '#a83a12'); disc(g, x, y, s * .82, s * .82, '#f5872b'); disc(g, x - s * .2, y - s * .22, s * .38, s * .38, '#ffe3a0');
-  g.strokeStyle = '#5fe3d6'; g.lineWidth = r * .18; g.beginPath(); g.arc(x, y, r * 1.35, -1.571, -1.571 + 6.2832 * Math.max(0, left)); g.stroke();
+  const u = r * 3.1 * (1 + Math.sin((1 - left) * 30) * .05);
+  disc(g, x, y + r * .95, r * .9, r * .2, 'rgba(30,16,46,.4)');
+  g.save(); g.translate(x - u * .49, y + r - u * .89); g.scale(u, u); drawBomb(g, heroBomb(), Math.max(0, left), left * 4); g.restore();
 }
 function filmBoom(g, x, y, p, R, cols) { // p: 0 patladı, 1 dağıldı
   if (p <= 0 || p >= 1) return;

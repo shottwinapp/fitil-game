@@ -112,8 +112,8 @@ function demoStep(dt) { // her oyun adımından önce
 // Güçlerin resimleri; 1 birim genişlikte
 function powerIcon(g, type) {
   disc(g, 0, 0, .5, .5, '#fff4dc');
-  disc(g, 0, 0, .43, .43, { orb: '#d9632a', range: '#c23a7e', speed: '#1f8f86', shield: '#4a5fd0', life: '#b3263f', points: '#8a6410' }[type]);
-  if (type === 'orb') { disc(g, 0, 0, .18, .18, '#ffd98a'); g.fillStyle = '#fff'; g.fillRect(.17, -.3, .07, .23); g.fillRect(.09, -.22, .23, .07); }
+  disc(g, 0, 0, .43, .43, { orb: '#f0bf62', range: '#c23a7e', speed: '#1f8f86', shield: '#4a5fd0', life: '#b3263f', points: '#8a6410' }[type]);
+  if (type === 'orb') { g.save(); g.translate(-.36, -.38); g.scale(.72, .72); drawBomb(g, heroBomb()); g.restore(); }
   else if (type === 'range') { g.fillStyle = '#fff'; g.fillRect(-.31, -.055, .62, .11); g.fillRect(-.055, -.31, .11, .62); }
   else if (type === 'speed') for (const x of [-.25, .02]) poly(g, [[x, -.22], [x + .25, 0], [x, .22]], '#fff');
   else if (type === 'life') heart(g, 0, 0, .2, '#fff');

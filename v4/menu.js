@@ -7,25 +7,24 @@ if (!Array.isArray(top5)) { // eski sürümün tek rekoru listeye taşınır; ka
   const old = Number(store.get('best')) || 0;
   top5 = old ? [{ f: 0, s: old, d: 0 }] : [];
 }
-let topArena = store.get('top1') || []; // tek bölümlük en zor oyunun ilk 5'i
 let myRank = 0; // son oyunun sırası, giremediyse 0
-function enterScore(f, s, arena) {
+function enterScore(f, s, arena) { // tabela yalnızca 10 bölümlük oyunun; hayvanlar arasında tek başına oynanan yazılmaz
+  if (arena) { myRank = 0; return; }
   const mine = { f, s, d: Date.now(), hard: !easy };
-  const list = [...(arena ? topArena : top5), mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
-  if (arena) topArena = list; else top5 = list;
-  myRank = list.indexOf(mine) + 1;
-  if (!testing) { store.set(arena ? 'top1' : 'top', list); window.sendScore?.(s, arena, mine); }
+  top5 = [...top5, mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
+  myRank = top5.indexOf(mine) + 1;
+  if (!testing) { store.set('top', top5); window.sendScore?.(s, false, mine); }
 }
-function scoreTable(mark, arena) {
+function scoreTable(mark) {
   const t = document.createElement('table'), row = (cells, tag) => {
     const r = t.insertRow();
     for (const c of cells) r.appendChild(document.createElement(tag)).textContent = c;
     return r;
   };
-  row(['', ...(arena ? [] : [TXT.level, TXT.diff[1]]), TXT.score, TXT.date], 'th');
-  (arena ? topArena : top5).forEach((e, i) => {
+  row(['', TXT.level, TXT.diff[1], TXT.score, TXT.date], 'th');
+  top5.forEach((e, i) => {
     const when = e.d ? new Date(e.d).toLocaleString(tongue, { dateStyle: 'short', timeStyle: 'short' }) : '–';
-    const r = row([i + 1, ...(arena ? [] : [e.f || '–', e.hard ? TXT.hard : TXT.normal]), e.s, when], 'td');
+    const r = row([i + 1, e.f || '–', e.hard ? TXT.hard : TXT.normal, e.s, when], 'td');
     if (i + 1 === mark) r.className = 'mine';
   });
   return t;
@@ -114,31 +113,30 @@ function iconButton(parent, svg, label, click, cls = '') {
   return b;
 }
 let page = 'menu', ready = true; // ready: v5'te modeller inene kadar false
+const backFrom = p => ({ lang: 'settings', fresh: 'play' })[p] || 'menu'; // geri tuşunun götürdüğü sayfa
 function showPage(p) {
   page = p;
   showBack();
   const box = byId('page'), nav = (text, click, cls = '') => add(box, 'button', cls, text, click);
   box.textContent = ''; box.dataset.page = p; box.scrollTop = 0;
   const head = add(box, 'div', 'head');
-  add(head, 'h1', '', { menu: GAME.name, best: TXT.best, settings: TXT.settings, fresh: TXT.start, test: 'Bölüm seç (test)' }[p]);
+  add(head, 'h1', '', { menu: GAME.name, best: TXT.best, settings: TXT.settings, play: TXT.start, fresh: TXT.start, test: 'Bölüm seç (test)' }[p]);
   if (p === 'menu') {
     if (canInstall()) add(head, 'button', 'small', TXT.install, askInstall);
-    const start = nav(ready ? TXT.start : TXT.loading, () => (saved ? showPage('fresh') : newGame()), saved ? '' : 'main');
+    const start = nav(ready ? TXT.start : TXT.loading, () => showPage('play'), saved ? '' : 'main');
     const cont = nav(TXT.cont, loadGame, saved ? 'main' : '');
     if (!saved) add(cont, 'small', '', TXT.contNone);
     else add(cont, 'small', '', `${fill(TXT.stage, saved.floor + 1)} · ${TXT.score} ${saved.run ? saved.run.score : saved.score}`);
     const row = () => add(box, 'div', 'pair'), put = (r, text, click, cls = '') => add(r, 'button', cls, text, click);
     iconButton(head, GEAR, TXT.settings, () => showPage('settings')); iconButton(head, NODES, tell()[0], shareGame, 'share');
     let r = row();
-    const war = put(r, WAR().war, () => openWar('war'), 'war'), hardest = put(r, TXT.arena[0], startArena);
-    r = row();
     const how = put(r, TXT.howTo, startDemo);
     put(r, TXT.best, () => showPage('best'));
     r = row();
     const swap = put(r, TXT.swap, () => window.switchPlayer?.(), 'small');
     if (window.playerName?.()) add(swap, 'small', '', playerName()); // şu an kim oynuyor
     put(r, 'Test', () => showPage('test'), 'small'); // GEÇİCİ: yayın bitince kaldırılacak
-    start.disabled = war.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
+    start.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
     return;
   }
   if (p === 'best') {
@@ -149,10 +147,15 @@ function showPage(p) {
       if (top5.length) add(world, 'h2', '', TXT.world[2]);
     });
     if (top5.length) box.appendChild(scoreTable());
-    if (topArena.length) { add(box, 'h2', '', TXT.arena[0]); box.appendChild(scoreTable(0, true)); }
-    if (!top5.length && !topArena.length) add(box, 'p', '', TXT.none);
+    else add(box, 'p', '', TXT.none);
   }
   if (p === 'test') TXT.levels.forEach(([name], i) => nav(`${i + 1}. ${name}`, () => testStage(i))); // GEÇİCİ
+  if (p === 'play') { // üç oyun: 10 bölümlük macera, öteki karakterlerle savaş, bütün hayvanlara karşı tek bölüm
+    add(nav(TXT.rescue[0], () => (saved ? showPage('fresh') : newGame()), 'main big'), 'small', '', TXT.rescue[1]);
+    add(nav(TXT.versus, () => openWar('war'), 'war big'), 'small', '', [WAR().duel, WAR().cup, LIGA().name].join(' · '));
+    nav(WAR().solo, startArena, 'beasts big');
+    const soon = nav(TXT.online[0], null, 'soon big'); soon.disabled = true; add(soon, 'i', '', TXT.online[1]); // henüz yok, basılamaz
+  }
   if (p === 'fresh') { add(box, 'p', '', TXT.fresh); nav(TXT.yes, newGame, 'main'); }
   if (p === 'settings') {
     const line = (text, tag) => { const l = add(box, tag === 'div' ? 'div' : 'label', 'line'); add(l, 'span', '', text); return add(l, tag); };
@@ -172,13 +175,14 @@ function showPage(p) {
     }
     if (window.filmTest) nav(TXT.film, filmTest);
   }
-  nav(TXT.back, () => showPage('menu'));
+  nav(TXT.back, () => showPage(backFrom(p)));
 }
 function applyText() { // sayfadaki sabit yazılar
   byId('skip').textContent = TXT.skip + ' ›';
   byId('pause').setAttribute('aria-label', TXT.paused);
   byId('back').setAttribute('aria-label', TXT.menu);
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = TXT[e.dataset.t]; });
+  drawFlag(byId('duo-flag').getContext('2d'), 72, 48, 'tr'); // fotoğrafın köşesinde
   window.installText?.();
 }
 // Fotoğraf yukarıdan iner; telefon dikse yan çevrilince iner

@@ -6,6 +6,7 @@ const WORDS = {
   tr: {
     lang: 'Türkçe', start: 'Oyuna başla', cont: 'Kaldığım yerden devam et', contNone: 'Kayıtlı oyun yok', howTo: 'Oyun nasıl oynanır', best: 'Rekor Tabelası', settings: 'Ayarlar', back: 'Geri', menu: 'Ana menü',
     language: 'Dil', auto: 'Telefonun dili', sound: 'Oyun sesleri', voice: 'Sesli anlatım', noVoice: 'Bu dilde ses yok', music: 'Müzik', on: 'Açık', off: 'Kapalı',
+    rescue: ['Pınar’ı kurtar', 'Toplam 10 bölüm'], versus: 'Diğer karakterlerle savaş', online: ['Başkalarıyla Savaş (Online)', 'Yakında'],
     fresh: 'Yeni oyuna başlarsan kayıtlı oyunun silinir.', yes: 'Yeni oyuna başla',
     level: 'Bölüm', date: 'Tarih', score: 'Skor', none: 'Henüz skor yok. İlk rekor senin olsun!', rank: 'En iyi 5 skor arasında {n}. sıradasın!', noRank: 'Şimdiye kadarki en iyi 5 skora giremedin.',
     paused: 'Duraklatıldı', resume: 'Devam et', won: 'Pınar kurtuldu!', again: 'Tekrar oyna', over: 'Emrah düştü', retry: 'Bu bölümü tekrar dene', done1: '1. kat tamam!', more: 'Diğer katlar yakında.',
@@ -41,6 +42,7 @@ const WORDS = {
   en: {
     lang: 'English', start: 'Start game', cont: 'Continue where I left off', contNone: 'No saved game', howTo: 'How to play', best: 'Record Board', settings: 'Settings', back: 'Back', menu: 'Main menu',
     language: 'Language', auto: 'Phone language', sound: 'Game sounds', voice: 'Narration', noVoice: 'No voice for this language', music: 'Music', on: 'On', off: 'Off',
+    rescue: ['Save Pınar', '10 stages in total'], versus: 'Fight the other characters', online: ['Fight others (Online)', 'Coming soon'],
     fresh: 'Starting a new game deletes your saved game.', yes: 'Start new game',
     level: 'Stage', date: 'Date', score: 'Score', none: 'No scores yet. Set the first record!', rank: 'You are number {n} in the top 5!', noRank: 'You did not make the top 5 scores so far.',
     paused: 'Paused', resume: 'Resume', won: 'Pınar is free!', again: 'Play again', over: 'Emrah is down', retry: 'Try this stage again', done1: 'Floor 1 complete!', more: 'More floors coming soon.',
@@ -76,6 +78,7 @@ const WORDS = {
   de: {
     lang: 'Deutsch', start: 'Spiel starten', cont: 'Weiterspielen', contNone: 'Kein Spielstand', howTo: 'So wird gespielt', best: 'Rekordtafel', settings: 'Einstellungen', back: 'Zurück', menu: 'Hauptmenü',
     language: 'Sprache', auto: 'Sprache des Telefons', sound: 'Spielgeräusche', voice: 'Erzählstimme', noVoice: 'Keine Stimme für diese Sprache', music: 'Musik', on: 'An', off: 'Aus',
+    rescue: ['Rette Pınar', 'Insgesamt 10 Etappen'], versus: 'Gegen die anderen Figuren kämpfen', online: ['Gegen andere kämpfen (Online)', 'Bald'],
     fresh: 'Ein neues Spiel löscht deinen Spielstand.', yes: 'Neues Spiel starten',
     level: 'Etappe', date: 'Datum', score: 'Punkte', none: 'Noch keine Punkte. Hol dir den ersten Rekord!', rank: 'Du bist auf Platz {n} der besten 5!', noRank: 'Du hast es nicht unter die bisher besten 5 geschafft.',
     paused: 'Pause', resume: 'Weiter', won: 'Pınar ist frei!', again: 'Noch einmal', over: 'Emrah ist gefallen', retry: 'Etappe noch einmal', done1: 'Etage 1 geschafft!', more: 'Weitere Etagen folgen bald.',
@@ -111,6 +114,7 @@ const WORDS = {
   fr: {
     lang: 'Français', start: 'Commencer', cont: 'Reprendre la partie', contNone: 'Aucune partie enregistrée', howTo: 'Comment jouer', best: 'Tableau des records', settings: 'Réglages', back: 'Retour', menu: 'Menu principal',
     language: 'Langue', auto: 'Langue du téléphone', sound: 'Sons du jeu', voice: 'Narration', noVoice: 'Pas de voix dans cette langue', music: 'Musique', on: 'Oui', off: 'Non',
+    rescue: ['Sauve Pınar', '10 étapes en tout'], versus: 'Affronte les autres personnages', online: ['Affronte d’autres joueurs (Online)', 'Bientôt'],
     fresh: 'Une nouvelle partie efface la partie enregistrée.', yes: 'Nouvelle partie',
     level: 'Étape', date: 'Date', score: 'Score', none: 'Aucun score. À toi le premier record !', rank: 'Tu es numéro {n} du top 5 !', noRank: 'Tu n’es pas entré dans le top 5 des scores.',
     paused: 'Pause', resume: 'Continuer', won: 'Pınar est libre !', again: 'Rejouer', over: 'Emrah est tombé', retry: 'Réessayer cette étape', done1: 'Étage 1 terminé !', more: 'D’autres étages arrivent bientôt.',
@@ -146,6 +150,7 @@ const WORDS = {
   es: {
     lang: 'Español', start: 'Empezar a jugar', cont: 'Seguir donde lo dejé', contNone: 'No hay partida guardada', howTo: 'Cómo se juega', best: 'Tabla de récords', settings: 'Ajustes', back: 'Volver', menu: 'Menú principal',
     language: 'Idioma', auto: 'Idioma del teléfono', sound: 'Sonidos del juego', voice: 'Narración', noVoice: 'No hay voz en este idioma', music: 'Música', on: 'Sí', off: 'No',
+    rescue: ['Salva a Pınar', '10 etapas en total'], versus: 'Lucha contra los otros personajes', online: ['Lucha contra otros (Online)', 'Pronto'],
     fresh: 'Si empiezas de nuevo se borra tu partida guardada.', yes: 'Empezar de nuevo',
     level: 'Etapa', date: 'Fecha', score: 'Puntos', none: 'Aún no hay puntos. ¡Consigue el primer récord!', rank: '¡Estás en el puesto {n} de los 5 mejores!', noRank: 'No has entrado en las 5 mejores puntuaciones.',
     paused: 'En pausa', resume: 'Continuar', won: '¡Pınar está libre!', again: 'Jugar otra vez', over: 'Emrah ha caído', retry: 'Repetir esta etapa', done1: '¡Piso 1 completado!', more: 'Pronto habrá más pisos.',
@@ -181,6 +186,7 @@ const WORDS = {
   pt: {
     lang: 'Português', start: 'Começar a jogar', cont: 'Continuar onde parei', contNone: 'Sem jogo guardado', howTo: 'Como se joga', best: 'Quadro de recordes', settings: 'Definições', back: 'Voltar', menu: 'Menu principal',
     language: 'Idioma', auto: 'Idioma do telemóvel', sound: 'Sons do jogo', voice: 'Narração', noVoice: 'Sem voz neste idioma', music: 'Música', on: 'Sim', off: 'Não',
+    rescue: ['Salva a Pınar', '10 etapas no total'], versus: 'Luta contra as outras personagens', online: ['Luta contra outros (Online)', 'Em breve'],
     fresh: 'Um jogo novo apaga o jogo guardado.', yes: 'Começar jogo novo',
     level: 'Etapa', date: 'Data', score: 'Pontos', none: 'Ainda não há pontos. Faz o primeiro recorde!', rank: 'Estás em {n}.º lugar no top 5!', noRank: 'Não entraste nas 5 melhores pontuações.',
     paused: 'Em pausa', resume: 'Continuar', won: 'Pınar está livre!', again: 'Jogar outra vez', over: 'Emrah caiu', retry: 'Repetir esta etapa', done1: 'Piso 1 concluído!', more: 'Mais pisos em breve.',
@@ -216,6 +222,7 @@ const WORDS = {
   it: {
     lang: 'Italiano', start: 'Inizia a giocare', cont: 'Riprendi la partita', contNone: 'Nessuna partita salvata', howTo: 'Come si gioca', best: 'Tabella dei record', settings: 'Impostazioni', back: 'Indietro', menu: 'Menu principale',
     language: 'Lingua', auto: 'Lingua del telefono', sound: 'Suoni del gioco', voice: 'Narrazione', noVoice: 'Nessuna voce in questa lingua', music: 'Musica', on: 'Sì', off: 'No',
+    rescue: ['Salva Pınar', '10 tappe in tutto'], versus: 'Lotta contro gli altri personaggi', online: ['Lotta contro altri (Online)', 'Presto'],
     fresh: 'Una nuova partita cancella quella salvata.', yes: 'Nuova partita',
     level: 'Tappa', date: 'Data', score: 'Punti', none: 'Ancora nessun punteggio. Fai il primo record!', rank: 'Sei al posto {n} tra i migliori 5!', noRank: 'Non sei tra i 5 punteggi migliori finora.',
     paused: 'In pausa', resume: 'Continua', won: 'Pınar è libera!', again: 'Gioca ancora', over: 'Emrah è caduto', retry: 'Riprova questa tappa', done1: 'Piano 1 completato!', more: 'Altri piani in arrivo.',
@@ -251,6 +258,7 @@ const WORDS = {
   nl: {
     lang: 'Nederlands', start: 'Spel starten', cont: 'Verder waar ik was', contNone: 'Geen opgeslagen spel', howTo: 'Hoe speel je', best: 'Recordbord', settings: 'Instellingen', back: 'Terug', menu: 'Hoofdmenu',
     language: 'Taal', auto: 'Taal van de telefoon', sound: 'Spelgeluiden', voice: 'Vertelstem', noVoice: 'Geen stem in deze taal', music: 'Muziek', on: 'Aan', off: 'Uit',
+    rescue: ['Red Pınar', '10 etappes in totaal'], versus: 'Vecht tegen de andere personages', online: ['Vecht tegen anderen (Online)', 'Binnenkort'],
     fresh: 'Een nieuw spel wist je opgeslagen spel.', yes: 'Nieuw spel starten',
     level: 'Etappe', date: 'Datum', score: 'Score', none: 'Nog geen scores. Zet het eerste record!', rank: 'Je staat op plaats {n} in de top 5!', noRank: 'Je hebt de top 5 tot nu toe niet gehaald.',
     paused: 'Gepauzeerd', resume: 'Verder', won: 'Pınar is vrij!', again: 'Opnieuw spelen', over: 'Emrah is gevallen', retry: 'Etappe opnieuw', done1: 'Etage 1 gehaald!', more: 'Meer etages volgen binnenkort.',
@@ -286,6 +294,7 @@ const WORDS = {
   ru: {
     lang: 'Русский', start: 'Начать игру', cont: 'Продолжить игру', contNone: 'Нет сохранённой игры', howTo: 'Как играть', best: 'Таблица рекордов', settings: 'Настройки', back: 'Назад', menu: 'Главное меню',
     language: 'Язык', auto: 'Язык телефона', sound: 'Звуки игры', voice: 'Рассказчик', noVoice: 'Нет голоса для этого языка', music: 'Музыка', on: 'Вкл.', off: 'Выкл.',
+    rescue: ['Спаси Пынар', 'Всего 10 этапов'], versus: 'Сразись с другими героями', online: ['Сразись с другими (Online)', 'Скоро'],
     fresh: 'Новая игра удалит сохранённую.', yes: 'Начать новую игру',
     level: 'Этап', date: 'Дата', score: 'Очки', none: 'Пока нет результатов. Поставь первый рекорд!', rank: 'Твоё место в пятёрке лучших: {n}!', noRank: 'Этот результат не вошёл в пятёрку лучших.',
     paused: 'Пауза', resume: 'Продолжить', won: 'Пынар на свободе!', again: 'Играть ещё раз', over: 'Эмрах упал', retry: 'Этап ещё раз', done1: 'Этаж 1 пройден!', more: 'Скоро будут новые этажи.',

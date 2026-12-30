@@ -27,7 +27,6 @@
   if (SURUM === 'V3') keep(Number(read('ejder-best')) || 0);
   else {
     for (const e of read('ejder4-top') || []) keep(Number(e.s) || 0, e);
-    for (const e of read('ejder4-top1') || []) wait.arena = Math.max(wait.arena, Number(e.s) || 0);
   }
 
   // İsim + şehir bu telefona ayrılır: 'tamam', 'alinmis' ya da bilinmiyorsa '' (internet yok, tablo yanıt vermedi)

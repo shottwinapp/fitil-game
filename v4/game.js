@@ -271,7 +271,7 @@ let saved = store.get('save');
 if (!(saved && LEVELS[saved.floor] && saved.kit?.maxOrbs)) saved = null;
 let testing = false; // GEÇİCİ: bölüm seç (test) ile oynanırken kayıt ve rekorlar değişmez
 const inArena = () => floor === ARENA; // tek bölümlük oyun asıl oyunun kaydına dokunmaz
-function save(v) { if (inArena() || duel) return; saved = v && { via: trip.via, easy, ...v }; if (!testing) store.set('save', saved); }
+function save(v) { if (inArena() || duel) return; saved = v && { via: trip.via, easy, fails, ...v }; if (!testing) store.set('save', saved); }
 function saveRun() {
   if (mode !== 'play' && mode !== 'pause' || scene || lives < 1) return;
   save({ floor, kit, score: floorScore, run: { map: level.map.join(''), crystals: [...crystals], hidden: [...hidden], items: [...items], orbs, foes, exit, player, lives, score, timeLeft } });
@@ -280,6 +280,7 @@ function loadGame() {
   unlockAudio();
   const { run } = saved;
   trip.via = saved.via || 4;
+  fails = saved.fails || NO_FAILS;
   easy = !conf.hard || (saved.easy ?? true); // eski sürümün kayıtları Normal'di
   begin(saved.floor, { ...saved.kit }, saved.score);
   if (saved.pick) return showMap(2); // nehir kıyısında kalmıştı
@@ -398,7 +399,6 @@ function dropOrb() {
   const x = Math.round(player.x), y = Math.round(player.y);
   if (player.out || (duel ? orbs.filter(o => o.by === player.n).length : orbs.length) >= player.maxOrbs || orbAt(x, y) || (exit && exit.x === x && exit.y === y)) return;
   orbs.push({ x, y, t: FUSE, solid: false, ...(duel && { by: player.n, seen: duel.men.map(() => (conf.hard ? .1 : .3) + Math.random() * (conf.hard ? .35 : .8)) }) }); // seen: rakibin bombayı fark etme süresi
-  if (duel) player.bombs++;
   sfx.drop();
 }
 
@@ -415,6 +415,7 @@ function explode(orb) {
   while (queue.length) {
     const o = queue.pop();
     if (duel) player = duel.men[o.by]; // kutu ve hayvan bombanın sahibine yazılır
+    player.bombs = (player.bombs || 0) + 1; // bu bölümde patlattığı bomba, ekranda yazar
     flames.set(key(o.x, o.y), { x: o.x, y: o.y, t: FLAME, by: o.by });
     if (level.bears) provoke(o.x, o.y);
     for (const [dx, dy] of DIRS) {
@@ -463,12 +464,14 @@ function hurt(cause) {
 
 function loseLife() {
   if (--lives <= 0) return finish('over');
+  noteSlip();
   orbs = []; flames.clear(); spores = [];
   Object.assign(player, { x: 1, y: 1, dx: 0, dy: 1, safe: 3, slide: 0 });
 }
 
 function finish(result) {
   if (demo) return; // kapıdan sonra harita anlatılır
+  if (result !== 'won') noteFail();
   if (result !== 'won' && level.land === 'bridge') return fallIn();
   if (result === 'won') {
     earn(Math.ceil(timeLeft) * 5);
@@ -724,7 +727,7 @@ function setMode(m) {
   skipText();
   $('pause').hidden = m !== 'play'; $('voice').hidden = m !== 'demo';
   if (m === 'demo') { voiceText(); menuMusic(); }
-  showBack();
+  showBack(); showTips();
   const [title, go] = { pause: [TXT.paused, TXT.resume], won: [TXT.won, TXT.again], over: [TXT.over, TXT.retry] }[m] || [];
   if (!title) return dropCard();
   const end = m !== 'pause';
@@ -732,10 +735,10 @@ function setMode(m) {
   if (end) makeCard(m === 'won'); else dropCard();
   $('title').textContent = title; $('go').textContent = go; $('alt').textContent = TXT.menu;
   $('text').textContent = duel ? `${duel.men.map(p => fighterName(p.id)).join(' – ')} · ${placeName(floor)}` : `${inArena() ? TXT.arena[1] : fill(TXT.stage, floor + 1)} · ${TXT.score} ${score}`;
-  $('rank').hidden = $('list').hidden = !end;
+  const listed = end && !inArena(); $('rank').hidden = $('list').hidden = !listed;
   $('rank').textContent = myRank ? fill(TXT.rank, myRank) : TXT.noRank;
   $('rank').className = myRank ? 'yes' : '';
-  $('list').replaceChildren(...(end ? [scoreTable(myRank, inArena())] : []));
+  $('list').replaceChildren(...(listed ? [scoreTable(myRank)] : []));
 }
 function begin(n, startKit, startScore) {
   kit = startKit; floorScore = startScore;
@@ -791,11 +794,13 @@ function skipText() { // bölüm filmlerinde geç yok, o bölümü başlatan tek
   const shore = mode === 'scene' && scene?.name === 'map' && trip.to === FORK, fork = shore && canCross(scene.t), goal = mode === 'scene' && scene?.goal;
   const text = (goal ? TXT.fight[goal - 1] : scene?.name === 'intro' ? TXT.setOff : TXT.skip) + ' ›';
   if ($('skip').textContent !== text) $('skip').textContent = text;
-  $('skip').className = goal ? 'set' : '';
-  $('skip').hidden = shore || mode !== 'scene' && mode !== 'demo' || goal && !canStart(goal) || scene?.name === 'intro' && !told;
+  const watch = mode === 'play' && !!duel?.skip; // elenen oyuncu kalan savaşı geçebilir
+  $('skip').className = goal ? 'set' : watch ? 'war' : '';
+  $('skip').hidden = !watch && (shore || mode !== 'scene' && mode !== 'demo' || goal && !canStart(goal) || scene?.name === 'intro' && !told);
   if ($('choose').hidden === fork) { $('choose').hidden = $('cross').hidden = !fork; $('by-bridge').textContent = TXT.fight[3]; $('by-swim').textContent = TXT.fight[2]; }
 }
 function skip() {
+  if (duel) return skipWar();
   if (demo) return endDemo();
   const { name, goal } = scene;
   if (goal && !canStart(goal) || name === 'intro' && !told) return;
@@ -803,6 +808,7 @@ function skip() {
   if (name !== 'map') endScene(); // kıyıda seçim tuşlarından biri beklenir
 }
 function newGame() {
+  fails = NO_FAILS;
   seen = [];
   easy = !conf.hard;
   begin(0, { ...START_KIT }, 0);
@@ -811,13 +817,14 @@ function newGame() {
   tellStory();
 }
 function retry() { // bölümün filmi yeniden açılır, başlama tuşu beklemeden çıkar
+  easy ||= !conf.hard; // ipucundan Normal'e geçtiyse
   const n = floor + 1;
   if (!seen.includes(n)) seen.push(n); // kayıttan dönen oyuncu bu filmi görmüştü
   save({ floor, kit, score: floorScore }); // filmdeyken menüye dönerse bölüm kaybolmasın
   stageFilm(n);
 }
 function testStage(n) { // GEÇİCİ: bölümün başındaki yürüyüşe ve filme atlar
-  testing = true; easy = !conf.hard;
+  testing = true; easy = !conf.hard; fails = NO_FAILS;
   if (!n) return newGame();
   begin(n, { maxOrbs: Math.min(3, 1 + n), range: Math.min(5, 2 + n), speed: 4.1, shield: false }, 0);
   showMap(n === 3 ? 2 : n); // 3 ve 4: nehirdeki seçim
@@ -841,8 +848,9 @@ function showBack() { // geri tuşu ana menü dışında her sayfada
 }
 $('back').addEventListener('click', () => {
   $('back').blur();
-  if (!$('guide').hidden) { $('guide').hidden = true; showBack(); }
-  else if (mode === 'menu') showPage('menu');
+  if (!$('tip').hidden) closeTip();
+  else if (!$('guide').hidden) { $('guide').hidden = true; showBack(); }
+  else if (mode === 'menu') showPage(backFrom(page));
   else if (mode === 'demo') endDemo(); // nereden açıldıysa oraya
   else if (mode === 'pause') resume();
   else toMenu();
@@ -906,10 +914,9 @@ function drawItem(g, type) {
   const bob = Math.sin(clock * 4) * .03;
   g.translate(0, bob);
   disc(g, .5, .5, .37, .37, '#f4ecff');
-  disc(g, .5, .5, .31, .31, { orb: '#d9632a', range: '#c23a7e', speed: '#1f8f86', shield: '#4a5fd0', life: '#b3263f' }[type]);
+  disc(g, .5, .5, .31, .31, { orb: '#f0bf62', range: '#c23a7e', speed: '#1f8f86', shield: '#4a5fd0', life: '#b3263f' }[type]);
   if (type === 'orb') {
-    disc(g, .5, .5, .13, .13, '#ffd98a');
-    g.fillStyle = '#fff'; g.fillRect(.63, .3, .05, .17); g.fillRect(.57, .36, .17, .05);
+    g.save(); g.translate(.23, .22); g.scale(.54, .54); drawBomb(g, heroBomb()); g.restore();
   } else if (type === 'range') {
     g.fillStyle = '#fff'; g.fillRect(.28, .46, .44, .08); g.fillRect(.46, .28, .08, .44);
   } else if (type === 'speed') {
@@ -932,15 +939,15 @@ function drawExit(g) {
   }
 }
 
-function drawOrb(g, o) {
-  const s = 1 + Math.sin((FUSE - o.t) * 9) * .07;
-  disc(g, .5, .85, .27, .07, 'rgba(10,6,28,.5)');
-  disc(g, .5, .5, .33 * s, .33 * s, '#a83a12');
-  disc(g, .5, .5, .27 * s, .27 * s, '#f5872b');
-  disc(g, .45, .44, .13 * s, .13 * s, '#ffe3a0');
-  // Kalan süreyi gösteren halka
-  g.strokeStyle = '#5fe3d6'; g.lineWidth = .06;
-  g.beginPath(); g.arc(.5, .5, .42, -1.571, -1.571 + 6.2832 * Math.max(0, o.t / FUSE)); g.stroke();
+function bombCount(n, x, y, size, align = 'left', id = heroBomb()) { // bombanın resmi ve yanında sayı; y satırın ortası
+  const text = String(n || 0), s = size * 1.7; label(text, align === 'left' ? x + s + 3 : x, y + size * .36, size, '#f4ecff', align);
+  ctx.save(); ctx.translate(align === 'left' ? x : x - ctx.measureText(text).width - s - 3, y - s / 2); ctx.scale(s, s); drawBomb(ctx, id); ctx.restore();
+}
+function drawOrb(g, o) { // fitil kalan süreyi gösterir
+  const s = 1 + Math.sin((FUSE - o.t) * 9) * .06;
+  disc(g, .5, .89, .28, .06, 'rgba(10,6,28,.45)');
+  g.translate(.5, .88); g.scale(s, s); g.translate(-.5, -.88);
+  drawBomb(g, duel ? duel.men[o.by].id : heroBomb(), Math.max(0, o.t / FUSE), clock);
 }
 
 function drawFlame(g, f) {
@@ -1004,7 +1011,8 @@ function drawHud() {
   const side = view.ox - Math.max(12, view.l, view.r) - 6; // tahtanın yanında kalan yer
   const s = Math.max(0, Math.ceil(timeLeft));
   label(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, rx, y + 52, 20, s <= 30 ? '#ff8a7a' : '#f4ecff', 'right');
-  if (!duel) label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 69, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
+  if (!duel) bombCount(player.bombs, rx, y + 68, 16, 'right');
+  if (!duel) label(foes.length ? fill(TXT.foes, foes.length) : exit ? TXT.goDoor : TXT.findDoor, rx, y + 90, 12, foes.length ? '#b9a9e0' : '#5fe3d6', 'right', side);
   if (!demo && !(banner > 0 && mode === 'play')) { // en altta, kenar sırasının üstünde bölümün numarası ve adı
     const t = view.t, size = Math.min(15, t * .42), cx = view.ox + t * COLS / 2, cy = Math.min(view.oy + t * (ROWS - .5), view.h - view.b - size * .8), name = duel ? placeName(floor) : inArena() ? TXT.arena[1] : `${fill(TXT.stage, floor + 1)}: ${TXT.levels[floor][0]}`;
     ctx.font = `700 ${size}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
@@ -1013,7 +1021,7 @@ function drawHud() {
     label(name, cx, cy + size * .35, size, '#ffd98a', 'center', w);
   }
   const boss = foes.find(b => FOES[b.type].boss);
-  if (boss && !duel) for (let i = 0; i < FOES[boss.type].hp; i++) box(ctx, rx - 14 - i * 18, y + 78, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
+  if (boss && !duel) for (let i = 0; i < FOES[boss.type].hp; i++) box(ctx, rx - 14 - i * 18, y + 98, 14, 8, 3, i < boss.hp ? '#ff6a4c' : '#4a3a55');
   if (banner > 0 && mode === 'play') { // bölüm başında adı ve ipucu: en altta, Emrah'ın ve hayvanların önünü kapatmaz
     const mid = view.ox + view.t * COLS / 2, wide = view.t * (COLS - 3), [name, hint] = duel ? [placeName(floor), WAR().hint] : inArena() ? TXT.arena.slice(1) : TXT.levels[floor], title = duel || inArena() ? name : `${floor + 1}. ${name}`;
     const font = (n, s) => { ctx.font = `700 ${s}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; return ctx.measureText(n).width; };
@@ -1036,7 +1044,8 @@ function drawControls() {
   disc(ctx, bx + d[0] * 26, by + d[1] * 26, 20, 20, '#f4ecff');
   const fx = view.w - Math.max(view.r + 50, 72), fy = view.h * .68;
   ctx.globalAlpha = firePointer !== null ? .95 : .6;
-  disc(ctx, fx, fy, 42, 42, '#a83a12'); disc(ctx, fx, fy, 33, 33, '#f5872b'); disc(ctx, fx - 8, fy - 9, 12, 12, '#ffe3a0');
+  disc(ctx, fx, fy, 42, 42, '#ffb84d'); disc(ctx, fx, fy, 38, 38, '#4a3a78');
+  ctx.save(); ctx.translate(fx - 29, fy - 33); ctx.scale(58, 58); drawBomb(ctx, heroBomb()); ctx.restore();
   ctx.globalAlpha = 1;
 }
 
